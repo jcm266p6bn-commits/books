@@ -364,24 +364,24 @@
     "PL.RuleTopIff": { kind: "導出規則", sec: "1.2", name: "⊤-同値規則", math: ["A  ⊣⊢  A ≡ ⊤"], deps: ["PL.ConstTrue", "PL.Equanimity", "PL.RuleRevEquan"] },
     "PL.DisjZero": { kind: "定理", sec: "1.2", name: "∨の零元律", math: ["A ∨ ⊤", "A ∨ ⊤ ≡ ⊤"], deps: ["PL.DefTop", "PL.DisjOverEq", "PL.EqRefl", "PL.RuleTopIff"] },
 
-    "PL.DefNeg": { kind: "定義", sec: "1.3", name: "否定の定義", math: ["¬A ≜ A ≡ ⊥"], deps: [] },
-    "PL.SelfNeg": { kind: "定理", sec: "1.3", name: "自己矛盾", math: ["A ≡ ¬A ≡ ⊥"], deps: ["PL.DefNeg", "PL.EqSym"] },
-    "PL.NegConst": { kind: "定理", sec: "1.3", name: "定数の否定", math: ["¬⊥ ≡ ⊤", "¬⊤ ≡ ⊥"], deps: ["PL.DefNeg", "PL.DefTop", "PL.ConstTrue"] },
-    "PL.NegOverEq": { kind: "定理", sec: "1.3", name: "否定の≡への分配", math: ["¬(A ≡ B) ≡ ¬A ≡ B", "¬A ≡ B ≡ A ≡ ¬B"], deps: ["PL.DefNeg", "MT.GenAssocComm"] },
-    "PL.DoubleNeg": { kind: "定理", sec: "1.3", name: "二重否定除去", math: ["¬¬A ≡ A"], deps: ["PL.NegOverEq", "PL.EqRefl"] },
-    "PL.NegEqNeg": { kind: "定理", sec: "1.3", name: "同値の対偶", math: ["¬A ≡ ¬B ≡ A ≡ B"], deps: ["PL.NegOverEq", "PL.DoubleNeg"] },
-    "PL.LEM": { kind: "定理", sec: "1.3", name: "排中律", math: ["A ∨ ¬A", "A ∨ ¬A ≡ ⊤"], deps: ["PL.DefNeg", "PL.DisjOverEq", "PL.DisjIdem", "PL.DisjUnit", "PL.EqRefl"] },
-    "PL.DisjCompElim": { kind: "定理", sec: "1.3", name: "∨の相補消去律", math: ["A ∨ B ≡ A ∨ ¬B ≡ A"], deps: ["PL.DisjOverEq", "PL.SelfNeg", "PL.DisjUnit"] },
-    "PL.DefNeq": { kind: "定義", sec: "1.3", name: "非同値の定義", math: ["A ≢ B ≜ ¬(A ≡ B)"], deps: ["PL.DefNeg"] },
-    "PL.NeqExpand": { kind: "定理", sec: "1.3", name: "非同値の基本展開", math: ["A ≢ B ≡ A ≡ B ≡ ⊥", "A ≢ B ⇔ ¬A ≡ B ⇔ A ≡ ¬B"], deps: ["PL.DefNeq", "PL.NegOverEq"] },
+    "PL.DefNeq": { kind: "定義", sec: "1.3", name: "非同値の定義", math: ["A ≢ B ≜ A ≡ B ≡ ⊥"], deps: [] },
     "PL.NeqSym": { kind: "定理", sec: "1.3", name: "≢の交換律", math: ["A ≢ B ≡ B ≢ A"], deps: ["PL.DefNeq", "PL.EqSym"] },
-    "PL.NeqUnit": { kind: "定理", sec: "1.3", name: "≢の単位元律", math: ["A ≢ ⊥ ≡ A", "A ≢ ⊤ ≡ ¬A"], deps: ["PL.NeqExpand", "PL.EqCancel", "PL.ConstTrue"] },
-    "PL.NeqSelf": { kind: "定理", sec: "1.3", name: "自己非同値", math: ["A ≢ A ≡ ⊥"], deps: ["PL.NeqExpand", "PL.EqCancel"] },
-    "PL.MutualAssoc": { kind: "定理", sec: "1.3", name: "相互結合律", math: ["((A ≢ B) ≡ C) ≡ (A ≢ (B ≡ C))", "((A ≡ B) ≢ C) ≡ (A ≡ (B ≢ C))"], deps: ["PL.NeqExpand", "MT.GenAssocComm"] },
-    "PL.MutualInterchange": { kind: "定理", sec: "1.3", name: "相互交換可能律", math: ["A ≢ B ≡ C ⇔ A ≡ B ≢ C"], deps: ["PL.NeqExpand"] },
-    "PL.NeqAssoc": { kind: "定理", sec: "1.3", name: "≢の結合律", math: ["((A ≢ B) ≢ C) ≡ (A ≢ (B ≢ C))", "A ≢ B ≢ C ≡ A ≡ B ≡ C"], deps: ["PL.MutualInterchange", "PL.DefNeq", "PL.NeqExpand", "PL.EqCancel"] },
-    "PL.NegNeq": { kind: "定理", sec: "1.3", name: "非同値の否定", math: ["¬(A ≢ B) ≡ A ≡ B", "¬(A ≢ B) ≡ ¬A ≡ ¬B"], deps: ["PL.DefNeq", "PL.DoubleNeg", "PL.NegEqNeg"] },
+    "PL.NeqUnit": { kind: "定理", sec: "1.3", name: "≢の単位元律", math: ["A ≢ ⊥ ≡ A"], deps: ["PL.DefNeq", "PL.EqCancel"] },
+    "PL.NeqSelf": { kind: "定理", sec: "1.3", name: "自己非同値", math: ["A ≢ A ≡ ⊥"], deps: ["PL.DefNeq", "PL.EqCancel"] },
+    "PL.MutualAssoc": { kind: "定理", sec: "1.3", name: "相互結合律", math: ["((A ≢ B) ≡ C) ≡ (A ≢ (B ≡ C))", "((A ≡ B) ≢ C) ≡ (A ≡ (B ≢ C))"], deps: ["PL.DefNeq", "MT.GenAssocComm"] },
+    "PL.MutualInterchange": { kind: "定理", sec: "1.3", name: "相互交換可能律", math: ["A ≢ B ≡ C ⇔ A ≡ B ≢ C"], deps: ["PL.DefNeq"] },
+    "PL.NeqAssoc": { kind: "定理", sec: "1.3", name: "≢の結合律", math: ["((A ≢ B) ≢ C) ≡ (A ≢ (B ≢ C))", "A ≢ B ≢ C ≡ A ≡ B ≡ C"], deps: ["PL.DefNeq", "PL.EqCancel"] },
     "MT.MixedEqNeq": { kind: "メタ定理", sec: "1.3 / 付録A1", name: "≡/≢ 混在鎖の括弧省略と並び替え", math: ["≡と≢の混在鎖では括弧省略と被演算子・演算子の自由な並び替えが可能"], deps: ["PL.MutualAssoc", "PL.MutualInterchange", "PL.NeqAssoc"] },
+    "PL.DefNeg": { kind: "定義", sec: "1.3", name: "否定の定義", math: ["¬A ≜ A ≢ ⊤"], deps: ["PL.DefNeq"] },
+    "PL.NegFalseEq": { kind: "定理", sec: "1.3", name: "否定の偽同値表現", math: ["¬A ≡ A ≡ ⊥"], deps: ["PL.DefNeg", "PL.DefNeq", "PL.ConstTrue"] },
+    "PL.SelfNeg": { kind: "定理", sec: "1.3", name: "自己矛盾", math: ["A ≡ ¬A ≡ ⊥", "A ≢ ¬A ≡ ⊤"], deps: ["PL.NegFalseEq", "PL.DefNeg"] },
+    "PL.NegConst": { kind: "定理", sec: "1.3", name: "定数の否定", math: ["¬⊤ ≡ ⊥", "¬⊥ ≡ ⊤"], deps: ["PL.DefNeg", "PL.NeqSelf", "PL.NeqUnit"] },
+    "PL.DoubleNeg": { kind: "定理", sec: "1.3", name: "二重否定除去", math: ["¬¬A ≡ A"], deps: ["PL.DefNeg", "PL.NeqAssoc", "PL.EqCancel"] },
+    "PL.NegOverEq": { kind: "定理", sec: "1.3", name: "否定の≡への分配", math: ["¬(A ≡ B) ⇔ A ≢ B ⇔ ¬A ≡ B ⇔ A ≡ ¬B"], deps: ["PL.DefNeg", "MT.MixedEqNeq", "PL.DefNeq"] },
+    "PL.NegNeq": { kind: "定理", sec: "1.3", name: "非同値の否定", math: ["¬(A ≢ B) ⇔ A ≡ B ⇔ ¬A ≢ B ⇔ A ≢ ¬B"], deps: ["PL.DefNeg", "MT.MixedEqNeq", "PL.NeqAssoc", "PL.ConstTrue"] },
+    "PL.NegEqNeg": { kind: "定理", sec: "1.3", name: "同値の対偶", math: ["¬A ≡ ¬B ≡ A ≡ B"], deps: ["PL.DefNeg", "MT.MixedEqNeq", "PL.NeqAssoc", "PL.EqCancel"] },
+    "PL.LEM": { kind: "定理", sec: "1.3", name: "排中律", math: ["A ∨ ¬A", "A ∨ ¬A ≡ ⊤"], deps: ["PL.NegFalseEq", "PL.DisjOverEq", "PL.DisjIdem", "PL.DisjUnit", "PL.EqRefl"] },
+    "PL.DisjCompElim": { kind: "定理", sec: "1.3", name: "∨の相補消去律（同値形）", math: ["A ∨ B ≡ A ∨ ¬B ≡ A"], deps: ["PL.DisjOverEq", "PL.SelfNeg", "PL.DisjUnit"] },
 
     "PL.DefConj": { kind: "定義", sec: "1.4", name: "黄金律", math: ["A ∧ B ≜ A ≡ B ≡ A ∨ B"], deps: [] },
     "PL.ConjSym": { kind: "定理", sec: "1.4", name: "∧の交換律", math: ["A ∧ B ≡ B ∧ A"], deps: ["PL.DefConj", "PL.EqSym", "PL.DisjSym"] },
@@ -392,15 +392,16 @@
     "PL.ConjUnit": { kind: "定理", sec: "1.4", name: "∧の単位元律", math: ["A ∧ ⊤ ≡ A"], deps: ["PL.DisjUnit", "MT.Duality"] },
     "PL.ConjZero": { kind: "定理", sec: "1.4", name: "∧の零元律", math: ["A ∧ ⊥ ≡ ⊥"], deps: ["PL.DisjZero", "MT.Duality"] },
     "PL.Contra": { kind: "定理", sec: "1.4", name: "矛盾律", math: ["A ∧ ¬A ≡ ⊥"], deps: ["PL.LEM", "MT.Duality"] },
-    "PL.ConjCompElim": { kind: "定理", sec: "1.4", name: "∧の相補消去律", math: ["A ∧ B ≡ A ∧ ¬B ≢ A"], deps: ["PL.DisjCompElim", "MT.Duality", "PL.MutualInterchange"] },
+    "PL.ConjCompElim": { kind: "定理", sec: "1.4", name: "∧の相補消去律（非同値形）", math: ["A ∧ B ≢ A ∧ ¬B ≡ A"], deps: ["PL.DisjCompElim", "MT.Duality"] },
     "PL.Absorb": { kind: "定理", sec: "1.4", name: "吸収律", math: ["A ∧ (A ∨ B) ≡ A", "A ∨ (A ∧ B) ≡ A"], deps: ["PL.DefConj", "PL.DisjAssoc", "PL.DisjIdem", "PL.EqRefl", "MT.Duality"] },
     "PL.DisjOverConj": { kind: "定理", sec: "1.4", name: "∨の∧への分配律", math: ["A ∨ (B ∧ C) ≡ (A ∨ B) ∧ (A ∨ C)"], deps: ["PL.DefConj", "PL.DisjOverEq", "PL.DisjIdem"] },
     "PL.ConjOverDisj": { kind: "定理", sec: "1.4", name: "∧の∨への分配律", math: ["A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)"], deps: ["PL.DisjOverConj", "MT.Duality"] },
+    "PL.LatticeCompElim": { kind: "定理", sec: "1.4", name: "相補消去律（束形）", math: ["(A ∨ B) ∧ (A ∨ ¬B) ≡ A", "(A ∧ B) ∨ (A ∧ ¬B) ≡ A"], deps: ["PL.DisjOverConj", "PL.Contra", "PL.DisjUnit", "MT.Duality"] },
     "PL.ConjOverNeq": { kind: "定理", sec: "1.4", name: "∧の≢への分配律", math: ["A ∧ (B ≢ C) ≡ A ∧ B ≢ A ∧ C"], deps: ["PL.DisjOverEq", "MT.Duality"] },
     "PL.ConjOverEq": { kind: "定理", sec: "1.4", name: "∧の≡への分配律", math: ["A ∧ (B ≡ C) ≡ A ∧ B ≡ A ∧ C ≡ A"], deps: ["PL.DefConj", "PL.DisjOverEq"] },
     "PL.AbsorbEq": { kind: "定理", sec: "1.4", name: "連言による同値吸収", math: ["A ∧ (A ≡ B) ≡ A ∧ B"], deps: ["PL.ConjOverEq", "PL.ConjIdem", "PL.EqCancel"] },
-    "PL.XorForm": { kind: "定理", sec: "1.4", name: "非同値の標準形", math: ["A ≢ B ⇔ (A ∨ B) ∧ ¬(A ∧ B) ⇔ (A ∧ ¬B) ∨ (¬A ∧ B)"], deps: ["PL.DefConj", "PL.AbsorbEq", "PL.ConjOverNeq", "PL.Absorb", "PL.DeMorgan"] },
-    "PL.EqForm": { kind: "定理", sec: "1.4", name: "同値の標準形", math: ["A ≡ B ⇔ (A ∧ B) ∨ (¬A ∧ ¬B) ⇔ A ∧ B ≢ ¬A ∧ ¬B"], deps: ["PL.XorForm", "PL.DefConj", "PL.DeMorgan"] },
+    "PL.XorForm": { kind: "定理", sec: "1.4", name: "非同値の標準形", math: ["A ≢ B ⇔ (A ∨ B) ∧ ¬(A ∧ B) ⇔ (A ∧ ¬B) ∨ (¬A ∧ B)"], deps: ["PL.DefConj", "PL.NegOverEq", "PL.AbsorbEq", "PL.ConjOverNeq", "PL.Absorb", "PL.DeMorgan"] },
+    "PL.EqForm": { kind: "定理", sec: "1.4", name: "同値の標準形", math: ["A ≡ B ⇔ (A ∧ B) ∨ (¬A ∧ ¬B) ⇔ A ∧ B ≢ ¬A ∧ ¬B"], deps: ["PL.XorForm", "PL.DeMorgan", "PL.NegNeq", "PL.DefConj"] },
 
     "PL.DefImp": { kind: "定義", sec: "1.5", name: "含意の定義", math: ["A ⇒ B ≜ A ∨ B ≡ B"], deps: [] },
     "PL.DefConseq": { kind: "定義", sec: "1.5", name: "帰結の定義", math: ["A ⇐ B ≜ B ⇒ A"], deps: ["PL.DefImp"] },
@@ -430,10 +431,10 @@
     "MT.Deduction": { kind: "メタ定理", sec: "1.6 / 付録A1", name: "演繹定理", math: ["Γ, A ⊢ B  ⇔  Γ ⊢ A ⇒ B"], deps: ["PL.RuleMP", "PL.ImpDist"] },
     "PL.RuleAssume": { kind: "技法", sec: "1.6", name: "仮定つき計算", math: ["A ⇒ B を示すには A（≡ ⊤）を局所仮定して B を示す"], deps: ["MT.Deduction", "PL.RuleTopIff"] },
     "PL.ThmLeibniz": { kind: "定理", sec: "1.6", name: "定理形 Leibniz の規則", math: ["(A ≡ B) ⇒ (E[p := A] ≡ E[p := B])"], deps: ["PL.Leibniz", "MT.Deduction"] },
-    "PL.Subst": { kind: "定理", sec: "1.6", name: "置換則", math: ["(A ≡ B) ∧ E[p := A] ≡ (A ≡ B) ∧ E[p := B]"], deps: ["PL.ThmLeibniz", "PL.ImpEqConj", "PL.Equanimity"] },
+    "PL.Subst": { kind: "定理", sec: "1.6", name: "置換則（連言形・含意形）", math: ["(A ≡ B) ∧ E[p := A] ≡ (A ≡ B) ∧ E[p := B]", "(A ≡ B) ⇒ E[p := A] ≡ (A ≡ B) ⇒ E[p := B]"], deps: ["PL.ThmLeibniz", "PL.ImpEqConj", "PL.ImpDist", "PL.Equanimity"] },
     "PL.RuleRAA": { kind: "導出規則", sec: "1.6", name: "背理法", math: ["Γ, ¬A ⊢ ⊥  ならば  Γ ⊢ A"], deps: ["MT.Deduction", "PL.ImpBoundary", "PL.DoubleNeg"] },
     "PL.RuleCases": { kind: "導出規則", sec: "1.6", name: "場合分け", math: ["A ⇒ C, B ⇒ C ⊢ A ∨ B ⇒ C", "A ⇒ C, ¬A ⇒ C ⊢ C"], deps: ["PL.ImpDist", "PL.LEM", "PL.RuleMP"] },
-    "MT.IndirectEq": { kind: "メタ定理", sec: "1.6", name: "間接同値", math: ["Γ ⊢ A ≡ B  ⇔  任意の X について Γ ⊢ (X ⇒ A) ≡ (X ⇒ B)"], deps: ["PL.Leibniz", "PL.ImpRefl", "PL.RuleImpAntiSym"] }
+    "MT.Indirect": { kind: "メタ定理", sec: "1.6", name: "間接含意と間接同値", math: ["Γ ⊢ A ⇒ B  ⇔  任意の X で Γ ⊢ (X ⇒ A) ⇒ (X ⇒ B)", "Γ ⊢ A ≡ B  ⇔  任意の X で Γ ⊢ (X ⇒ A) ≡ (X ⇒ B)"], deps: ["PL.RuleMono", "PL.Leibniz", "PL.ImpRefl", "PL.RuleMP", "PL.RuleImpAntiSym"] }
   };
 
   const SECTIONS = [
@@ -569,65 +570,91 @@
     },
     {
       id: "sec-1-3",
-      toc: "1.3 否定 ¬ と非同値 ≢",
-      title: "1.3　否定 $¬$ と非同値 $≢$",
+      toc: "1.3 非同値 ≢ と否定 ¬",
+      title: "1.3　非同値 $≢$ と否定 $¬$",
       blocks: [
+        { type: "p", text: "前節で見た通り、$≡ ⊤$ を繋ぐ操作は論理式の値を変えない単位元として働く。これに対し、$≡ ⊥$ を1つ繋ぐ操作は真偽を反転させる。したがって $A ≡ B ≡ ⊥$ は「$A$ と $B$ が等しくない」ことを表す。まずは非同値 $≢$ の代数を完成させ、その上から否定 $¬$ を定義する。" },
         {
-          type: "statement", kind: "定義", name: "否定の定義", ids: ["PL.DefNeg"],
-          math: [{ expr: "¬A ≜ A ≡ ⊥" }],
-          note: "単項演算子 $¬$ は $∨, ∧, ⇒, ≡$ より強く結合する。"
+          type: "statement", kind: "定義", name: "非同値の定義", ids: ["PL.DefNeq"],
+          math: [{ expr: "A ≢ B ≜ A ≡ B ≡ ⊥" }],
+          note: "$≢$ は $≡$ と同じ優先順位を持つ。"
         },
         {
-          type: "statement", kind: "定理", name: "自己矛盾・定数の否定", ids: ["PL.SelfNeg", "PL.NegConst"],
+          type: "statement", kind: "定理", name: "≢の基本性質（交換律・単位元・自己非同値）", ids: ["PL.NeqSym", "PL.NeqUnit", "PL.NeqSelf"],
           math: [
-            { label: "自己矛盾：", expr: "A ≡ ¬A ≡ ⊥" },
-            { label: "定数の否定：", expr: "¬⊥ ≡ ⊤" },
-            { expr: "¬⊤ ≡ ⊥" }
+            { label: "交換律：", expr: "A ≢ B ≡ B ≢ A" },
+            { label: "単位元 ⊥：", expr: "A ≢ ⊥ ≡ A" },
+            { label: "自己非同値：", expr: "A ≢ A ≡ ⊥" }
           ]
         },
         {
           type: "proseProof",
-          text: "自己矛盾は @{PL.DefNeg}（$¬A ≡ A ≡ ⊥$）に @{PL.EqSym} を1回適用して得る。定数の否定は1行略記で $¬⊥ ⇔ ⊥ ≡ ⊥ ⇔ ⊤$（@{PL.DefNeg}, @{PL.DefTop}）および $¬⊤ ⇔ ⊤ ≡ ⊥ ⇔ ⊥$（@{PL.DefNeg}, @{PL.ConstTrue}）。"
+          text: "交換律は @{PL.DefNeq} と @{PL.EqSym} より明らか。残りは1行略記で、$A ≢ ⊥ ⇔ A ≡ ⊥ ≡ ⊥ ⇔ A$（@{PL.DefNeq}, @{PL.EqCancel}）、$A ≢ A ⇔ A ≡ A ≡ ⊥ ⇔ ⊥$（@{PL.DefNeq}, @{PL.EqCancel}）。"
         },
         {
-          type: "statement", kind: "定理", name: "否定の≡への分配", ids: ["PL.NegOverEq"],
+          type: "statement", kind: "定理", name: "相互結合律・相互交換可能律・≢の結合律", ids: ["PL.MutualAssoc", "PL.MutualInterchange", "PL.NeqAssoc"],
           math: [
-            { expr: "¬(A ≡ B) ≡ ¬A ≡ B" },
-            { label: "交換形：", expr: "¬A ≡ B ≡ A ≡ ¬B" }
+            { label: "相互結合律：", expr: "((A ≢ B) ≡ C) ≡ (A ≢ (B ≡ C))" },
+            { expr: "((A ≡ B) ≢ C) ≡ (A ≡ (B ≢ C))" },
+            { label: "相互交換可能律：", expr: "A ≢ B ≡ C ⇔ A ≡ B ≢ C" },
+            { label: "≢の結合律：", expr: "((A ≢ B) ≢ C) ≡ (A ≢ (B ≢ C))" },
+            { expr: "A ≢ B ≢ C ≡ A ≡ B ≡ C" }
           ]
         },
         {
-          type: "calcProof", label: "証明",
-          start: "¬(A ≡ B)",
+          type: "calcProof", label: "証明（相互結合律 第1式）",
+          start: "(A ≢ B) ≡ C",
           steps: [
-            { rel: "⇔", hint: "@{PL.DefNeg}", expr: "A ≡ B ≡ ⊥" },
-            { rel: "⇔", hint: "@{MT.GenAssocComm}", expr: "(A ≡ ⊥) ≡ B" },
-            { rel: "⇔", hint: "@{PL.DefNeg}", expr: "¬A ≡ B" }
+            { rel: "⇔", hint: "@{PL.DefNeq}", expr: "A ≡ B ≡ C ≡ ⊥" },
+            { rel: "⇔", hint: "@{PL.DefNeq}（$B := B ≡ C$）", expr: "A ≢ (B ≡ C)" }
           ],
-          end: "同様に $B$ と $⊥$ を組めば $¬(A ≡ B) ≡ A ≡ ¬B$ も得るため、推移により交換形 $¬A ≡ B ≡ A ≡ ¬B$ を得る。"
+          end: "第2式も @{PL.MutualInterchange} も、すべて @{PL.DefNeq} により $A ≡ B ≡ C ≡ ⊥$ へ帰着する。@{PL.NeqAssoc} も @{PL.DefNeq} 2回と @{PL.EqCancel} より $(A ≢ B) ≢ C ⇔ A ≡ B ≡ ⊥ ≡ C ≡ ⊥ ⇔ A ≡ B ≡ C$ となり同時に得る。"
         },
         {
-          type: "statement", kind: "定理", name: "二重否定除去・同値の対偶", ids: ["PL.DoubleNeg", "PL.NegEqNeg"],
+          type: "statement", kind: "メタ定理", name: "≡/≢ 混在鎖の括弧省略と並び替え", ids: ["MT.MixedEqNeq"], meta: "証明 → 付録 A1",
+          note: "$≡$ と $≢$ だけからなる鎖では、括弧の付け方を任意に変更・省略でき、被演算子および演算子（$≡, ≢$）の並び順を自由に変えてよい。"
+        },
+        { type: "h3", text: "否定 $¬$ の導入と基本定理" },
+        {
+          type: "statement", kind: "定義", name: "否定の定義", ids: ["PL.DefNeg"],
+          math: [{ expr: "¬A ≜ A ≢ ⊤" }],
+          note: "単項演算子 $¬$ は $∨, ∧, ⇒, ≡, ≢$ より強く結合する。"
+        },
+        {
+          type: "statement", kind: "定理", name: "否定の偽同値表現・自己矛盾・定数の否定", ids: ["PL.NegFalseEq", "PL.SelfNeg", "PL.NegConst"],
           math: [
-            { label: "二重否定除去：", expr: "¬¬A ≡ A" },
+            { label: "偽同値表現：", expr: "¬A ≡ A ≡ ⊥" },
+            { label: "自己矛盾：", expr: "A ≡ ¬A ≡ ⊥,  A ≢ ¬A ≡ ⊤" },
+            { label: "定数の否定：", expr: "¬⊤ ≡ ⊥,  ¬⊥ ≡ ⊤" }
+          ]
+        },
+        {
+          type: "proseProof",
+          text: "偽同値表現は @{PL.DefNeg}・@{PL.DefNeq}・@{PL.ConstTrue} より $¬A ⇔ A ≢ ⊤ ⇔ A ≡ ⊤ ≡ ⊥ ⇔ A ≡ ⊥$（定義 $¬A ≡ A ≢ ⊤$ と双対ペアをなす）。自己矛盾は両式の並び替え。定数の否定は @{PL.DefNeg} より $¬⊤ ⇔ ⊤ ≢ ⊤ ⇔ ⊥$（@{PL.NeqSelf}）および $¬⊥ ⇔ ⊥ ≢ ⊤ ⇔ ⊤$（@{PL.NeqUnit}）。"
+        },
+        {
+          type: "statement", kind: "定理", name: "二重否定除去", ids: ["PL.DoubleNeg"],
+          math: [{ expr: "¬¬A ≡ A" }]
+        },
+        {
+          type: "calcProof", label: "証明",
+          start: "¬¬A",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DefNeg}（2回）", expr: "A ≢ ⊤ ≢ ⊤" },
+            { rel: "⇔", hint: "@{PL.NeqAssoc}、@{PL.EqCancel}", expr: "A" }
+          ]
+        },
+        {
+          type: "statement", kind: "定理", name: "否定の≡への分配・非同値の否定・同値の対偶", ids: ["PL.NegOverEq", "PL.NegNeq", "PL.NegEqNeg"],
+          math: [
+            { label: "否定の分配：", expr: "¬(A ≡ B) ⇔ A ≢ B ⇔ ¬A ≡ B ⇔ A ≡ ¬B" },
+            { label: "非同値の否定：", expr: "¬(A ≢ B) ⇔ A ≡ B ⇔ ¬A ≢ B ⇔ A ≢ ¬B" },
             { label: "同値の対偶：", expr: "¬A ≡ ¬B ≡ A ≡ B" }
           ]
         },
         {
-          type: "calcProof", label: "証明（二重否定除去）",
-          start: "A ≡ ¬¬A",
-          steps: [
-            { rel: "⇔", hint: "@{PL.NegOverEq} の交換形（$B := ¬A$）", expr: "¬A ≡ ¬A", annot: "@{PL.EqRefl}" }
-          ],
-          end: "@{PL.EqSym} より $¬¬A ≡ A$ を得る。"
-        },
-        {
-          type: "calcProof", label: "証明（同値の対偶）",
-          start: "¬A ≡ ¬B",
-          steps: [
-            { rel: "⇔", hint: "@{PL.NegOverEq} の交換形（$B := ¬B$）", expr: "A ≡ ¬¬B" },
-            { rel: "⇔", hint: "@{PL.DoubleNeg}", expr: "A ≡ B" }
-          ]
+          type: "proseProof",
+          text: "<strong>否定の分配</strong>：@{MT.MixedEqNeq} により混在鎖 $A ≡ B ≢ ⊤$ の括弧を括り直すだけで $¬(A ≡ B) ⇔ (A ≢ ⊤) ≡ B ⇔ ¬A ≡ B$（および $A ≡ ¬B$）を得て、さらに $A ≡ B ≢ ⊤ ⇔ A ≡ B ≡ ⊤ ≡ ⊥ ⇔ A ≢ B$ より非同値とも一致する。<strong>非同値の否定</strong>：混在鎖 $A ≢ B ≢ ⊤$ の括弧の括り替えで $¬(A ≢ B)$・$¬A ≢ B$・$A ≢ ¬B$ の一致を得て、@{PL.NeqAssoc}・@{PL.ConstTrue} より $A ≢ B ≢ ⊤ ⇔ A ≡ B ≡ ⊤ ⇔ A ≡ B$。<strong>同値の対偶</strong>：$¬A ≡ ¬B ⇔ A ≢ ⊤ ≡ B ≢ ⊤ ⇔ A ≡ B ≡ ⊤ ≡ ⊤ ⇔ A ≡ B$（@{PL.DefNeg}, @{MT.MixedEqNeq}, @{PL.NeqAssoc}, @{PL.EqCancel}）。"
         },
         {
           type: "statement", kind: "定理", name: "排中律", ids: ["PL.LEM"],
@@ -637,14 +664,14 @@
           type: "calcProof", label: "証明",
           start: "A ∨ ¬A",
           steps: [
-            { rel: "⇔", hint: "@{PL.DefNeg}", expr: "A ∨ (A ≡ ⊥)" },
+            { rel: "⇔", hint: "@{PL.NegFalseEq}", expr: "A ∨ (A ≡ ⊥)" },
             { rel: "⇔", hint: "@{PL.DisjOverEq}", expr: "A ∨ A ≡ A ∨ ⊥" },
             { rel: "⇔", hint: "@{PL.DisjIdem}（左）、@{PL.DisjUnit}（右）", expr: "A ≡ A", annot: "@{PL.EqRefl}" }
           ],
           end: "さらに @{PL.RuleTopIff} より $A ∨ ¬A ≡ ⊤$ を得る。"
         },
         {
-          type: "statement", kind: "定理", name: "∨の相補消去律", ids: ["PL.DisjCompElim"],
+          type: "statement", kind: "定理", name: "∨の相補消去律（同値形）", ids: ["PL.DisjCompElim"],
           math: [{ expr: "A ∨ B ≡ A ∨ ¬B ≡ A" }]
         },
         {
@@ -655,60 +682,6 @@
             { rel: "⇔", hint: "@{PL.SelfNeg}", expr: "A ∨ ⊥" },
             { rel: "⇔", hint: "@{PL.DisjUnit}", expr: "A" }
           ]
-        },
-        { type: "h3", text: "非同値 $≢$：可換モノイド・相互結合律・相互交換可能律" },
-        {
-          type: "statement", kind: "定義", name: "非同値の定義", ids: ["PL.DefNeq"],
-          math: [{ expr: "A ≢ B ≜ ¬(A ≡ B)" }],
-          note: "$≢$ は $≡$ と同じ優先順位を持つ。"
-        },
-        {
-          type: "statement", kind: "定理", name: "非同値の基本展開・基本性質", ids: ["PL.NeqExpand", "PL.NeqSym", "PL.NeqUnit", "PL.NeqSelf"],
-          math: [
-            { label: "基本展開：", expr: "A ≢ B ≡ A ≡ B ≡ ⊥" },
-            { expr: "A ≢ B ⇔ ¬A ≡ B ⇔ A ≡ ¬B" },
-            { label: "交換律：", expr: "A ≢ B ≡ B ≢ A" },
-            { label: "単位元・⊤作用：", expr: "A ≢ ⊥ ≡ A" },
-            { expr: "A ≢ ⊤ ≡ ¬A" },
-            { label: "自己非同値：", expr: "A ≢ A ≡ ⊥" }
-          ]
-        },
-        {
-          type: "proseProof",
-          text: "基本展開は @{PL.DefNeq}・@{PL.DefNeg}・@{PL.NegOverEq} より直ちに得る。交換律は @{PL.DefNeq} と @{PL.EqSym} より明らか。残りはすべて1行略記で、$A ≢ ⊥ ⇔ A ≡ ⊥ ≡ ⊥ ⇔ A$（@{PL.NeqExpand}, @{PL.EqCancel}）、$A ≢ ⊤ ⇔ ¬A ≡ ⊤ ⇔ ¬A$（@{PL.NeqExpand}, @{PL.ConstTrue}）、$A ≢ A ⇔ A ≡ A ≡ ⊥ ⇔ ⊥$（@{PL.NeqExpand}, @{PL.EqCancel}）。"
-        },
-        {
-          type: "statement", kind: "定理", name: "相互結合律・相互交換可能律・≢の結合律・非同値の否定", ids: ["PL.MutualAssoc", "PL.MutualInterchange", "PL.NeqAssoc", "PL.NegNeq"],
-          math: [
-            { label: "相互結合律：", expr: "((A ≢ B) ≡ C) ≡ (A ≢ (B ≡ C))" },
-            { expr: "((A ≡ B) ≢ C) ≡ (A ≡ (B ≢ C))" },
-            { label: "相互交換可能律：", expr: "A ≢ B ≡ C ⇔ A ≡ B ≢ C" },
-            { label: "≢の結合律：", expr: "((A ≢ B) ≢ C) ≡ (A ≢ (B ≢ C))" },
-            { expr: "A ≢ B ≢ C ≡ A ≡ B ≡ C" },
-            { label: "非同値の否定：", expr: "¬(A ≢ B) ≡ A ≡ B" }
-          ]
-        },
-        {
-          type: "calcProof", label: "証明（相互結合律 第1式）",
-          start: "(A ≢ B) ≡ C",
-          steps: [
-            { rel: "⇔", hint: "@{PL.NeqExpand}", expr: "A ≡ B ≡ C ≡ ⊥" },
-            { rel: "⇔", hint: "@{PL.NeqExpand}（$B := B ≡ C$）", expr: "A ≢ (B ≡ C)" }
-          ],
-          end: "第2式も同様に両辺が $A ≡ B ≡ C ≡ ⊥$ へ帰着する。これにより $≡$ と $≢$ が並ぶ式から括弧を外せる。"
-        },
-        {
-          type: "calcProof", label: "証明（相互交換可能律）",
-          start: "A ≢ B ≡ C",
-          steps: [
-            { rel: "⇔", hint: "@{PL.NeqExpand}（$A ≢ B ≡ A ≡ ¬B$）", expr: "A ≡ ¬B ≡ C" },
-            { rel: "⇔", hint: "@{PL.NeqExpand}（$¬B ≡ C ≡ B ≢ C$）", expr: "A ≡ B ≢ C" }
-          ],
-          end: "@{PL.NeqAssoc} の第1式は相互交換可能律の両辺に $¬$ を被せて @{PL.DefNeq} を適用して得られ、第2式は @{PL.NeqExpand} 2回と @{PL.EqCancel}（2つの $⊥$ の消去）より得る。@{PL.NegNeq} は @{PL.DefNeq} と @{PL.DoubleNeg} より $¬(A ≢ B) ⇔ ¬¬(A ≡ B) ⇔ A ≡ B$（さらに @{PL.NegEqNeg} より $¬A ≡ ¬B$）。"
-        },
-        {
-          type: "statement", kind: "メタ定理", name: "≡/≢ 混在鎖の括弧省略と並び替え", ids: ["MT.MixedEqNeq"], meta: "証明 → 付録 A1",
-          note: "$≡$ と $≢$ だけからなる鎖では、括弧の付け方を任意に変更・省略でき、被演算子および演算子（$≡, ≢$）の並び順を自由に変えてよい。"
         }
       ]
     },
@@ -777,13 +750,13 @@
           math: [
             { label: "冪等・単位元・零元：", expr: "A ∧ A ≡ A,  A ∧ ⊤ ≡ A,  A ∧ ⊥ ≡ ⊥" },
             { label: "矛盾律：", expr: "A ∧ ¬A ≡ ⊥" },
-            { label: "∧の相補消去律：", expr: "A ∧ B ≡ A ∧ ¬B ≢ A" },
+            { label: "∧の相補消去律（非同値形）：", expr: "A ∧ B ≢ A ∧ ¬B ≡ A" },
             { label: "∧の≢への分配律：", expr: "A ∧ (B ≢ C) ≡ A ∧ B ≢ A ∧ C" }
           ]
         },
         {
           type: "proseProof",
-          text: "それぞれ @{PL.DisjIdem}・@{PL.DisjUnit}・@{PL.DisjZero}・@{PL.LEM}・@{PL.DisjCompElim}・@{PL.DisjOverEq} に @{MT.Duality} を適用すれば直ちに得る（@{PL.ConjCompElim} は双対 $(A ∧ B ≢ A ∧ ¬B) ≡ A$ に @{PL.MutualInterchange} を適用）。"
+          text: "それぞれ @{PL.DisjIdem}・@{PL.DisjUnit}・@{PL.DisjZero}・@{PL.LEM}・@{PL.DisjCompElim}・@{PL.DisjOverEq} に @{MT.Duality} を適用すれば直ちに得る。"
         },
         { type: "p", text: "等式 $P ≡ Q$ を計算で示すときは、<strong>派生結合子やネストをほどいたり、重複する変数を減らしたりできる側——次の一手を式の形が教えてくれる側から出発する</strong>のが計算的推論の重要なコツである。" },
         {
@@ -821,6 +794,18 @@
           end: "第2式は第1式に @{MT.Duality} を適用して得る。"
         },
         {
+          type: "statement", kind: "定理", name: "相補消去律（束形）", ids: ["PL.LatticeCompElim"],
+          math: [
+            { expr: "(A ∨ B) ∧ (A ∨ ¬B) ≡ A" },
+            { expr: "(A ∧ B) ∨ (A ∧ ¬B) ≡ A" }
+          ]
+        },
+        {
+          type: "proseProof",
+          text: "第1式は @{PL.DisjOverConj}・@{PL.Contra}・@{PL.DisjUnit} より $(A ∨ B) ∧ (A ∨ ¬B) ⇔ A ∨ (B ∧ ¬B) ⇔ A ∨ ⊥ ⇔ A$。第2式は第1式に @{MT.Duality} を適用して得る。"
+        },
+        { type: "bridge", text: "<strong>相補消去律の 2×2 構造</strong>：同値・非同値形の2本（$A ∨ B ≡ A ∨ ¬B ≡ A$ と $A ∧ B ≢ A ∧ ¬B ≡ A$）と束形の2本（$(A ∨ B) ∧ (A ∨ ¬B) ≡ A$ と $(A ∧ B) ∨ (A ∧ ¬B) ≡ A$）は、上下が @{MT.Duality}、左右が @{PL.DefConj}（網羅的な2式では $∧$ と $≡$ が一致、排反な2式では $∨$ と $≢$ が一致）で結ばれた完全な格子をなす。" },
+        {
           type: "statement", kind: "定理", name: "∧の≡への分配律・連言による同値吸収", ids: ["PL.ConjOverEq", "PL.AbsorbEq"],
           math: [
             { expr: "A ∧ (B ≡ C) ≡ A ∧ B ≡ A ∧ C ≡ A" },
@@ -849,7 +834,7 @@
           type: "calcProof", label: "証明（非同値の標準形：中央 ⇔ 左辺）",
           start: "(A ∨ B) ∧ ¬(A ∧ B)",
           steps: [
-            { rel: "⇔", hint: "@{PL.DefConj}、@{PL.NegOverEq}、@{PL.DefNeq}", expr: "(A ∨ B) ∧ (A ≢ B ≡ A ∨ B)" },
+            { rel: "⇔", hint: "@{PL.DefConj}、@{PL.NegOverEq}", expr: "(A ∨ B) ∧ (A ≢ B ≡ A ∨ B)" },
             { rel: "⇔", hint: "@{PL.AbsorbEq}", expr: "(A ∨ B) ∧ (A ≢ B)" },
             { rel: "⇔", hint: "@{PL.ConjOverNeq}", expr: "(A ∨ B) ∧ A ≢ (A ∨ B) ∧ B" },
             { rel: "⇔", hint: "@{PL.Absorb}（2回）", expr: "A ≢ B" }
@@ -864,14 +849,13 @@
           ]
         },
         {
-          type: "calcProof", label: "証明（同値の標準形：第2同値）",
-          pre: "第1の同値は @{PL.XorForm} に $B := ¬B$ を代入し @{PL.NeqExpand}・@{PL.DoubleNeg} を適用して得る。第2の同値は次の通り。",
-          start: "A ≡ B ≡ A ∧ B",
+          type: "calcProof", label: "証明（同値の標準形：右辺 ⇔ 左辺）",
+          pre: "第1の同値は @{PL.XorForm} に $B := ¬B$ を代入し @{PL.NegOverEq}・@{PL.DoubleNeg} を適用して得る。第2の同値は次の通り2ステップで落ちる。",
+          start: "A ∧ B ≢ ¬A ∧ ¬B",
           steps: [
-            { rel: "⇔", hint: "@{PL.DefConj}", expr: "A ∨ B" },
-            { rel: "⇔", hint: "@{PL.DoubleNeg}、@{PL.DeMorgan}", expr: "¬(¬A ∧ ¬B)" }
-          ],
-          end: "@{PL.NeqExpand}（$X ≡ ¬Y ≡ X ≢ Y$）を適用すれば $A ≡ B ≡ A ∧ B ≢ ¬A ∧ ¬B$ を得る。"
+            { rel: "⇔", hint: "@{PL.DeMorgan}、@{PL.NegNeq}（$P ≢ ¬Q ≡ P ≡ Q$）", expr: "A ∧ B ≡ A ∨ B" },
+            { rel: "⇔", hint: "@{PL.DefConj}", expr: "A ≡ B" }
+          ]
         },
         { type: "p", text: "また $∧$ の導入により、3項以上の連言的同値連鎖を $A_1 ⇔ A_2 ⇔ ... ⇔ A_n ≜ (A_1 ⇔ A_2) ∧ ... ∧ (A_{n-1} ⇔ A_n)$ として正式に回収できる。" }
       ]
@@ -1093,14 +1077,17 @@
           text: "仮定 $A ≡ B$ のもとで @{PL.Leibniz} を1回適用すれば $E[p := A] ≡ E[p := B]$ を得る。よって @{MT.Deduction} より直ちに $(A ≡ B) ⇒ (E[p := A] ≡ E[p := B])$ を得る。"
         },
         {
-          type: "statement", kind: "定理", name: "置換則", ids: ["PL.Subst"],
-          math: [{ expr: "(A ≡ B) ∧ E[p := A] ≡ (A ≡ B) ∧ E[p := B]" }]
+          type: "statement", kind: "定理", name: "置換則（連言形・含意形）", ids: ["PL.Subst"],
+          math: [
+            { label: "連言形：", expr: "(A ≡ B) ∧ E[p := A] ≡ (A ≡ B) ∧ E[p := B]" },
+            { label: "含意形：", expr: "(A ≡ B) ⇒ E[p := A] ≡ (A ≡ B) ⇒ E[p := B]" }
+          ]
         },
         {
           type: "proseProof",
-          text: "@{PL.ImpEqConj} に $A := (A ≡ B), B := E[p := A], C := E[p := B]$ を当てはめ、@{PL.ThmLeibniz} と @{PL.Equanimity} を適用すれば1ステップで得られる。"
+          text: "@{PL.ThmLeibniz} に @{PL.ImpEqConj} と @{PL.Equanimity} を適用すれば連言形を、@{PL.ImpDist} (3) と @{PL.Equanimity} を適用すれば含意形を、それぞれ1ステップで得る（第2章の Eindhoven 記法では、連言形が $∃$、含意形が $∀$ の範囲条件による本体書き換えに対応する）。"
         },
-        { type: "h3", text: "背理法・場合分け・間接同値" },
+        { type: "h3", text: "背理法・場合分け・間接含意と間接同値" },
         {
           type: "statement", kind: "導出規則", name: "背理法", ids: ["PL.RuleRAA"],
           rules: [{ prems: ["Γ, ¬A ⊢ ⊥"], conc: "Γ ⊢ A" }]
@@ -1133,19 +1120,17 @@
           end: "第2規則は第1規則に $B := ¬A$ を代入して $Γ ⊢ A ∨ ¬A ⇒ C$ を得て、@{PL.LEM} と @{PL.RuleMP} を適用すれば直ちに $Γ ⊢ C$ を得る。"
         },
         {
-          type: "statement", kind: "メタ定理", name: "間接同値", ids: ["MT.IndirectEq"], meta: "本文完結証明",
-          note: "任意の論理式 $A, B$ について、$Γ ⊢ A ≡ B$ が成り立つことと、任意の論理式 $X$ に対して $Γ ⊢ (X ⇒ A) ≡ (X ⇒ B)$ が成り立つことは同値である。"
+          type: "statement", kind: "メタ定理", name: "間接含意と間接同値", ids: ["MT.Indirect"], meta: "本文完結証明",
+          bullets: [
+            "<strong>間接含意</strong>：$Γ ⊢ A ⇒ B$ が成り立つことと、任意の論理式 $X$ に対して $Γ ⊢ (X ⇒ A) ⇒ (X ⇒ B)$ が成り立つことは同値である（双対の「任意の $X$ で $Γ ⊢ (B ⇒ X) ⇒ (A ⇒ X)$」も同値）。",
+            "<strong>間接同値</strong>：$Γ ⊢ A ≡ B$ が成り立つことと、任意の論理式 $X$ に対して $Γ ⊢ (X ⇒ A) ≡ (X ⇒ B)$ が成り立つことは同値である（双対の「任意の $X$ で $Γ ⊢ (A ⇒ X) ≡ (B ⇒ X)$」も同値）。"
+          ]
         },
         {
-          type: "calcProof", label: "証明（⇐ 方向：任意の X に対する一致から A ≡ B を導く）",
-          pre: "$⇒$ 方向は @{PL.Leibniz}（文脈 $X ⇒ p$）より直ちに従う。逆向きは、仮定「任意の $X$ で $Γ ⊢ (X ⇒ A) ≡ (X ⇒ B)$」に $X := A$ と $X := B$ を代入して得る。",
-          start: "A ⇒ B",
-          steps: [
-            { rel: "⇔", hint: "仮定（$X := A$）", expr: "A ⇒ A", annot: "@{PL.ImpRefl}" }
-          ],
-          end: "同様に $X := B$ を代入すれば $B ⇒ A ⇔ B ⇒ B$（@{PL.ImpRefl}）より $B ⇒ A$ を得る。よって @{PL.RuleImpAntiSym} から $Γ ⊢ A ≡ B$ が従う。"
+          type: "proseProof",
+          text: "<strong>間接含意</strong>：$⇒$ 方向は @{PL.RuleMono} より直ちに従う。逆向きは仮定に $X := A$ を代入して $Γ ⊢ (A ⇒ A) ⇒ (A ⇒ B)$ を得て、@{PL.ImpRefl} と @{PL.RuleMP} より $Γ ⊢ A ⇒ B$ を得る（双対版も $X := B$ で同様）。<strong>間接同値</strong>：$⇒$ 方向は @{PL.Leibniz}（文脈 $X ⇒ p$）より直ちに従う。逆向きは仮定に @{PL.RuleEqToImp} を適用して間接含意を両方向に用いれば $Γ ⊢ A ⇒ B$ と $Γ ⊢ B ⇒ A$ を得るため、@{PL.RuleImpAntiSym} より $Γ ⊢ A ≡ B$ が従う。"
         },
-        { type: "bridge", text: "<strong>今後の展望</strong>：論理式そのものを量化できない一階論理の範囲内では間接同値はメタ定理に留まる。しかし第1〜2部で集合の包含や一般の半順序を扱う段階になると、集合や順序集合の元は一階の個体として量化できるため、これとまったく同じ「反対称律＋反射律」の仕組みが、オブジェクト言語の定理「間接等号（$x = y ≡ ⟨∀z :: z ⊑ x ≡ z ⊑ y⟩$）」として再登場し、さらに第4部の圏論における Yoneda の補題へと繋がっていく。" }
+        { type: "bridge", text: "<strong>今後の展望</strong>：論理式そのものを量化できない一階論理の範囲内では間接含意・間接同値はメタ定理に留まる。しかし第1〜2部で集合の包含や一般の半順序を扱う段階になると、集合や順序集合の元は一階の個体として量化できるため、これとまったく同じ「反射律＋反対称律」の仕組みが、オブジェクト言語の強力な定理「間接不等号（$x ⊑ y ≡ ⟨∀z :: z ⊑ x ⇒ z ⊑ y⟩$）」と「間接等号（$x = y ≡ ⟨∀z :: z ⊑ x ≡ z ⊑ y⟩$）」として再登場し、さらに第4部の圏論における Yoneda の補題へと繋がっていく。" }
       ]
     }
   ];
@@ -1317,6 +1302,7 @@
             else div.appendChild(renderRichText(pt));
           });
           sEl.appendChild(div);
+          const d = document.createElement("div"); d.className = "ref-drawer"; sEl.appendChild(d);
         } else if (b.type === "statement") {
           sEl.appendChild(buildStatement(b));
         } else if (b.type === "calcProof") {
@@ -1329,7 +1315,7 @@
     });
 
     const invSec = document.createElement("section"); invSec.id = "sec-a1-inv";
-    invSec.innerHTML = `<h2>章末：付録 A1 へ回すメタ定理インベントリ（全8件）</h2><p>第1章で仕様を導入し、構文木や証明の長さに関する帰納法による厳密な証明を付録 A1 に委ねたメタ定理の一覧である（間接同値は本文内で証明完結）。</p>`;
+    invSec.innerHTML = `<h2>章末：付録 A1 へ回すメタ定理インベントリ（全8件）</h2><p>第1章で仕様を導入し、構文木や証明の長さに関する帰納法による厳密な証明を付録 A1 に委ねたメタ定理の一覧である（間接含意と間接同値は本文内で証明完結）。</p>`;
     const tbl = document.createElement("table"); tbl.className = "clean-table";
     tbl.innerHTML = `<thead><tr><th style="width:14%;">導入節</th><th style="width:32%;">名称</th><th>内容</th></tr></thead>`;
     const tbody = document.createElement("tbody");
@@ -1377,8 +1363,8 @@
     if (proof) return proof.querySelector(":scope > .ref-drawer");
     const sec = el.closest("section");
     if (el.closest("table") && sec) return sec.querySelector(":scope > .ref-drawer");
-    const p = el.closest("p");
-    if (p && p.nextElementSibling && p.nextElementSibling.classList.contains("ref-drawer")) return p.nextElementSibling;
+    const box = el.closest("p, .bridge-note");
+    if (box && box.nextElementSibling && box.nextElementSibling.classList.contains("ref-drawer")) return box.nextElementSibling;
     return sec ? sec.querySelector(":scope > .ref-drawer") : null;
   }
 
