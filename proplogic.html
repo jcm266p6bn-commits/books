@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="paper" data-show-ids="false">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第0部 第1章 命題計算 — Calculational Style 数学教科書</title>
+<style>
+  :root,
+  [data-theme="paper"] {
+    --bg: #fbfaf7;
+    --surface: #f3f1eb;
+    --ink: #1c1b19;
+    --ink-soft: #46443f;
+    --muted: #76736c;
+    --hairline: #e4e1d8;
+    --hairline-strong: #cbc6b9;
+    --bar-bg: rgba(251, 250, 247, 0.96);
+  }
+  [data-theme="sepia"] {
+    --bg: #f4efe6;
+    --surface: #ebe4d6;
+    --ink: #2c241b;
+    --ink-soft: #54483b;
+    --muted: #7c6f60;
+    --hairline: #ddd4c4;
+    --hairline-strong: #c5b9a5;
+    --bar-bg: rgba(244, 239, 230, 0.96);
+  }
+  [data-theme="ink"] {
+    --bg: #151514;
+    --surface: #1f1f1d;
+    --ink: #e2dfd8;
+    --ink-soft: #b6b2a8;
+    --muted: #8a867d;
+    --hairline: #2b2b29;
+    --hairline-strong: #41403c;
+    --bar-bg: rgba(21, 21, 20, 0.96);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 3.8rem; }
+  body {
+    margin: 0; padding: 0;
+    background-color: var(--bg); color: var(--ink);
+    font-family: "YuMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", Georgia, serif;
+    line-height: 1.85;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Noto Sans Math", math; font-size: 1.04em; color: inherit; }
+  math[display="block"] { margin: 0.75em 0; overflow-x: auto; overflow-y: hidden; padding: 0.12em 0; }
+
+  .stable-id { display: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.75em; font-weight: 400; color: var(--muted); margin-left: 0.4em; letter-spacing: 0; }
+  html[data-show-ids="true"] .stable-id { display: inline; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 60;
+    background: var(--bar-bg); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--hairline); padding: 0.48rem 1rem;
+  }
+  .topbar-inner {
+    max-width: 740px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem 0.9rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+    font-size: 0.78rem; color: var(--muted); position: relative;
+  }
+  .topbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+  .topbar-title { font-family: "YuMincho", "Hiragino Mincho ProN", serif; font-size: 0.84rem; color: var(--ink-soft); margin-right: 0.25rem; white-space: nowrap; }
+  .text-btn {
+    appearance: none; background: transparent; border: none; padding: 0.32rem 0.16rem; margin: 0;
+    font-family: inherit; font-size: inherit; color: var(--muted); cursor: pointer;
+    border-bottom: 1px solid transparent; transition: color 0.15s ease, border-color 0.15s ease; touch-action: manipulation;
+  }
+  .text-btn:hover { color: var(--ink); }
+  .text-btn.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+  .text-btn.subtle-author { font-size: 0.73rem; opacity: 0.72; }
+  .text-btn.subtle-author:hover, .text-btn.subtle-author.active { opacity: 1; }
+  .topbar-sep { color: var(--hairline-strong); user-select: none; }
+
+  .toc-panel {
+    display: none; position: absolute; top: calc(100% + 0.5rem); left: 0;
+    width: min(23rem, calc(100vw - 2rem)); background: var(--bg);
+    border: 1px solid var(--hairline-strong); padding: 0.85rem 1.05rem; z-index: 70;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+  }
+  .toc-panel.open { display: block; }
+  .toc-title { font-size: 0.75rem; color: var(--muted); margin: 0 0 0.45rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--hairline); letter-spacing: 0.06em; }
+  .toc-list { list-style: none; margin: 0; padding: 0; }
+  .toc-list a {
+    display: block; padding: 0.36rem 0.2rem; color: var(--ink-soft); text-decoration: none;
+    font-family: "YuMincho", "Hiragino Mincho ProN", serif; font-size: 0.88rem; border-bottom: 1px dotted transparent;
+  }
+  .toc-list a:hover { color: var(--ink); border-bottom-color: var(--hairline-strong); }
+
+  main { max-width: 740px; margin: 0 auto; padding: 2.8rem 1.35rem 6rem; }
+  .chapter-head { margin-bottom: 3rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--hairline-strong); }
+  .chapter-part { font-size: 0.88rem; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 0.4rem; }
+  h1 { font-size: 1.85rem; font-weight: 600; letter-spacing: 0.04em; line-height: 1.35; margin: 0 0 1.1rem; }
+  h2 { font-size: 1.28rem; font-weight: 600; letter-spacing: 0.03em; margin: 3.6rem 0 1.15rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--hairline); }
+  h3 { font-size: 1.04rem; font-weight: 600; margin: 2.2rem 0 0.7rem; color: var(--ink-soft); }
+  p { margin: 0.82rem 0; text-align: justify; text-justify: inter-ideograph; }
+  ul, ol { margin: 0.65rem 0; padding-left: 1.45rem; }
+  li { margin: 0.3rem 0; }
+
+  .statement { margin: 1.6rem 0 1.15rem; padding: 0.1rem 0 0.1rem 1.15rem; border-left: 1px solid var(--hairline-strong); }
+  .statement-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem; margin-bottom: 0.25rem; }
+  .statement-kind { font-weight: 700; font-size: 0.93rem; letter-spacing: 0.05em; color: var(--ink); }
+  .statement-name { font-weight: 600; font-size: 0.95rem; color: var(--ink); }
+  .statement-meta { margin-left: auto; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 0.74rem; color: var(--muted); }
+  .statement-math-list { margin: 0.45rem 0; }
+  .statement-math-item { margin: 0.35rem 0; overflow-x: auto; }
+  .statement-math-label { font-size: 0.88rem; color: var(--ink-soft); margin-right: 0.5rem; }
+
+  .rule-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.2rem 2.2rem; margin: 0.8rem 0; }
+  .inf-rule { display: inline-flex; flex-direction: column; align-items: center; font-size: 1rem; }
+  .inf-prem { padding: 0 0.6rem 0.2rem; border-bottom: 1px solid var(--ink); display: inline-flex; align-items: center; gap: 1.15rem; }
+  .inf-conc { padding: 0.2rem 0.6rem 0; }
+
+  .bridge-note { margin: 1.8rem 0; padding: 0.85rem 1.15rem; background: var(--surface); font-size: 0.93rem; color: var(--ink-soft); }
+
+  .proof-block { margin: 0.95rem 0 1.95rem; }
+  .proof-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.38rem; }
+  .proof-label { font-size: 0.9rem; font-weight: 600; color: var(--ink-soft); }
+  .proof-controls { display: inline-flex; align-items: center; gap: 0.75rem; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 0.74rem; opacity: 0.5; transition: opacity 0.18s ease; }
+  .proof-block:hover .proof-controls, .proof-block:focus-within .proof-controls, .proof-block.mode-hints .proof-controls, .proof-block.mode-steps .proof-controls { opacity: 1; }
+  .proof-pre { margin: 0 0 0.45rem; font-size: 0.94rem; color: var(--ink-soft); }
+  .calc-grid { display: grid; grid-template-columns: 2.15em 1fr; row-gap: 0.16rem; padding: 0.1rem 0 0.1rem 0.15rem; align-items: baseline; overflow-x: auto; }
+  .calc-rel { grid-column: 1; text-align: left; color: var(--ink); user-select: none; }
+  .calc-expr { grid-column: 2; color: var(--ink); padding: 0.12rem 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1.05rem; }
+  .end-annot { color: var(--muted); font-size: 0.88em; white-space: nowrap; }
+  .calc-hint { grid-column: 2; color: var(--muted); font-size: 0.9em; line-height: 1.75; padding: 0.05rem 0 0.18rem; }
+  .calc-hint-inner { padding-left: 1.15em; text-indent: -1.15em; }
+
+  .prose-proof { margin: 0.75rem 0 1.75rem; font-size: 0.95rem; color: var(--ink); }
+  .prose-proof .proof-label { margin-right: 0.5rem; }
+
+  .ref-link {
+    appearance: none; background: transparent; border: none; border-bottom: 1px dotted var(--muted);
+    padding: 0; margin: 0; font-family: inherit; font-size: inherit; font-weight: inherit;
+    color: inherit; cursor: pointer; text-indent: 0; transition: color 0.15s ease, border-color 0.15s ease; touch-action: manipulation;
+  }
+  .ref-link:hover, .ref-link[aria-expanded="true"] { color: var(--ink); border-bottom-style: solid; border-bottom-color: var(--ink); }
+
+  .ref-drawer { margin: 0.55rem 0 0.35rem; display: flex; flex-direction: column; gap: 0.45rem; }
+  .ref-drawer:empty { display: none; }
+  .ref-entry { background: var(--surface); border-left: 1px solid var(--hairline-strong); padding: 0.6rem 0.95rem; color: var(--ink); font-size: 0.9rem; line-height: 1.7; }
+  .ref-entry-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.2rem; }
+  .ref-entry-title { font-size: 0.88rem; font-weight: 600; color: var(--ink-soft); }
+  .ref-entry-sec { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif; font-size: 0.74rem; font-weight: 400; color: var(--muted); margin-left: 0.5em; }
+  .ref-close { appearance: none; background: transparent; border: none; color: var(--muted); font-size: 0.95rem; line-height: 1; padding: 0.2rem 0.35rem; cursor: pointer; touch-action: manipulation; }
+  .ref-close:hover { color: var(--ink); }
+  .ref-entry-math { margin: 0.3rem 0; overflow-x: auto; }
+  .ref-entry-deps { margin: 0.3rem 0 0; font-size: 0.82rem; color: var(--muted); }
+
+  .proof-end { margin-top: 0.32rem; font-size: 0.92rem; color: var(--ink-soft); }
+  .qed { float: right; color: var(--muted); font-size: 0.9em; }
+  .proof-end::after, .prose-proof::after { content: ""; display: block; clear: both; }
+
+  .proof-block.mode-hints .calc-hint:not(.revealed) { position: relative; cursor: pointer; }
+  .proof-block.mode-hints .calc-hint:not(.revealed) .calc-hint-inner { opacity: 0; user-select: none; pointer-events: none; }
+  .proof-block.mode-hints .calc-hint:not(.revealed)::after {
+    content: "「 …（タップでヒント表示） 」"; position: absolute; left: 0; top: 0.05rem;
+    color: var(--muted); font-size: 0.92em; border-bottom: 1px dotted var(--hairline-strong);
+  }
+  .proof-block.mode-steps .step-masked { display: none; }
+  .step-bar {
+    display: none; margin-top: 0.55rem; padding-top: 0.45rem; border-top: 1px solid var(--hairline);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+    font-size: 0.78rem; color: var(--muted); align-items: center; justify-content: space-between; gap: 0.8rem;
+  }
+  .proof-block.mode-steps .step-bar { display: flex; }
+  .step-actions { display: inline-flex; align-items: center; gap: 0.9rem; }
+  .step-btn { appearance: none; background: transparent; border: 1px solid var(--hairline-strong); color: var(--ink); font-family: inherit; font-size: 0.78rem; padding: 0.34rem 0.78rem; cursor: pointer; touch-action: manipulation; }
+  .step-btn:hover { background: var(--surface); }
+  .step-btn:disabled { opacity: 0.38; cursor: default; }
+
+  table.clean-table { width: 100%; border-collapse: collapse; margin: 1rem 0 0.8rem; font-size: 0.92rem; }
+  table.clean-table th, table.clean-table td { padding: 0.48rem 0.5rem; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  table.clean-table thead th { border-top: 1px solid var(--ink-soft); border-bottom: 1px solid var(--ink-soft); font-weight: 600; font-size: 0.86rem; text-align: left; }
+
+  .checker-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
+  .checker-cell { border: 1px solid var(--hairline); padding: 0.65rem 0.85rem; background: var(--surface); }
+  .checker-label { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; font-size: 0.74rem; color: var(--muted); margin-bottom: 0.35rem; }
+
+  @media print {
+    .topbar, .toc-panel, .proof-controls, .step-bar, .ref-close { display: none !important; }
+    body { background: #ffffff !important; color: #000000 !important; font-size: 10.5pt; line-height: 1.75; }
+    main { max-width: 100%; padding: 0; }
+    .statement, .proof-block { break-inside: avoid; }
+    .proof-block.mode-steps .step-masked { display: block !important; }
+    .proof-block.mode-hints .calc-hint .calc-hint-inner { opacity: 1 !important; }
+    .proof-block.mode-hints .calc-hint::after { display: none !important; }
+    .ref-link { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar" aria-label="表示設定">
+  <div class="topbar-inner">
+    <div class="topbar-group">
+      <span class="topbar-title">第1章 命題計算</span>
+      <span class="topbar-sep">·</span>
+      <button type="button" class="text-btn" id="tocToggleBtn" aria-expanded="false" aria-controls="tocPanel">目次</button>
+      <span class="topbar-sep">·</span>
+      <button type="button" class="text-btn active" data-theme-set="paper">紙</button>
+      <span class="topbar-sep">/</span>
+      <button type="button" class="text-btn" data-theme-set="sepia">セピア</button>
+      <span class="topbar-sep">/</span>
+      <button type="button" class="text-btn" data-theme-set="ink">墨</button>
+    </div>
+    <div class="topbar-group">
+      <button type="button" class="text-btn" id="globalHintsToggle" aria-pressed="false">ヒント隠す</button>
+      <span class="topbar-sep">/</span>
+      <button type="button" class="text-btn" id="globalStepsToggle" aria-pressed="false">ステップ演習</button>
+      <span class="topbar-sep">·</span>
+      <button type="button" class="text-btn subtle-author" id="toggleIdsBtn" aria-pressed="false">ID表示</button>
+    </div>
+    <nav class="toc-panel" id="tocPanel" aria-label="章目次">
+      <p class="toc-title">第1章 命題計算 — 目次</p>
+      <ul class="toc-list" id="tocList"></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="appRoot"></main>
+
+<script>
+(() => {
+  "use strict";
+  const MML_NS = "http://www.w3.org/1998/Math/MathML";
+
+  function mml(tag, text, attrs) {
+    const el = document.createElementNS(MML_NS, tag);
+    if (text !== undefined && text !== null) el.textContent = text;
+    if (attrs) for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  }
+
+  const MULTI_OPS = ["⊣⊢", ":=", "..."];
+  const SINGLE_OPS = new Set([
+    "⊥", "⊤", "¬", "∧", "∨", "⇒", "⇐", "≡", "≢", "⇔", "≜", "⊢",
+    "(", ")", "[", "]", ",", ";", ":", "=", "≠", "<", ">", "≤", "≥",
+    "⊑", "⊒", "⊔", "⊓", "∈", "⊆", "∘", "∀", "∃", "⟨", "⟩", "⟦", "⟧",
+    "∫", "∇", "·", "−", "+", "↔", "/"
+  ]);
+
+  function tokenizeMath(str) {
+    const tokens = [];
+    let i = 0;
+    while (i < str.length) {
+      const ch = str[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (ch === "^" || ch === "_") { tokens.push({ type: ch }); i++; continue; }
+      if (ch === "{") {
+        let depth = 1, j = i + 1;
+        while (j < str.length && depth > 0) {
+          if (str[j] === "{") depth++; else if (str[j] === "}") depth--; j++;
+        }
+        tokens.push({ type: "group", value: str.slice(i + 1, j - 1) });
+        i = j; continue;
+      }
+      let matchedMulti = false;
+      for (const op of MULTI_OPS) {
+        if (str.startsWith(op, i)) {
+          tokens.push({ type: "op", value: op === "..." ? "…" : op });
+          i += op.length; matchedMulti = true; break;
+        }
+      }
+      if (matchedMulti) continue;
+      if (SINGLE_OPS.has(ch)) { tokens.push({ type: "op", value: ch }); i++; continue; }
+      if (/[0-9]/.test(ch)) {
+        let j = i + 1; while (j < str.length && /[0-9]/.test(str[j])) j++;
+        tokens.push({ type: "num", value: str.slice(i, j) }); i = j; continue;
+      }
+      if (/[A-Za-zΓΔΣΠ]/.test(ch)) { tokens.push({ type: "id", value: ch }); i++; continue; }
+      let j = i + 1;
+      while (j < str.length && !/[\s^_{}A-Za-z0-9ΓΔΣΠ]/.test(str[j]) && !SINGLE_OPS.has(str[j])) j++;
+      tokens.push({ type: "text", value: str.slice(i, j) }); i = j;
+    }
+    return tokens;
+  }
+
+  function tokenToNode(tok) {
+    if (tok.type === "group") return buildMrow(tok.value);
+    if (tok.type === "op") return mml("mo", tok.value);
+    if (tok.type === "num") return mml("mn", tok.value);
+    if (tok.type === "id") return mml("mi", tok.value);
+    return mml("mtext", tok.value);
+  }
+
+  function buildMrow(str) {
+    const tokens = tokenizeMath(str);
+    const nodes = [];
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      if ((tok.type === "^" || tok.type === "_") && nodes.length > 0 && i + 1 < tokens.length) {
+        const base = nodes.pop();
+        const script = tokenToNode(tokens[++i]);
+        const wrapper = mml(tok.type === "^" ? "msup" : "msub");
+        wrapper.appendChild(base); wrapper.appendChild(script);
+        nodes.push(wrapper);
+      } else {
+        nodes.push(tokenToNode(tok));
+      }
+    }
+    if (nodes.length === 1) return nodes[0];
+    const row = mml("mrow");
+    nodes.forEach((n) => row.appendChild(n));
+    return row;
+  }
+
+  function renderMath(str, display = false) {
+    const mathEl = mml("math", null, display ? { display: "block" } : null);
+    mathEl.appendChild(buildMrow(str));
+    return mathEl;
+  }
+
+  function renderRichText(str) {
+    const frag = document.createDocumentFragment();
+    const regex = /(\$[^$]+\$|@\{[^}]+\})/g;
+    let last = 0, match;
+    while ((match = regex.exec(str)) !== null) {
+      if (match.index > last) frag.appendChild(document.createTextNode(str.slice(last, match.index)));
+      const token = match[0];
+      if (token.startsWith("$")) {
+        frag.appendChild(renderMath(token.slice(1, -1), false));
+      } else if (token.startsWith("@{")) {
+        const inner = token.slice(2, -1);
+        const [id, customLabel] = inner.split("|");
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "ref-link"; btn.dataset.ref = id;
+        btn.setAttribute("aria-expanded", "false");
+        btn.textContent = customLabel || (DICT[id] ? DICT[id].name : id);
+        frag.appendChild(btn);
+      }
+      last = regex.lastIndex;
+    }
+    if (last < str.length) frag.appendChild(document.createTextNode(str.slice(last)));
+    return frag;
+  }
+
+  const DICT = {
+    "PL.EqAssoc": { kind: "公理", sec: "1.1", name: "≡の結合律", math: ["((A ≡ B) ≡ C) ≡ (A ≡ (B ≡ C))"], deps: [] },
+    "PL.EqSym": { kind: "公理", sec: "1.1", name: "≡の交換律", math: ["(A ≡ B) ≡ (B ≡ A)"], deps: [] },
+    "PL.Leibniz": { kind: "推論規則", sec: "1.1", name: "Leibniz の規則", math: ["A ≡ B  ⊢  E[p := A] ≡ E[p := B]"], deps: [] },
+    "PL.Equanimity": { kind: "推論規則", sec: "1.1", name: "放下規則", math: ["A, A ≡ B  ⊢  B"], deps: [] },
+    "PL.DefConjEq": { kind: "定義", sec: "1.1", name: "連言的同値 ⇔", math: ["A ⇔ B ≜ (A ≡ B)"], deps: [] },
+    "PL.RuleEqSym": { kind: "導出規則", sec: "1.1", name: "対称規則", math: ["A ≡ B  ⊢  B ≡ A"], deps: ["PL.EqSym", "PL.Equanimity"] },
+    "PL.RuleRevEquan": { kind: "導出規則", sec: "1.1", name: "逆放下規則", math: ["A ≡ B, B  ⊢  A"], deps: ["PL.RuleEqSym", "PL.Equanimity"] },
+    "PL.RuleEqTrans": { kind: "導出規則", sec: "1.1", name: "推移規則", math: ["A ≡ B, B ≡ C  ⊢  A ≡ C"], deps: ["PL.RuleEqSym", "PL.Leibniz", "PL.Equanimity"] },
+    "MT.ChainEq": { kind: "メタ定理", sec: "1.1 / 付録A1", name: "同値の連鎖計算", math: ["A_0 ≡ A_1, ..., A_{n-1} ≡ A_n  ⊢  A_0 ≡ A_n"], deps: ["PL.RuleEqTrans", "PL.Equanimity", "PL.RuleRevEquan"] },
+    "MT.GenAssocComm": { kind: "メタ定理", sec: "1.1 / 付録A1", name: "一般化結合律と並び替え", math: ["結合的・可換な演算子の鎖では括弧省略と項の自由な並び替えが可能"], deps: ["PL.EqAssoc", "PL.EqSym"] },
+    "PL.EqRefl": { kind: "定理", sec: "1.1", name: "反射律", math: ["A ≡ A"], deps: ["PL.EqSym", "PL.EqAssoc", "PL.RuleRevEquan"] },
+    "PL.EqCancel": { kind: "定理", sec: "1.1", name: "同値の対消滅", math: ["A ≡ A ≡ B ≡ B"], deps: ["PL.EqSym", "PL.EqAssoc", "PL.RuleRevEquan"] },
+
+    "PL.DisjAssoc": { kind: "公理", sec: "1.2", name: "∨の結合律", math: ["(A ∨ B) ∨ C ≡ A ∨ (B ∨ C)"], deps: [] },
+    "PL.DisjSym": { kind: "公理", sec: "1.2", name: "∨の交換律", math: ["A ∨ B ≡ B ∨ A"], deps: [] },
+    "PL.DisjIdem": { kind: "公理", sec: "1.2", name: "∨の冪等律", math: ["A ∨ A ≡ A"], deps: [] },
+    "PL.DisjUnit": { kind: "公理", sec: "1.2", name: "∨の単位元律", math: ["A ∨ ⊥ ≡ A"], deps: [] },
+    "PL.DisjOverEq": { kind: "公理", sec: "1.2", name: "∨の≡への分配律", math: ["A ∨ (B ≡ C) ≡ A ∨ B ≡ A ∨ C"], deps: [] },
+    "PL.DefTop": { kind: "定義", sec: "1.2", name: "真の定義", math: ["⊤ ≜ ⊥ ≡ ⊥"], deps: [] },
+    "PL.Top": { kind: "定理", sec: "1.2", name: "⊤の定理性", math: ["⊤"], deps: ["PL.EqRefl", "PL.DefTop", "PL.RuleRevEquan"] },
+    "PL.ConstTrue": { kind: "定理", sec: "1.2", name: "真の定数性と単位元律", math: ["⊤ ≡ A ≡ A"], deps: ["PL.EqCancel", "PL.DefTop"] },
+    "PL.RuleTopIff": { kind: "導出規則", sec: "1.2", name: "⊤-同値規則", math: ["A  ⊣⊢  A ≡ ⊤"], deps: ["PL.ConstTrue", "PL.Equanimity", "PL.RuleRevEquan"] },
+    "PL.DisjZero": { kind: "定理", sec: "1.2", name: "∨の零元律", math: ["A ∨ ⊤", "A ∨ ⊤ ≡ ⊤"], deps: ["PL.DefTop", "PL.DisjOverEq", "PL.EqRefl", "PL.RuleTopIff"] },
+
+    "PL.DefNeg": { kind: "定義", sec: "1.3", name: "否定の定義", math: ["¬A ≜ A ≡ ⊥"], deps: [] },
+    "PL.SelfNeg": { kind: "定理", sec: "1.3", name: "自己矛盾", math: ["A ≡ ¬A ≡ ⊥"], deps: ["PL.DefNeg", "PL.EqSym"] },
+    "PL.NegConst": { kind: "定理", sec: "1.3", name: "定数の否定", math: ["¬⊥ ≡ ⊤", "¬⊤ ≡ ⊥"], deps: ["PL.DefNeg", "PL.DefTop", "PL.ConstTrue"] },
+    "PL.NegOverEq": { kind: "定理", sec: "1.3", name: "否定の≡への分配", math: ["¬(A ≡ B) ≡ ¬A ≡ B", "¬A ≡ B ≡ A ≡ ¬B"], deps: ["PL.DefNeg", "MT.GenAssocComm"] },
+    "PL.DoubleNeg": { kind: "定理", sec: "1.3", name: "二重否定除去", math: ["¬¬A ≡ A"], deps: ["PL.NegOverEq", "PL.EqRefl"] },
+    "PL.NegEqNeg": { kind: "定理", sec: "1.3", name: "同値の対偶", math: ["¬A ≡ ¬B ≡ A ≡ B"], deps: ["PL.NegOverEq", "PL.DoubleNeg"] },
+    "PL.LEM": { kind: "定理", sec: "1.3", name: "排中律", math: ["A ∨ ¬A", "A ∨ ¬A ≡ ⊤"], deps: ["PL.DefNeg", "PL.DisjOverEq", "PL.DisjIdem", "PL.DisjUnit", "PL.EqRefl"] },
+    "PL.DisjCompElim": { kind: "定理", sec: "1.3", name: "∨の相補消去律", math: ["A ∨ B ≡ A ∨ ¬B ≡ A"], deps: ["PL.DisjOverEq", "PL.SelfNeg", "PL.DisjUnit"] },
+    "PL.DefNeq": { kind: "定義", sec: "1.3", name: "非同値の定義", math: ["A ≢ B ≜ ¬(A ≡ B)"], deps: ["PL.DefNeg"] },
+    "PL.NeqExpand": { kind: "定理", sec: "1.3", name: "非同値の基本展開", math: ["A ≢ B ≡ A ≡ B ≡ ⊥", "A ≢ B ⇔ ¬A ≡ B ⇔ A ≡ ¬B"], deps: ["PL.DefNeq", "PL.NegOverEq"] },
+    "PL.NeqSym": { kind: "定理", sec: "1.3", name: "≢の交換律", math: ["A ≢ B ≡ B ≢ A"], deps: ["PL.DefNeq", "PL.EqSym"] },
+    "PL.NeqUnit": { kind: "定理", sec: "1.3", name: "≢の単位元律", math: ["A ≢ ⊥ ≡ A", "A ≢ ⊤ ≡ ¬A"], deps: ["PL.NeqExpand", "PL.EqCancel", "PL.ConstTrue"] },
+    "PL.NeqSelf": { kind: "定理", sec: "1.3", name: "自己非同値", math: ["A ≢ A ≡ ⊥"], deps: ["PL.NeqExpand", "PL.EqCancel"] },
+    "PL.MutualAssoc": { kind: "定理", sec: "1.3", name: "相互結合律", math: ["((A ≢ B) ≡ C) ≡ (A ≢ (B ≡ C))", "((A ≡ B) ≢ C) ≡ (A ≡ (B ≢ C))"], deps: ["PL.NeqExpand", "MT.GenAssocComm"] },
+    "PL.MutualInterchange": { kind: "定理", sec: "1.3", name: "相互交換可能律", math: ["A ≢ B ≡ C ⇔ A ≡ B ≢ C"], deps: ["PL.NeqExpand"] },
+    "PL.NeqAssoc": { kind: "定理", sec: "1.3", name: "≢の結合律", math: ["((A ≢ B) ≢ C) ≡ (A ≢ (B ≢ C))", "A ≢ B ≢ C ≡ A ≡ B ≡ C"], deps: ["PL.MutualInterchange", "PL.DefNeq", "PL.NeqExpand", "PL.EqCancel"] },
+    "PL.NegNeq": { kind: "定理", sec: "1.3", name: "非同値の否定", math: ["¬(A ≢ B) ≡ A ≡ B", "¬(A ≢ B) ≡ ¬A ≡ ¬B"], deps: ["PL.DefNeq", "PL.DoubleNeg", "PL.NegEqNeg"] },
+    "MT.MixedEqNeq": { kind: "メタ定理", sec: "1.3 / 付録A1", name: "≡/≢ 混在鎖の括弧省略と並び替え", math: ["≡と≢の混在鎖では括弧省略と被演算子・演算子の自由な並び替えが可能"], deps: ["PL.MutualAssoc", "PL.MutualInterchange", "PL.NeqAssoc"] },
+
+    "PL.DefConj": { kind: "定義", sec: "1.4", name: "黄金律", math: ["A ∧ B ≜ A ≡ B ≡ A ∨ B"], deps: [] },
+    "PL.ConjSym": { kind: "定理", sec: "1.4", name: "∧の交換律", math: ["A ∧ B ≡ B ∧ A"], deps: ["PL.DefConj", "PL.EqSym", "PL.DisjSym"] },
+    "PL.DeMorgan": { kind: "定理", sec: "1.4", name: "De Morgan の法則", math: ["¬(A ∧ B) ≡ ¬A ∨ ¬B", "¬(A ∨ B) ≡ ¬A ∧ ¬B"], deps: ["PL.DefConj", "PL.NegOverEq", "PL.DisjCompElim", "PL.DoubleNeg"] },
+    "PL.ConjAssoc": { kind: "定理", sec: "1.4", name: "∧の結合律", math: ["(A ∧ B) ∧ C ≡ A ∧ (B ∧ C)"], deps: ["PL.DoubleNeg", "PL.DeMorgan", "PL.DisjAssoc"] },
+    "MT.Duality": { kind: "メタ定理", sec: "1.4 / 付録A1", name: "双対原理", math: ["⊢ P ≡ Q  ⇔  ⊢ P^d ≡ Q^d"], deps: ["PL.DeMorgan", "PL.NegConst", "PL.NegNeq"] },
+    "PL.ConjIdem": { kind: "定理", sec: "1.4", name: "∧の冪等律", math: ["A ∧ A ≡ A"], deps: ["PL.DisjIdem", "MT.Duality"] },
+    "PL.ConjUnit": { kind: "定理", sec: "1.4", name: "∧の単位元律", math: ["A ∧ ⊤ ≡ A"], deps: ["PL.DisjUnit", "MT.Duality"] },
+    "PL.ConjZero": { kind: "定理", sec: "1.4", name: "∧の零元律", math: ["A ∧ ⊥ ≡ ⊥"], deps: ["PL.DisjZero", "MT.Duality"] },
+    "PL.Contra": { kind: "定理", sec: "1.4", name: "矛盾律", math: ["A ∧ ¬A ≡ ⊥"], deps: ["PL.LEM", "MT.Duality"] },
+    "PL.ConjCompElim": { kind: "定理", sec: "1.4", name: "∧の相補消去律", math: ["A ∧ B ≡ A ∧ ¬B ≢ A"], deps: ["PL.DisjCompElim", "MT.Duality", "PL.MutualInterchange"] },
+    "PL.Absorb": { kind: "定理", sec: "1.4", name: "吸収律", math: ["A ∧ (A ∨ B) ≡ A", "A ∨ (A ∧ B) ≡ A"], deps: ["PL.DefConj", "PL.DisjAssoc", "PL.DisjIdem", "PL.EqRefl", "MT.Duality"] },
+    "PL.DisjOverConj": { kind: "定理", sec: "1.4", name: "∨の∧への分配律", math: ["A ∨ (B ∧ C) ≡ (A ∨ B) ∧ (A ∨ C)"], deps: ["PL.DefConj", "PL.DisjOverEq", "PL.DisjIdem"] },
+    "PL.ConjOverDisj": { kind: "定理", sec: "1.4", name: "∧の∨への分配律", math: ["A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)"], deps: ["PL.DisjOverConj", "MT.Duality"] },
+    "PL.ConjOverNeq": { kind: "定理", sec: "1.4", name: "∧の≢への分配律", math: ["A ∧ (B ≢ C) ≡ A ∧ B ≢ A ∧ C"], deps: ["PL.DisjOverEq", "MT.Duality"] },
+    "PL.ConjOverEq": { kind: "定理", sec: "1.4", name: "∧の≡への分配律", math: ["A ∧ (B ≡ C) ≡ A ∧ B ≡ A ∧ C ≡ A"], deps: ["PL.DefConj", "PL.DisjOverEq"] },
+    "PL.AbsorbEq": { kind: "定理", sec: "1.4", name: "連言による同値吸収", math: ["A ∧ (A ≡ B) ≡ A ∧ B"], deps: ["PL.ConjOverEq", "PL.ConjIdem", "PL.EqCancel"] },
+    "PL.XorForm": { kind: "定理", sec: "1.4", name: "非同値の標準形", math: ["A ≢ B ⇔ (A ∨ B) ∧ ¬(A ∧ B) ⇔ (A ∧ ¬B) ∨ (¬A ∧ B)"], deps: ["PL.DefConj", "PL.AbsorbEq", "PL.ConjOverNeq", "PL.Absorb", "PL.DeMorgan"] },
+    "PL.EqForm": { kind: "定理", sec: "1.4", name: "同値の標準形", math: ["A ≡ B ⇔ (A ∧ B) ∨ (¬A ∧ ¬B) ⇔ A ∧ B ≢ ¬A ∧ ¬B"], deps: ["PL.XorForm", "PL.DefConj", "PL.DeMorgan"] },
+
+    "PL.DefImp": { kind: "定義", sec: "1.5", name: "含意の定義", math: ["A ⇒ B ≜ A ∨ B ≡ B"], deps: [] },
+    "PL.DefConseq": { kind: "定義", sec: "1.5", name: "帰結の定義", math: ["A ⇐ B ≜ B ⇒ A"], deps: ["PL.DefImp"] },
+    "PL.RuleMP": { kind: "導出規則", sec: "1.5", name: "Modus Ponens（導出規則）", math: ["A, A ⇒ B  ⊢  B"], deps: ["PL.DefImp", "PL.RuleTopIff", "PL.DisjZero"] },
+    "PL.RuleEqToImp": { kind: "導出規則", sec: "1.5", name: "同値の弱化", math: ["A ≡ B  ⊢  A ⇒ B"], deps: ["PL.DefImp", "PL.DisjIdem"] },
+    "PL.RuleImpTrans": { kind: "導出規則", sec: "1.5", name: "含意の推移規則", math: ["A ⇒ B, B ⇒ C  ⊢  A ⇒ C"], deps: ["PL.DefImp", "PL.DisjAssoc"] },
+    "PL.RuleImpAntiSym": { kind: "導出規則", sec: "1.5", name: "反対称規則", math: ["A ⇒ B, B ⇒ A  ⊢  A ≡ B"], deps: ["PL.DefImp", "PL.DisjSym"] },
+    "PL.RuleMono": { kind: "導出規則", sec: "1.5", name: "単一結合子の単調・反単調規則", math: ["A ⇒ B  ⊢  A ∨ C ⇒ B ∨ C, A ∧ C ⇒ B ∧ C, ¬B ⇒ ¬A 等"], deps: ["PL.DefImp", "PL.ImpConj", "PL.DeMorgan", "PL.ImpDisj"] },
+    "MT.ChainImp": { kind: "メタ定理", sec: "1.5 / 付録A1", name: "混合連鎖計算", math: ["⇔と⇒の混在連鎖は先頭⇒最終、⇔と⇐は先頭⇐最終を証明する"], deps: ["PL.RuleImpTrans", "PL.RuleEqToImp", "PL.RuleMP"] },
+    "MT.MonAmon": { kind: "メタ定理", sec: "1.5 / 付録A1", name: "単調性・反単調性", math: ["反単調位置が偶数回なら A ⇒ B ⊢ E[A] ⇒ E[B]、奇数回なら E[A] ⇐ E[B]"], deps: ["PL.RuleMono"] },
+    "MT.DualityImp": { kind: "メタ定理", sec: "1.5 / 付録A1", name: "含意の双対原理", math: ["⊢ P ⇒ Q  ⇔  ⊢ P^d ⇐ Q^d"], deps: ["MT.Duality", "PL.DefImp"] },
+    "PL.ImpConj": { kind: "定理", sec: "1.5", name: "含意の連言表現", math: ["A ⇒ B ≡ A ∧ B ≡ A"], deps: ["PL.DefImp", "PL.DefConj"] },
+    "PL.ImpDisj": { kind: "定理", sec: "1.5", name: "含意の論理和表現", math: ["A ⇒ B ≡ ¬A ∨ B"], deps: ["PL.DefImp", "PL.DisjCompElim"] },
+    "PL.ImpBoundary": { kind: "定理", sec: "1.5", name: "含意の境界値", math: ["⊤ ⇒ A ≡ A", "⊥ ⇒ A ≡ ⊤", "A ⇒ ⊤ ≡ ⊤", "A ⇒ ⊥ ≡ ¬A"], deps: ["PL.ImpDisj", "PL.NegConst", "PL.DisjUnit", "PL.DisjZero"] },
+    "PL.ImpRefl": { kind: "定理", sec: "1.5", name: "含意の反射律", math: ["A ⇒ A"], deps: ["PL.RuleEqToImp", "PL.EqRefl"] },
+    "PL.Strengthen": { kind: "定理", sec: "1.5", name: "強化", math: ["A ⇒ A ∨ B"], deps: ["PL.DefImp", "PL.DisjIdem", "PL.EqRefl"] },
+    "PL.Weaken": { kind: "定理", sec: "1.5", name: "弱化", math: ["A ∧ B ⇒ A"], deps: ["PL.Strengthen", "MT.DualityImp"] },
+    "PL.Contrapos": { kind: "定理", sec: "1.5", name: "含意の対偶", math: ["A ⇒ B ≡ ¬B ⇒ ¬A"], deps: ["PL.ImpDisj", "PL.DoubleNeg", "PL.DisjSym"] },
+    "PL.ImpLinear": { kind: "定理", sec: "1.5", name: "含意の線形性", math: ["(A ⇒ B) ∨ (B ⇒ A)"], deps: ["PL.ImpDisj", "PL.Strengthen", "MT.MonAmon", "PL.LEM"] },
+    "PL.MutualImp": { kind: "定理", sec: "1.5", name: "相互含意", math: ["(A ⇒ B) ∧ (B ⇒ A) ≡ A ≡ B"], deps: ["PL.ImpDisj", "PL.ConjOverDisj", "PL.Contra", "PL.EqForm"] },
+    "PL.Shunting": { kind: "定理", sec: "1.5", name: "移項律", math: ["A ∧ B ⇒ C ≡ A ⇒ (B ⇒ C)"], deps: ["PL.ImpDisj", "PL.DeMorgan", "PL.DisjAssoc"] },
+    "PL.ImpDist": { kind: "定理", sec: "1.5", name: "含意の分配律", math: ["A ⇒ B ∧ C ≡ (A ⇒ B) ∧ (A ⇒ C)", "A ∨ B ⇒ C ≡ (A ⇒ C) ∧ (B ⇒ C)", "A ⇒ (B ≡ C) ≡ A ⇒ B ≡ A ⇒ C"], deps: ["PL.ImpDisj", "PL.DisjOverConj", "PL.DeMorgan", "PL.DisjOverEq"] },
+    "PL.ImpEqConj": { kind: "定理", sec: "1.5", name: "条件付き同値律", math: ["A ⇒ (B ≡ C) ≡ A ∧ B ≡ A ∧ C"], deps: ["PL.ImpConj", "PL.ConjOverEq"] },
+    "PL.ImpMP": { kind: "定理", sec: "1.5", name: "Modus Ponens（同値形・含意形）", math: ["A ∧ (A ⇒ B) ≡ A ∧ B", "A ∧ (A ⇒ B) ⇒ B"], deps: ["PL.ImpDisj", "PL.ConjOverDisj", "PL.Contra", "PL.DisjUnit", "PL.Weaken"] },
+    "PL.ImpTrans": { kind: "定理", sec: "1.5", name: "含意の推移律", math: ["(A ⇒ B) ∧ (B ⇒ C) ⇒ (A ⇒ C)"], deps: ["PL.Shunting", "PL.ImpMP", "PL.Weaken"] },
+
+    "MT.Deduction": { kind: "メタ定理", sec: "1.6 / 付録A1", name: "演繹定理", math: ["Γ, A ⊢ B  ⇔  Γ ⊢ A ⇒ B"], deps: ["PL.RuleMP", "PL.ImpDist"] },
+    "PL.RuleAssume": { kind: "技法", sec: "1.6", name: "仮定つき計算", math: ["A ⇒ B を示すには A（≡ ⊤）を局所仮定して B を示す"], deps: ["MT.Deduction", "PL.RuleTopIff"] },
+    "PL.ThmLeibniz": { kind: "定理", sec: "1.6", name: "定理形 Leibniz の規則", math: ["(A ≡ B) ⇒ (E[p := A] ≡ E[p := B])"], deps: ["PL.Leibniz", "MT.Deduction"] },
+    "PL.Subst": { kind: "定理", sec: "1.6", name: "置換則", math: ["(A ≡ B) ∧ E[p := A] ≡ (A ≡ B) ∧ E[p := B]"], deps: ["PL.ThmLeibniz", "PL.ImpEqConj", "PL.Equanimity"] },
+    "PL.RuleRAA": { kind: "導出規則", sec: "1.6", name: "背理法", math: ["Γ, ¬A ⊢ ⊥  ならば  Γ ⊢ A"], deps: ["MT.Deduction", "PL.ImpBoundary", "PL.DoubleNeg"] },
+    "PL.RuleCases": { kind: "導出規則", sec: "1.6", name: "場合分け", math: ["A ⇒ C, B ⇒ C ⊢ A ∨ B ⇒ C", "A ⇒ C, ¬A ⇒ C ⊢ C"], deps: ["PL.ImpDist", "PL.LEM", "PL.RuleMP"] },
+    "MT.IndirectEq": { kind: "メタ定理", sec: "1.6", name: "間接同値", math: ["Γ ⊢ A ≡ B  ⇔  任意の X について Γ ⊢ (X ⇒ A) ≡ (X ⇒ B)"], deps: ["PL.Leibniz", "PL.ImpRefl", "PL.RuleImpAntiSym"] }
+  };
+
+  const SECTIONS = [
+    {
+      id: "sec-1-1",
+      toc: "1.1 同値 ≡ の計算エンジン",
+      title: "1.1　同値 $≡$ の計算エンジン",
+      blocks: [
+        { type: "p", text: "出発点として、2つの論理式が同じ真理値を持つことを表す二項演算子「同値」$≡$ だけを導入する。メタ変数 $A, B, C, ...$ は任意の論理式を指す。" },
+        {
+          type: "statement", kind: "公理", name: "≡の結合律・交換律", ids: ["PL.EqAssoc", "PL.EqSym"],
+          math: [
+            { label: "結合律：", expr: "((A ≡ B) ≡ C) ≡ (A ≡ (B ≡ C))" },
+            { label: "交換律：", expr: "(A ≡ B) ≡ (B ≡ A)" }
+          ]
+        },
+        { type: "bridge", text: "<strong>「定理」と「メタ定理」の呼び分け規約</strong>：公理図式からメタ変数 $A, B, C$ のまま計算して得られる主張（たとえば $A ≡ A$）は厳密には「定理図式」だが、本書では煩雑さを避け、単一の論理式テンプレートとして書き下せる主張を単に「定理」と呼ぶ。これに対し、証明そのものの変換や帰納法、任意の論理式に対する量化を述べる主張を「メタ定理」と呼んで区別する。" },
+        {
+          type: "statement", kind: "推論規則", name: "Leibniz の規則・放下規則（Equanimity）", ids: ["PL.Leibniz", "PL.Equanimity"],
+          rules: [
+            { prems: ["A ≡ B"], conc: "E[p := A] ≡ E[p := B]" },
+            { prems: ["A", "A ≡ B"], conc: "B" }
+          ],
+          note: "ここで $E[p := A]$ は、論理式 $E$ 中の命題変数 $p$ をすべて $A$ で置き換えた論理式を表す。"
+        },
+        {
+          type: "statement", kind: "定義", name: "連言的同値 $⇔$", ids: ["PL.DefConjEq"],
+          math: [{ expr: "A ⇔ B ≜ (A ≡ B)" }],
+          note: "2項の $A ⇔ B$ は $A ≡ B$ と同じ論理式だが、$⇔$ は全演算子中最も低い優先順位を持つ。通常の論理式では結合的な $≡$ を優先し、計算ステップの接続には縦書き・横書きを問わず必ず連言的な $⇔$ を用いる（3項以上の連鎖は 1.4 節で $∧$ を用いて回収する）。"
+        },
+        { type: "h3", text: "最初の導出規則：対称・逆放下・推移" },
+        {
+          type: "statement", kind: "導出規則", name: "対称規則・逆放下規則・推移規則", ids: ["PL.RuleEqSym", "PL.RuleRevEquan", "PL.RuleEqTrans"],
+          rules: [
+            { prems: ["A ≡ B"], conc: "B ≡ A" },
+            { prems: ["A ≡ B", "B"], conc: "A" },
+            { prems: ["A ≡ B", "B ≡ C"], conc: "A ≡ C" }
+          ]
+        },
+        {
+          type: "proseProof",
+          text: "対称規則は前提 $A ≡ B$ と @{PL.EqSym} のインスタンス $(A ≡ B) ≡ (B ≡ A)$ に @{PL.Equanimity} を適用して得る。逆放下規則は前提 $A ≡ B$ に @{PL.RuleEqSym} を当てて $B ≡ A$ とし、前提 $B$ と @{PL.Equanimity} から得る。推移規則は $A ≡ B$ に @{PL.RuleEqSym} を当てて $B ≡ A$ とし、文脈 $p ≡ C$ で @{PL.Leibniz} を適用して $(B ≡ C) ≡ (A ≡ C)$ を得て、前提 $B ≡ C$ と @{PL.Equanimity} から $A ≡ C$ を得る。"
+        },
+        {
+          type: "statement", kind: "メタ定理", name: "同値の連鎖計算・一般化結合律と並び替え", ids: ["MT.ChainEq", "MT.GenAssocComm"], meta: "証明 → 付録 A1",
+          bullets: [
+            "<strong>同値の連鎖計算</strong>：任意の $n ≥ 1$ に対し $A_0 ≡ A_1, ..., A_{n-1} ≡ A_n$ がすべて定理なら $A_0 ≡ A_n$ も定理である。計算証明ブロックの始点または終点が既知の定理（または仮定）に着地したときは行末に「—— 定理名」（または「—— 仮定」）を添え、@{PL.Equanimity}・@{PL.RuleRevEquan} により反対側の端を定理として回収する。すべてのヒントを省略できるほど短いときに限り、$A_0 ⇔ A_1 ⇔ ... ⇔ A_n$ と1行で略記してよい（部分的な混在は行わない）。",
+            "<strong>一般化結合律と並び替え</strong>：結合律を満たす演算子の連鎖では括弧を省略でき、さらに交換律も満たすなら項の並び順を自由に変えてよい。"
+          ]
+        },
+        {
+          type: "statement", kind: "定理", name: "≡の反射律・同値の対消滅", ids: ["PL.EqRefl", "PL.EqCancel"],
+          math: [
+            { label: "反射律：", expr: "A ≡ A" },
+            { label: "対消滅：", expr: "A ≡ A ≡ B ≡ B" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明（反射律と対消滅の同時回収）",
+          pre: "@{MT.GenAssocComm} により @{PL.EqSym} は $(A ≡ B ≡ B) ≡ A$ とも読み替えられる。これを変数代入なしで2回適用すれば1本の計算で両方が同時に落ちる。",
+          start: "A ≡ A ≡ B ≡ B",
+          steps: [
+            { rel: "⇔", hint: "@{PL.EqSym}（右の $A ≡ B ≡ B$ に適用）", expr: "A ≡ A" },
+            { rel: "⇔", hint: "@{PL.EqSym}（左の $A$ に逆向き適用）", expr: "A ≡ B ≡ B ≡ A", annot: "@{PL.EqSym}" }
+          ],
+          end: "後半の1ステップのみを見れば @{PL.EqRefl}（$A ≡ A$）、全体を見れば @{PL.EqCancel}（$A ≡ A ≡ B ≡ B$）が @{PL.RuleRevEquan} により同時に定理として回収される。対消滅は $(A ≡ A ≡ B) ≡ B$（同じ項の対消滅）と $(A ≡ A) ≡ (B ≡ B)$（反射式の定数性）の2つの顔を持つ。"
+        },
+        { type: "bridge", text: "<strong>次節への動機</strong>：同値の2公理だけで「すべての変数が偶数回現れる恒真式」はすべて閉じるが、変数の偶奇しか表現できない。次の節で論理和 $∨$ と基準定数 $⊥$ を導入する。" }
+      ]
+    },
+    {
+      id: "sec-1-2",
+      toc: "1.2 論理和 ∨・偽 ⊥・真 ⊤",
+      title: "1.2　論理和 $∨$・偽 $⊥$・真 $⊤$",
+      blocks: [
+        { type: "p", text: "2つ目の原始記号として論理和 $∨$（優先順位 $∨ > ≡$）を導入する。@{MT.GenAssocComm} により $∨$ の連鎖からも括弧を省略し自由に並べ替えられる。$≡$ の簡約が「偶数個で消える対消滅」であるのに対し、$∨$ の簡約は「何個あっても1個に潰れる冪等性」である。" },
+        {
+          type: "statement", kind: "公理", name: "∨の結合律・交換律・冪等律", ids: ["PL.DisjAssoc", "PL.DisjSym", "PL.DisjIdem"],
+          math: [
+            { expr: "(A ∨ B) ∨ C ≡ A ∨ (B ∨ C)" },
+            { expr: "A ∨ B ≡ B ∨ A" },
+            { expr: "A ∨ A ≡ A" }
+          ]
+        },
+        { type: "p", text: "続いて最後の原始記号である偽 $⊥$ と、$∨$ と $≡$ を繋ぐインターフェース（分配律）を加える。これで命題論理の7公理＋2規則がすべて出揃う。" },
+        {
+          type: "statement", kind: "公理", name: "∨の単位元律・∨の≡への分配律", ids: ["PL.DisjUnit", "PL.DisjOverEq"],
+          math: [
+            { label: "単位元律：", expr: "A ∨ ⊥ ≡ A" },
+            { label: "分配律：", expr: "A ∨ (B ≡ C) ≡ A ∨ B ≡ A ∨ C" }
+          ]
+        },
+        {
+          type: "statement", kind: "定義", name: "真の定義", ids: ["PL.DefTop"],
+          math: [{ expr: "⊤ ≜ ⊥ ≡ ⊥" }]
+        },
+        {
+          type: "statement", kind: "定理", name: "⊤の定理性・真の定数性と単位元律", ids: ["PL.Top", "PL.ConstTrue"],
+          math: [
+            { label: "定理性：", expr: "⊤" },
+            { label: "定数性と単位元律：", expr: "⊤ ≡ A ≡ A" }
+          ]
+        },
+        {
+          type: "proseProof",
+          text: "@{PL.EqRefl} のインスタンス $⊥ ≡ ⊥$ と @{PL.DefTop} に @{PL.RuleRevEquan} を適用して $⊤$ を得る。また @{PL.EqCancel} に $A := ⊥, B := A$ を代入して $(⊥ ≡ ⊥) ≡ A ≡ A$ とし、@{PL.DefTop} で置換すれば $⊤ ≡ A ≡ A$ を得る（右から括れば反射式の定数性 $⊤ ≡ (A ≡ A)$、左から括れば $≡$ の単位元律 $(⊤ ≡ A) ≡ A$）。"
+        },
+        {
+          type: "statement", kind: "導出規則", name: "⊤-同値規則", ids: ["PL.RuleTopIff"],
+          rules: [
+            { prems: ["A"], conc: "A ≡ ⊤" },
+            { prems: ["A ≡ ⊤"], conc: "A" }
+          ]
+        },
+        {
+          type: "proseProof",
+          text: "@{PL.ConstTrue} と @{PL.EqSym} より $(A ≡ ⊤) ≡ A$ が定理であるため、@{PL.RuleRevEquan} と @{PL.Equanimity} より両方向が直ちに従う。これにより「式を $⊤$ に着地させて定理を示す」パターンは、既知の定理 @{PL.Top} に着地する特殊ケースとして統一される。"
+        },
+        {
+          type: "statement", kind: "定理", name: "∨の零元律", ids: ["PL.DisjZero"],
+          math: [{ expr: "A ∨ ⊤" }, { label: "等式形：", expr: "A ∨ ⊤ ≡ ⊤" }]
+        },
+        {
+          type: "calcProof", label: "証明",
+          start: "A ∨ ⊤",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DefTop}", expr: "A ∨ (⊥ ≡ ⊥)" },
+            { rel: "⇔", hint: "@{PL.DisjOverEq}", expr: "A ∨ ⊥ ≡ A ∨ ⊥", annot: "@{PL.EqRefl}" }
+          ],
+          end: "さらに @{PL.RuleTopIff} より $A ∨ ⊤ ≡ ⊤$ を得る。"
+        }
+      ]
+    },
+    {
+      id: "sec-1-3",
+      toc: "1.3 否定 ¬ と非同値 ≢",
+      title: "1.3　否定 $¬$ と非同値 $≢$",
+      blocks: [
+        {
+          type: "statement", kind: "定義", name: "否定の定義", ids: ["PL.DefNeg"],
+          math: [{ expr: "¬A ≜ A ≡ ⊥" }],
+          note: "単項演算子 $¬$ は $∨, ∧, ⇒, ≡$ より強く結合する。"
+        },
+        {
+          type: "statement", kind: "定理", name: "自己矛盾・定数の否定", ids: ["PL.SelfNeg", "PL.NegConst"],
+          math: [
+            { label: "自己矛盾：", expr: "A ≡ ¬A ≡ ⊥" },
+            { label: "定数の否定：", expr: "¬⊥ ≡ ⊤" },
+            { expr: "¬⊤ ≡ ⊥" }
+          ]
+        },
+        {
+          type: "proseProof",
+          text: "自己矛盾は @{PL.DefNeg}（$¬A ≡ A ≡ ⊥$）に @{PL.EqSym} を1回適用して得る。定数の否定は1行略記で $¬⊥ ⇔ ⊥ ≡ ⊥ ⇔ ⊤$（@{PL.DefNeg}, @{PL.DefTop}）および $¬⊤ ⇔ ⊤ ≡ ⊥ ⇔ ⊥$（@{PL.DefNeg}, @{PL.ConstTrue}）。"
+        },
+        {
+          type: "statement", kind: "定理", name: "否定の≡への分配", ids: ["PL.NegOverEq"],
+          math: [
+            { expr: "¬(A ≡ B) ≡ ¬A ≡ B" },
+            { label: "交換形：", expr: "¬A ≡ B ≡ A ≡ ¬B" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明",
+          start: "¬(A ≡ B)",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DefNeg}", expr: "A ≡ B ≡ ⊥" },
+            { rel: "⇔", hint: "@{MT.GenAssocComm}", expr: "(A ≡ ⊥) ≡ B" },
+            { rel: "⇔", hint: "@{PL.DefNeg}", expr: "¬A ≡ B" }
+          ],
+          end: "同様に $B$ と $⊥$ を組めば $¬(A ≡ B) ≡ A ≡ ¬B$ も得るため、推移により交換形 $¬A ≡ B ≡ A ≡ ¬B$ を得る。"
+        },
+        {
+          type: "statement", kind: "定理", name: "二重否定除去・同値の対偶", ids: ["PL.DoubleNeg", "PL.NegEqNeg"],
+          math: [
+            { label: "二重否定除去：", expr: "¬¬A ≡ A" },
+            { label: "同値の対偶：", expr: "¬A ≡ ¬B ≡ A ≡ B" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明（二重否定除去）",
+          start: "A ≡ ¬¬A",
+          steps: [
+            { rel: "⇔", hint: "@{PL.NegOverEq} の交換形（$B := ¬A$）", expr: "¬A ≡ ¬A", annot: "@{PL.EqRefl}" }
+          ],
+          end: "@{PL.EqSym} より $¬¬A ≡ A$ を得る。"
+        },
+        {
+          type: "calcProof", label: "証明（同値の対偶）",
+          start: "¬A ≡ ¬B",
+          steps: [
+            { rel: "⇔", hint: "@{PL.NegOverEq} の交換形（$B := ¬B$）", expr: "A ≡ ¬¬B" },
+            { rel: "⇔", hint: "@{PL.DoubleNeg}", expr: "A ≡ B" }
+          ]
+        },
+        {
+          type: "statement", kind: "定理", name: "排中律", ids: ["PL.LEM"],
+          math: [{ expr: "A ∨ ¬A" }, { label: "等式形：", expr: "A ∨ ¬A ≡ ⊤" }]
+        },
+        {
+          type: "calcProof", label: "証明",
+          start: "A ∨ ¬A",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DefNeg}", expr: "A ∨ (A ≡ ⊥)" },
+            { rel: "⇔", hint: "@{PL.DisjOverEq}", expr: "A ∨ A ≡ A ∨ ⊥" },
+            { rel: "⇔", hint: "@{PL.DisjIdem}（左）、@{PL.DisjUnit}（右）", expr: "A ≡ A", annot: "@{PL.EqRefl}" }
+          ],
+          end: "さらに @{PL.RuleTopIff} より $A ∨ ¬A ≡ ⊤$ を得る。"
+        },
+        {
+          type: "statement", kind: "定理", name: "∨の相補消去律", ids: ["PL.DisjCompElim"],
+          math: [{ expr: "A ∨ B ≡ A ∨ ¬B ≡ A" }]
+        },
+        {
+          type: "calcProof", label: "証明",
+          start: "A ∨ B ≡ A ∨ ¬B",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DisjOverEq}", expr: "A ∨ (B ≡ ¬B)" },
+            { rel: "⇔", hint: "@{PL.SelfNeg}", expr: "A ∨ ⊥" },
+            { rel: "⇔", hint: "@{PL.DisjUnit}", expr: "A" }
+          ]
+        },
+        { type: "h3", text: "非同値 $≢$：可換モノイド・相互結合律・相互交換可能律" },
+        {
+          type: "statement", kind: "定義", name: "非同値の定義", ids: ["PL.DefNeq"],
+          math: [{ expr: "A ≢ B ≜ ¬(A ≡ B)" }],
+          note: "$≢$ は $≡$ と同じ優先順位を持つ。"
+        },
+        {
+          type: "statement", kind: "定理", name: "非同値の基本展開・基本性質", ids: ["PL.NeqExpand", "PL.NeqSym", "PL.NeqUnit", "PL.NeqSelf"],
+          math: [
+            { label: "基本展開：", expr: "A ≢ B ≡ A ≡ B ≡ ⊥" },
+            { expr: "A ≢ B ⇔ ¬A ≡ B ⇔ A ≡ ¬B" },
+            { label: "交換律：", expr: "A ≢ B ≡ B ≢ A" },
+            { label: "単位元・⊤作用：", expr: "A ≢ ⊥ ≡ A" },
+            { expr: "A ≢ ⊤ ≡ ¬A" },
+            { label: "自己非同値：", expr: "A ≢ A ≡ ⊥" }
+          ]
+        },
+        {
+          type: "proseProof",
+          text: "基本展開は @{PL.DefNeq}・@{PL.DefNeg}・@{PL.NegOverEq} より直ちに得る。交換律は @{PL.DefNeq} と @{PL.EqSym} より明らか。残りはすべて1行略記で、$A ≢ ⊥ ⇔ A ≡ ⊥ ≡ ⊥ ⇔ A$（@{PL.NeqExpand}, @{PL.EqCancel}）、$A ≢ ⊤ ⇔ ¬A ≡ ⊤ ⇔ ¬A$（@{PL.NeqExpand}, @{PL.ConstTrue}）、$A ≢ A ⇔ A ≡ A ≡ ⊥ ⇔ ⊥$（@{PL.NeqExpand}, @{PL.EqCancel}）。"
+        },
+        {
+          type: "statement", kind: "定理", name: "相互結合律・相互交換可能律・≢の結合律・非同値の否定", ids: ["PL.MutualAssoc", "PL.MutualInterchange", "PL.NeqAssoc", "PL.NegNeq"],
+          math: [
+            { label: "相互結合律：", expr: "((A ≢ B) ≡ C) ≡ (A ≢ (B ≡ C))" },
+            { expr: "((A ≡ B) ≢ C) ≡ (A ≡ (B ≢ C))" },
+            { label: "相互交換可能律：", expr: "A ≢ B ≡ C ⇔ A ≡ B ≢ C" },
+            { label: "≢の結合律：", expr: "((A ≢ B) ≢ C) ≡ (A ≢ (B ≢ C))" },
+            { expr: "A ≢ B ≢ C ≡ A ≡ B ≡ C" },
+            { label: "非同値の否定：", expr: "¬(A ≢ B) ≡ A ≡ B" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明（相互結合律 第1式）",
+          start: "(A ≢ B) ≡ C",
+          steps: [
+            { rel: "⇔", hint: "@{PL.NeqExpand}", expr: "A ≡ B ≡ C ≡ ⊥" },
+            { rel: "⇔", hint: "@{PL.NeqExpand}（$B := B ≡ C$）", expr: "A ≢ (B ≡ C)" }
+          ],
+          end: "第2式も同様に両辺が $A ≡ B ≡ C ≡ ⊥$ へ帰着する。これにより $≡$ と $≢$ が並ぶ式から括弧を外せる。"
+        },
+        {
+          type: "calcProof", label: "証明（相互交換可能律）",
+          start: "A ≢ B ≡ C",
+          steps: [
+            { rel: "⇔", hint: "@{PL.NeqExpand}（$A ≢ B ≡ A ≡ ¬B$）", expr: "A ≡ ¬B ≡ C" },
+            { rel: "⇔", hint: "@{PL.NeqExpand}（$¬B ≡ C ≡ B ≢ C$）", expr: "A ≡ B ≢ C" }
+          ],
+          end: "@{PL.NeqAssoc} の第1式は相互交換可能律の両辺に $¬$ を被せて @{PL.DefNeq} を適用して得られ、第2式は @{PL.NeqExpand} 2回と @{PL.EqCancel}（2つの $⊥$ の消去）より得る。@{PL.NegNeq} は @{PL.DefNeq} と @{PL.DoubleNeg} より $¬(A ≢ B) ⇔ ¬¬(A ≡ B) ⇔ A ≡ B$（さらに @{PL.NegEqNeg} より $¬A ≡ ¬B$）。"
+        },
+        {
+          type: "statement", kind: "メタ定理", name: "≡/≢ 混在鎖の括弧省略と並び替え", ids: ["MT.MixedEqNeq"], meta: "証明 → 付録 A1",
+          note: "$≡$ と $≢$ だけからなる鎖では、括弧の付け方を任意に変更・省略でき、被演算子および演算子（$≡, ≢$）の並び順を自由に変えてよい。"
+        }
+      ]
+    },
+    {
+      id: "sec-1-4",
+      toc: "1.4 連言 ∧（黄金律）と双対原理",
+      title: "1.4　連言 $∧$（黄金律）と双対原理",
+      blocks: [
+        {
+          type: "statement", kind: "定義", name: "連言の定義（黄金律 / Golden Rule）", ids: ["PL.DefConj"],
+          math: [
+            { label: "定義形：", expr: "A ∧ B ≜ A ≡ B ≡ A ∨ B" },
+            { label: "組み替え形：", expr: "A ∧ B ≡ A ⇔ B ≡ A ∨ B" },
+            { label: "論理和形：", expr: "A ∨ B ≡ A ≡ B ≡ A ∧ B" }
+          ],
+          note: "$∧$ は $∨$ と同じ優先順位を持つ（混在時は必ず括弧を明示する）。"
+        },
+        {
+          type: "statement", kind: "定理", name: "∧の交換律", ids: ["PL.ConjSym"],
+          math: [{ expr: "A ∧ B ≡ B ∧ A" }]
+        },
+        {
+          type: "proseProof",
+          text: "@{PL.DefConj} で展開し、@{PL.EqSym} と @{PL.DisjSym} を適用して再び @{PL.DefConj} で戻せば直ちに得る。"
+        },
+        {
+          type: "statement", kind: "定理", name: "De Morgan の法則", ids: ["PL.DeMorgan"],
+          math: [
+            { expr: "¬(A ∧ B) ≡ ¬A ∨ ¬B" },
+            { expr: "¬(A ∨ B) ≡ ¬A ∧ ¬B" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明（第1式）",
+          start: "¬(A ∧ B)",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DefConj}、@{PL.NegOverEq}", expr: "A ≡ ¬B ≡ A ∨ B" },
+            { rel: "⇔", hint: "@{PL.DisjCompElim}（$A ≡ A ∨ B ≡ A ∨ ¬B$）", expr: "¬B ≡ A ∨ ¬B" },
+            { rel: "⇔", hint: "@{PL.DisjCompElim}（$¬B ≡ ¬B ∨ A ≡ ¬B ∨ ¬A$）", expr: "¬A ∨ ¬B" }
+          ],
+          end: "第2式は第1式に $A := ¬A, B := ¬B$ を代入して @{PL.DoubleNeg} を適用し、さらに両辺に $¬$ を被せて再び @{PL.DoubleNeg} を適用すれば得る。"
+        },
+        {
+          type: "statement", kind: "定理", name: "∧の結合律", ids: ["PL.ConjAssoc"],
+          math: [{ expr: "(A ∧ B) ∧ C ≡ A ∧ (B ∧ C)" }]
+        },
+        {
+          type: "calcProof", label: "証明",
+          start: "(A ∧ B) ∧ C",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DoubleNeg}", expr: "¬¬((A ∧ B) ∧ C)" },
+            { rel: "⇔", hint: "@{PL.DeMorgan}（2回）", expr: "¬((¬A ∨ ¬B) ∨ ¬C)" },
+            { rel: "⇔", hint: "@{PL.DisjAssoc}", expr: "¬(¬A ∨ (¬B ∨ ¬C))" },
+            { rel: "⇔", hint: "@{PL.DeMorgan}（2回）、@{PL.DoubleNeg}", expr: "A ∧ (B ∧ C)" }
+          ],
+          end: "これにより @{MT.GenAssocComm} が $∧$ にも適用可能になる。"
+        },
+        {
+          type: "statement", kind: "メタ定理", name: "双対原理", ids: ["MT.Duality"], meta: "証明 → 付録 A1",
+          math: [{ expr: "⊢ P ≡ Q  ⇔  ⊢ P^d ≡ Q^d" }],
+          note: "7記号を $⊥ ↔ ⊤, ∨ ↔ ∧, ≡ ↔ ≢, ¬ ↔ ¬$ と一斉に置換した双対式 $P^d, Q^d$ について、最外殻の $≡$ はそのままに定理性が保存される。"
+        },
+        {
+          type: "statement", kind: "定理", name: "双対による一括回収（冪等・単位元・零元・矛盾律・∧の相補消去律・∧の≢への分配律）",
+          ids: ["PL.ConjIdem", "PL.ConjUnit", "PL.ConjZero", "PL.Contra", "PL.ConjCompElim", "PL.ConjOverNeq"],
+          math: [
+            { label: "冪等・単位元・零元：", expr: "A ∧ A ≡ A,  A ∧ ⊤ ≡ A,  A ∧ ⊥ ≡ ⊥" },
+            { label: "矛盾律：", expr: "A ∧ ¬A ≡ ⊥" },
+            { label: "∧の相補消去律：", expr: "A ∧ B ≡ A ∧ ¬B ≢ A" },
+            { label: "∧の≢への分配律：", expr: "A ∧ (B ≢ C) ≡ A ∧ B ≢ A ∧ C" }
+          ]
+        },
+        {
+          type: "proseProof",
+          text: "それぞれ @{PL.DisjIdem}・@{PL.DisjUnit}・@{PL.DisjZero}・@{PL.LEM}・@{PL.DisjCompElim}・@{PL.DisjOverEq} に @{MT.Duality} を適用すれば直ちに得る（@{PL.ConjCompElim} は双対 $(A ∧ B ≢ A ∧ ¬B) ≡ A$ に @{PL.MutualInterchange} を適用）。"
+        },
+        { type: "p", text: "等式 $P ≡ Q$ を計算で示すときは、<strong>派生結合子やネストをほどいたり、重複する変数を減らしたりできる側——次の一手を式の形が教えてくれる側から出発する</strong>のが計算的推論の重要なコツである。" },
+        {
+          type: "statement", kind: "定理", name: "吸収律", ids: ["PL.Absorb"],
+          math: [
+            { expr: "A ∧ (A ∨ B) ≡ A" },
+            { expr: "A ∨ (A ∧ B) ≡ A" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明",
+          start: "A ∧ (A ∨ B) ≡ A",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DefConj} の組み替え形（$P, Q := A, A ∨ B$）", expr: "A ∨ B ≡ A ∨ (A ∨ B)" },
+            { rel: "⇔", hint: "@{PL.DisjAssoc}・@{PL.DisjIdem}", expr: "A ∨ B ≡ A ∨ B", annot: "@{PL.EqRefl}" }
+          ],
+          end: "第2式は第1式に @{MT.Duality} を適用して得る。"
+        },
+        {
+          type: "statement", kind: "定理", name: "∨と∧の相互分配律", ids: ["PL.DisjOverConj", "PL.ConjOverDisj"],
+          math: [
+            { expr: "A ∨ (B ∧ C) ≡ (A ∨ B) ∧ (A ∨ C)" },
+            { expr: "A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明（第1式：右辺から簡略化）",
+          start: "(A ∨ B) ∧ (A ∨ C)",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DefConj}", expr: "A ∨ B ≡ A ∨ C ≡ (A ∨ B) ∨ (A ∨ C)" },
+            { rel: "⇔", hint: "@{PL.DisjIdem}、@{MT.GenAssocComm}", expr: "A ∨ B ≡ A ∨ C ≡ A ∨ B ∨ C" },
+            { rel: "⇔", hint: "@{PL.DisjOverEq}（2回、$A ∨$ をくくり出す）", expr: "A ∨ (B ≡ C ≡ B ∨ C)" },
+            { rel: "⇔", hint: "@{PL.DefConj}", expr: "A ∨ (B ∧ C)" }
+          ],
+          end: "第2式は第1式に @{MT.Duality} を適用して得る。"
+        },
+        {
+          type: "statement", kind: "定理", name: "∧の≡への分配律・連言による同値吸収", ids: ["PL.ConjOverEq", "PL.AbsorbEq"],
+          math: [
+            { expr: "A ∧ (B ≡ C) ≡ A ∧ B ≡ A ∧ C ≡ A" },
+            { expr: "A ∧ (A ≡ B) ≡ A ∧ B" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明",
+          start: "A ∧ (B ≡ C) ≡ A",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DefConj} の組み替え形（$P, Q := A, B ≡ C$）", expr: "A ∨ (B ≡ C) ≡ B ≡ C" },
+            { rel: "⇔", hint: "@{PL.DisjOverEq}", expr: "A ∨ B ≡ A ∨ C ≡ B ≡ C" },
+            { rel: "⇔", hint: "@{PL.DefConj}（$A ∨ B ≡ B ≡ A ∧ B ≡ A$）", expr: "A ∧ B ≡ A ∨ C ≡ A ≡ C" },
+            { rel: "⇔", hint: "@{PL.DefConj}（$A ∨ C ≡ A ≡ C ≡ A ∧ C$）", expr: "A ∧ B ≡ A ∧ C" }
+          ],
+          end: "よって @{MT.GenAssocComm} より第1式を得る。第2式は第1式に $B := A, C := B$ を代入し、@{PL.ConjIdem} と @{PL.EqCancel} より直ちに得る。"
+        },
+        {
+          type: "statement", kind: "定理", name: "非同値の標準形・同値の標準形", ids: ["PL.XorForm", "PL.EqForm"],
+          math: [
+            { label: "非同値の標準形：", expr: "A ≢ B ⇔ (A ∨ B) ∧ ¬(A ∧ B) ⇔ (A ∧ ¬B) ∨ (¬A ∧ B)" },
+            { label: "同値の標準形：", expr: "A ≡ B ⇔ (A ∧ B) ∨ (¬A ∧ ¬B) ⇔ A ∧ B ≢ ¬A ∧ ¬B" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明（非同値の標準形：中央 ⇔ 左辺）",
+          start: "(A ∨ B) ∧ ¬(A ∧ B)",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DefConj}、@{PL.NegOverEq}、@{PL.DefNeq}", expr: "(A ∨ B) ∧ (A ≢ B ≡ A ∨ B)" },
+            { rel: "⇔", hint: "@{PL.AbsorbEq}", expr: "(A ∨ B) ∧ (A ≢ B)" },
+            { rel: "⇔", hint: "@{PL.ConjOverNeq}", expr: "(A ∨ B) ∧ A ≢ (A ∨ B) ∧ B" },
+            { rel: "⇔", hint: "@{PL.Absorb}（2回）", expr: "A ≢ B" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明（非同値の標準形：中央 ⇔ 右辺）",
+          start: "(A ∨ B) ∧ ¬(A ∧ B)",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DeMorgan}", expr: "(A ∨ B) ∧ (¬A ∨ ¬B)" },
+            { rel: "⇔", hint: "@{PL.ConjOverDisj}（2回）、@{PL.Contra}（2回）、@{PL.DisjUnit}", expr: "(A ∧ ¬B) ∨ (¬A ∧ B)" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明（同値の標準形：第2同値）",
+          pre: "第1の同値は @{PL.XorForm} に $B := ¬B$ を代入し @{PL.NeqExpand}・@{PL.DoubleNeg} を適用して得る。第2の同値は次の通り。",
+          start: "A ≡ B ≡ A ∧ B",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DefConj}", expr: "A ∨ B" },
+            { rel: "⇔", hint: "@{PL.DoubleNeg}、@{PL.DeMorgan}", expr: "¬(¬A ∧ ¬B)" }
+          ],
+          end: "@{PL.NeqExpand}（$X ≡ ¬Y ≡ X ≢ Y$）を適用すれば $A ≡ B ≡ A ∧ B ≢ ¬A ∧ ¬B$ を得る。"
+        },
+        { type: "p", text: "また $∧$ の導入により、3項以上の連言的同値連鎖を $A_1 ⇔ A_2 ⇔ ... ⇔ A_n ≜ (A_1 ⇔ A_2) ∧ ... ∧ (A_{n-1} ⇔ A_n)$ として正式に回収できる。" }
+      ]
+    },
+    {
+      id: "sec-1-5",
+      toc: "1.5 含意 ⇒ と帰結 ⇐",
+      title: "1.5　含意 $⇒$ と帰結 $⇐$",
+      blocks: [
+        {
+          type: "statement", kind: "定義", name: "含意の定義・帰結の定義", ids: ["PL.DefImp", "PL.DefConseq"],
+          math: [
+            { expr: "A ⇒ B ≜ A ∨ B ≡ B" },
+            { expr: "A ⇐ B ≜ B ⇒ A" }
+          ],
+          note: "優先順位は $¬ > ∧, ∨ > ⇒, ⇐ > ≡, ≢ > ⇔$。$⇒, ⇐$ は連言的演算子であり、3項以上の連鎖は $∧$ による構文糖衣とする。"
+        },
+        {
+          type: "statement", kind: "定理", name: "含意の等価表現（連言表現・論理和表現）", ids: ["PL.ImpConj", "PL.ImpDisj"],
+          math: [{ expr: "A ⇒ B ⇔ A ∨ B ≡ B ⇔ A ∧ B ≡ A ⇔ ¬A ∨ B" }]
+        },
+        {
+          type: "proseProof",
+          text: "@{PL.ImpConj} は @{PL.DefConj} の組み替え形 $(A ∨ B ≡ B) ≡ (A ∧ B ≡ A)$ そのもの。@{PL.ImpDisj} も @{PL.DisjCompElim}（$B ∨ A ≡ B ≡ B ∨ ¬A$）から1ステップで直ちに得る。"
+        },
+        { type: "h3", text: "導出規則と単調性・反単調性のメタ定理" },
+        {
+          type: "statement", kind: "導出規則", name: "Modus Ponens・同値の弱化・推移規則・反対称規則",
+          ids: ["PL.RuleMP", "PL.RuleEqToImp", "PL.RuleImpTrans", "PL.RuleImpAntiSym"],
+          rules: [
+            { prems: ["A", "A ⇒ B"], conc: "B" },
+            { prems: ["A ≡ B"], conc: "A ⇒ B" },
+            { prems: ["A ⇒ B", "B ⇒ C"], conc: "A ⇒ C" },
+            { prems: ["A ⇒ B", "B ⇒ A"], conc: "A ≡ B" }
+          ]
+        },
+        {
+          type: "proseProof",
+          text: "<strong>Modus Ponens</strong>：前提 $A$ より @{PL.RuleTopIff} から $A ≡ ⊤$。前提 $A ∨ B ≡ B$ の $A$ を $⊤$ で置換すると $⊤ ∨ B ≡ B$、@{PL.DisjZero} より $⊤ ≡ B$、よって $B$。<strong>同値の弱化</strong>：$A ≡ B$ より $A ∨ B ⇔ B ∨ B ⇔ B$（@{PL.DisjIdem}）、よって $A ⇒ B$。<strong>推移規則</strong>：$A ∨ C ⇔ A ∨ (B ∨ C) ⇔ (A ∨ B) ∨ C ⇔ B ∨ C ⇔ C$。<strong>反対称規則</strong>：$A ⇔ B ∨ A ⇔ A ∨ B ⇔ B$。"
+        },
+        {
+          type: "statement", kind: "導出規則", name: "単一結合子の単調・反単調規則", ids: ["PL.RuleMono"],
+          note: "前提 $A ⇒ B$ のもとで、(1) $A ∨ C ⇒ B ∨ C$、(2) $A ∧ C ⇒ B ∧ C$、(3) $¬B ⇒ ¬A$、(4) $(C ⇒ A) ⇒ (C ⇒ B)$ および $(B ⇒ C) ⇒ (A ⇒ C)$ が成り立つ（$⇐$ も定義より逆向きに同様）。"
+        },
+        {
+          type: "proseProof",
+          text: "(1) $A ∨ B ≡ B$ より $(A ∨ C) ∨ (B ∨ C) ⇔ (A ∨ B) ∨ C ⇔ B ∨ C$。(2) @{PL.ImpConj} より $A ∧ B ≡ A$ なので $(A ∧ C) ∧ (B ∧ C) ⇔ (A ∧ B) ∧ C ⇔ A ∧ C$。(3) $A ∧ B ≡ A$ と @{PL.DeMorgan} より $¬B ∨ ¬A ⇔ ¬(A ∧ B) ⇔ ¬A$。(4) @{PL.ImpDisj} と (1)・(3) より直ちに従う。"
+        },
+        {
+          type: "statement", kind: "メタ定理", name: "混合連鎖計算・単調性・反単調性・含意の双対原理", ids: ["MT.ChainImp", "MT.MonAmon", "MT.DualityImp"], meta: "証明 → 付録 A1",
+          bullets: [
+            "<strong>混合連鎖計算</strong>：計算ブロックで $⇔$ と $⇒$ だけを混在させた連鎖は先頭行 $⇒$ 最終行を、$⇔$ と $⇐$ だけを混在させた連鎖は先頭行 $⇐$ 最終行を証明する（$⇒$ と $⇐$ は混在不可）。特に $⇐$ 連鎖の終点行（または $⇒$ 連鎖の始点行）に「—— 定理名」が着地すれば、@{PL.RuleMP} により反対側の端を定理として回収できる。",
+            "<strong>単調性・反単調性</strong>：論理式 $E$ の一部に現れる部分式 $A$ を、$A ⇒ B$ を用いて $B$ に置き換えるとき、$E$ の外側から $A$ の位置まで下る経路に $≡$ と $≢$ が含まれていなければ、経路上で「向きを反転する位置（$¬$ の内側、$⇒$ の左辺、$⇐$ の右辺）」を通過した回数によって全体の向きが決まる。通過回数が<strong>偶数回（0回を含む）</strong>なら $A ⇒ B ⊢ E[A] ⇒ E[B]$（単調性）、<strong>奇数回</strong>なら $A ⇒ B ⊢ E[A] ⇐ E[B]$（反単調性）が成り立つ（$∨, ∧$ の両辺、$⇒$ の右辺、$⇐$ の左辺は向きを保つ）。",
+            "<strong>含意の双対原理</strong>：7記号からなる論理式 $P, Q$ に対し、$⊢ P ⇒ Q ⇔ ⊢ P^d ⇐ Q^d$ が成り立つ。"
+          ]
+        },
+        { type: "h3", text: "含意の基本定理群" },
+        {
+          type: "statement", kind: "定理", name: "境界値・反射律・強化・弱化・含意の対偶",
+          ids: ["PL.ImpBoundary", "PL.ImpRefl", "PL.Strengthen", "PL.Weaken", "PL.Contrapos"],
+          math: [
+            { label: "境界値：", expr: "⊤ ⇒ A ≡ A,  ⊥ ⇒ A ≡ ⊤,  A ⇒ ⊤ ≡ ⊤,  A ⇒ ⊥ ≡ ¬A" },
+            { label: "反射・強化・弱化：", expr: "A ⇒ A,  A ⇒ A ∨ B,  A ∧ B ⇒ A" },
+            { label: "含意の対偶：", expr: "A ⇒ B ≡ ¬B ⇒ ¬A" }
+          ]
+        },
+        {
+          type: "proseProof",
+          text: "境界値はすべて @{PL.ImpDisj} に展開し @{PL.NegConst}・@{PL.DisjUnit}・@{PL.DisjZero} を適用して得る。反射律は @{PL.RuleEqToImp} と @{PL.EqRefl}。強化は @{PL.DefImp} より $A ⇒ A ∨ B ⇔ A ∨ A ∨ B ≡ A ∨ B$ となり @{PL.DisjIdem} で @{PL.EqRefl} に着地。弱化は強化に @{MT.DualityImp} を適用して得る。含意の対偶は否定の多い右辺から簡略化して $¬B ⇒ ¬A ⇔ ¬¬B ∨ ¬A ⇔ ¬A ∨ B ⇔ A ⇒ B$（@{PL.ImpDisj}, @{PL.DoubleNeg}, @{PL.DisjSym}）。"
+        },
+        {
+          type: "statement", kind: "定理", name: "含意の線形性", ids: ["PL.ImpLinear"],
+          math: [{ expr: "(A ⇒ B) ∨ (B ⇒ A)" }]
+        },
+        {
+          type: "calcProof", label: "証明",
+          start: "(A ⇒ B) ∨ (B ⇒ A)",
+          steps: [
+            { rel: "⇔", hint: "@{PL.ImpDisj}（2回）", expr: "(¬A ∨ B) ∨ (¬B ∨ A)" },
+            { rel: "⇐", hint: "@{PL.Strengthen}（$B, ¬B$ を落とす）、@{MT.MonAmon|単調性}", expr: "¬A ∨ A", annot: "@{PL.LEM}" }
+          ]
+        },
+        {
+          type: "statement", kind: "定理", name: "相互含意", ids: ["PL.MutualImp"],
+          math: [{ expr: "(A ⇒ B) ∧ (B ⇒ A) ≡ A ≡ B" }]
+        },
+        {
+          type: "calcProof", label: "証明",
+          start: "(A ⇒ B) ∧ (B ⇒ A)",
+          steps: [
+            { rel: "⇔", hint: "@{PL.ImpDisj}（2回）", expr: "(¬A ∨ B) ∧ (¬B ∨ A)" },
+            { rel: "⇔", hint: "@{PL.ConjOverDisj}（2回）、@{PL.Contra}（2回）、@{PL.DisjUnit}", expr: "(A ∧ B) ∨ (¬A ∧ ¬B)" },
+            { rel: "⇔", hint: "@{PL.EqForm}", expr: "A ≡ B" }
+          ]
+        },
+        {
+          type: "statement", kind: "定理", name: "移項律（Shunting）", ids: ["PL.Shunting"],
+          math: [{ expr: "A ∧ B ⇒ C ≡ A ⇒ (B ⇒ C)" }]
+        },
+        {
+          type: "calcProof", label: "証明",
+          start: "A ∧ B ⇒ C",
+          steps: [
+            { rel: "⇔", hint: "@{PL.ImpDisj}、@{PL.DeMorgan}", expr: "(¬A ∨ ¬B) ∨ C" },
+            { rel: "⇔", hint: "@{PL.DisjAssoc}、@{PL.ImpDisj}（2回）", expr: "A ⇒ (B ⇒ C)" }
+          ]
+        },
+        {
+          type: "statement", kind: "定理", name: "含意の分配律（3種）", ids: ["PL.ImpDist"],
+          math: [
+            { label: "(1) ", expr: "A ⇒ B ∧ C ≡ (A ⇒ B) ∧ (A ⇒ C)" },
+            { label: "(2) ", expr: "A ∨ B ⇒ C ≡ (A ⇒ C) ∧ (B ⇒ C)" },
+            { label: "(3) ", expr: "A ⇒ (B ≡ C) ≡ A ⇒ B ≡ A ⇒ C" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明（(1) 右辺から簡略化）",
+          start: "(A ⇒ B) ∧ (A ⇒ C)",
+          steps: [
+            { rel: "⇔", hint: "@{PL.ImpDisj}（2回）", expr: "(¬A ∨ B) ∧ (¬A ∨ C)" },
+            { rel: "⇔", hint: "@{PL.DisjOverConj}", expr: "¬A ∨ (B ∧ C)" },
+            { rel: "⇔", hint: "@{PL.ImpDisj}", expr: "A ⇒ B ∧ C" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明（(2) 右辺から簡略化）",
+          start: "(A ⇒ C) ∧ (B ⇒ C)",
+          steps: [
+            { rel: "⇔", hint: "@{PL.ImpDisj}（2回）", expr: "(¬A ∨ C) ∧ (¬B ∨ C)" },
+            { rel: "⇔", hint: "@{PL.DisjOverConj}", expr: "(¬A ∧ ¬B) ∨ C" },
+            { rel: "⇔", hint: "@{PL.DeMorgan}、@{PL.ImpDisj}", expr: "A ∨ B ⇒ C" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明（(3) 右辺から簡略化）",
+          start: "A ⇒ B ≡ A ⇒ C",
+          steps: [
+            { rel: "⇔", hint: "@{PL.ImpDisj}（2回）", expr: "¬A ∨ B ≡ ¬A ∨ C" },
+            { rel: "⇔", hint: "@{PL.DisjOverEq}", expr: "¬A ∨ (B ≡ C)" },
+            { rel: "⇔", hint: "@{PL.ImpDisj}", expr: "A ⇒ (B ≡ C)" }
+          ]
+        },
+        {
+          type: "statement", kind: "定理", name: "条件付き同値律", ids: ["PL.ImpEqConj"],
+          math: [{ expr: "A ⇒ (B ≡ C) ≡ A ∧ B ≡ A ∧ C" }]
+        },
+        {
+          type: "calcProof", label: "証明",
+          start: "A ⇒ (B ≡ C)",
+          steps: [
+            { rel: "⇔", hint: "@{PL.ImpConj}", expr: "A ∧ (B ≡ C) ≡ A" },
+            { rel: "⇔", hint: "@{PL.ConjOverEq}", expr: "A ∧ B ≡ A ∧ C" }
+          ]
+        },
+        {
+          type: "statement", kind: "定理", name: "Modus Ponens（同値形・含意形）", ids: ["PL.ImpMP"],
+          math: [
+            { label: "同値形：", expr: "A ∧ (A ⇒ B) ≡ A ∧ B" },
+            { label: "含意形：", expr: "A ∧ (A ⇒ B) ⇒ B" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明（同値形と含意形の同時回収）",
+          start: "A ∧ (A ⇒ B)",
+          steps: [
+            { rel: "⇔", hint: "@{PL.ImpDisj}", expr: "A ∧ (¬A ∨ B)" },
+            { rel: "⇔", hint: "@{PL.ConjOverDisj}、@{PL.Contra}、@{PL.DisjUnit}", expr: "A ∧ B" },
+            { rel: "⇒", hint: "@{PL.Weaken}", expr: "B" }
+          ],
+          end: "途中行 $A ∧ B$ までの $⇔$ 連鎖が同値形 $A ∧ (A ⇒ B) ≡ A ∧ B$ を、全体の $⇒$ 連鎖が含意形 $A ∧ (A ⇒ B) ⇒ B$ を同時に与える。"
+        },
+        {
+          type: "statement", kind: "定理", name: "含意の推移律", ids: ["PL.ImpTrans"],
+          math: [{ expr: "(A ⇒ B) ∧ (B ⇒ C) ⇒ (A ⇒ C)" }]
+        },
+        {
+          type: "calcProof", label: "証明",
+          pre: "@{PL.Shunting} と @{MT.GenAssocComm} により、目標は $A ∧ (A ⇒ B) ∧ (B ⇒ C) ⇒ C$ に帰着する。",
+          start: "A ∧ (A ⇒ B) ∧ (B ⇒ C)",
+          steps: [
+            { rel: "⇔", hint: "@{PL.ImpMP|同値形 Modus Ponens}（$A ∧ (A ⇒ B)$ に適用）", expr: "A ∧ B ∧ (B ⇒ C)" },
+            { rel: "⇔", hint: "@{PL.ImpMP|同値形 Modus Ponens}（$B ∧ (B ⇒ C)$ に適用）", expr: "A ∧ B ∧ C" },
+            { rel: "⇒", hint: "@{PL.Weaken}", expr: "C" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "sec-1-6",
+      toc: "1.6 仮定のもとでの計算と実践的な証明技法",
+      title: "1.6　仮定のもとでの計算と実践的な証明技法",
+      blocks: [
+        {
+          type: "statement", kind: "メタ定理", name: "演繹定理", ids: ["MT.Deduction"], meta: "⇒ 方向の証明 → 付録 A1",
+          math: [{ expr: "Γ, A ⊢ B  ⇔  Γ ⊢ A ⇒ B" }],
+          note: "一時的な仮定の集合 $Γ$ のもとでの導出（$Γ ⊢ B$）と、オブジェクト言語の含意 $⇒$ を完全に結びつける。"
+        },
+        {
+          type: "proseProof",
+          text: "$⇐$ 方向の証明：$Γ ⊢ A ⇒ B$ であれば、仮定 $A$ を加えた $Γ, A$ のもとでも $A$ と $A ⇒ B$ が成り立つため、@{PL.RuleMP} により直ちに $Γ, A ⊢ B$ を得る（$⇒$ 方向は証明の長さに関する帰納法で付録 A1 にて証明する）。"
+        },
+        { type: "h3", text: "仮定つき計算・定理形 Leibniz の規則・置換則" },
+        { type: "p", text: "@{MT.Deduction} により、$A ⇒ B$ を証明したいときは $A$（すなわち @{PL.RuleTopIff} より $A ≡ ⊤$）を局所的な仮定として置いたうえで $B$ を計算すればよい（<strong>仮定つき計算</strong>）。" },
+        {
+          type: "calcProof", label: "例：仮定つき計算による含意の推移律の別証",
+          pre: "@{MT.Deduction} により、仮定 $A ⇒ B$、$B ⇒ C$、$A$ のもとで $C$ を導けば $(A ⇒ B) ∧ (B ⇒ C) ⇒ (A ⇒ C)$ を得る。",
+          start: "C",
+          steps: [
+            { rel: "⇐", hint: "仮定 $B ⇒ C$", expr: "B" },
+            { rel: "⇐", hint: "仮定 $A ⇒ B$", expr: "A", annot: "仮定" }
+          ]
+        },
+        {
+          type: "statement", kind: "定理", name: "定理形 Leibniz の規則", ids: ["PL.ThmLeibniz"],
+          math: [{ expr: "(A ≡ B) ⇒ (E[p := A] ≡ E[p := B])" }]
+        },
+        {
+          type: "proseProof",
+          text: "仮定 $A ≡ B$ のもとで @{PL.Leibniz} を1回適用すれば $E[p := A] ≡ E[p := B]$ を得る。よって @{MT.Deduction} より直ちに $(A ≡ B) ⇒ (E[p := A] ≡ E[p := B])$ を得る。"
+        },
+        {
+          type: "statement", kind: "定理", name: "置換則", ids: ["PL.Subst"],
+          math: [{ expr: "(A ≡ B) ∧ E[p := A] ≡ (A ≡ B) ∧ E[p := B]" }]
+        },
+        {
+          type: "proseProof",
+          text: "@{PL.ImpEqConj} に $A := (A ≡ B), B := E[p := A], C := E[p := B]$ を当てはめ、@{PL.ThmLeibniz} と @{PL.Equanimity} を適用すれば1ステップで得られる。"
+        },
+        { type: "h3", text: "背理法・場合分け・間接同値" },
+        {
+          type: "statement", kind: "導出規則", name: "背理法", ids: ["PL.RuleRAA"],
+          rules: [{ prems: ["Γ, ¬A ⊢ ⊥"], conc: "Γ ⊢ A" }]
+        },
+        {
+          type: "calcProof", label: "証明",
+          pre: "前提 $Γ, ¬A ⊢ ⊥$ に @{MT.Deduction} を適用すると $Γ ⊢ ¬A ⇒ ⊥$ を得る。",
+          start: "A",
+          steps: [
+            { rel: "⇔", hint: "@{PL.DoubleNeg}", expr: "¬¬A" },
+            { rel: "⇔", hint: "@{PL.ImpBoundary}", expr: "¬A ⇒ ⊥", annot: "仮定より導出" }
+          ]
+        },
+        {
+          type: "statement", kind: "導出規則", name: "場合分け", ids: ["PL.RuleCases"],
+          rules: [
+            { prems: ["Γ ⊢ A ⇒ C", "Γ ⊢ B ⇒ C"], conc: "Γ ⊢ A ∨ B ⇒ C" },
+            { prems: ["Γ ⊢ A ⇒ C", "Γ ⊢ ¬A ⇒ C"], conc: "Γ ⊢ C" }
+          ]
+        },
+        {
+          type: "calcProof", label: "証明（第1規則）",
+          pre: "前提より @{PL.RuleTopIff} から $(A ⇒ C) ≡ ⊤$ および $(B ⇒ C) ≡ ⊤$。",
+          start: "A ∨ B ⇒ C",
+          steps: [
+            { rel: "⇔", hint: "@{PL.ImpDist} (2)", expr: "(A ⇒ C) ∧ (B ⇒ C)" },
+            { rel: "⇔", hint: "両前提（@{PL.RuleTopIff}）", expr: "⊤ ∧ ⊤" },
+            { rel: "⇔", hint: "@{PL.ConjIdem}", expr: "⊤", annot: "@{PL.Top}" }
+          ],
+          end: "第2規則は第1規則に $B := ¬A$ を代入して $Γ ⊢ A ∨ ¬A ⇒ C$ を得て、@{PL.LEM} と @{PL.RuleMP} を適用すれば直ちに $Γ ⊢ C$ を得る。"
+        },
+        {
+          type: "statement", kind: "メタ定理", name: "間接同値", ids: ["MT.IndirectEq"], meta: "本文完結証明",
+          note: "任意の論理式 $A, B$ について、$Γ ⊢ A ≡ B$ が成り立つことと、任意の論理式 $X$ に対して $Γ ⊢ (X ⇒ A) ≡ (X ⇒ B)$ が成り立つことは同値である。"
+        },
+        {
+          type: "calcProof", label: "証明（⇐ 方向：任意の X に対する一致から A ≡ B を導く）",
+          pre: "$⇒$ 方向は @{PL.Leibniz}（文脈 $X ⇒ p$）より直ちに従う。逆向きは、仮定「任意の $X$ で $Γ ⊢ (X ⇒ A) ≡ (X ⇒ B)$」に $X := A$ と $X := B$ を代入して得る。",
+          start: "A ⇒ B",
+          steps: [
+            { rel: "⇔", hint: "仮定（$X := A$）", expr: "A ⇒ A", annot: "@{PL.ImpRefl}" }
+          ],
+          end: "同様に $X := B$ を代入すれば $B ⇒ A ⇔ B ⇒ B$（@{PL.ImpRefl}）より $B ⇒ A$ を得る。よって @{PL.RuleImpAntiSym} から $Γ ⊢ A ≡ B$ が従う。"
+        },
+        { type: "bridge", text: "<strong>今後の展望</strong>：論理式そのものを量化できない一階論理の範囲内では間接同値はメタ定理に留まる。しかし第1〜2部で集合の包含や一般の半順序を扱う段階になると、集合や順序集合の元は一階の個体として量化できるため、これとまったく同じ「反対称律＋反射律」の仕組みが、オブジェクト言語の定理「間接等号（$x = y ≡ ⟨∀z :: z ⊑ x ≡ z ⊑ y⟩$）」として再登場し、さらに第4部の圏論における Yoneda の補題へと繋がっていく。" }
+      ]
+    }
+  ];
+
+  const A1_INVENTORY = [
+    { sec: "1.1", id: "MT.ChainEq", desc: "同値推移規則の任意ステップ長への拡張（縦ブロック・行末注釈・1行略記）" },
+    { sec: "1.1", id: "MT.GenAssocComm", desc: "結合的・可換な演算子の括弧省略と項の自由な並び替え" },
+    { sec: "1.3", id: "MT.MixedEqNeq", desc: "$≡ / ≢$ 混在鎖の括弧省略と被演算子・演算子の自由な並び替え" },
+    { sec: "1.4", id: "MT.Duality", desc: "7記号の双対原理（$⊢ P ≡ Q ⇔ ⊢ P^d ≡ Q^d$）" },
+    { sec: "1.5", id: "MT.ChainImp", desc: "$⇔, ⇒$ および $⇔, ⇐$ の混合連鎖計算と行末注釈の Modus Ponens 回収" },
+    { sec: "1.5", id: "MT.MonAmon", desc: "経路上の反単調位置の偶奇による単調性・反単調性" },
+    { sec: "1.5", id: "MT.DualityImp", desc: "含意主張の双対原理（$⊢ P ⇒ Q ⇔ ⊢ P^d ⇐ Q^d$）" },
+    { sec: "1.6", id: "MT.Deduction", desc: "演繹定理（$Γ, A ⊢ B ⇔ Γ ⊢ A ⇒ B$）" }
+  ];
+
+  function buildStatement(b) {
+    const div = document.createElement("div"); div.className = "statement";
+    const head = document.createElement("div"); head.className = "statement-head";
+    const kind = document.createElement("span"); kind.className = "statement-kind"; kind.textContent = b.kind;
+    const name = document.createElement("span"); name.className = "statement-name"; name.appendChild(renderRichText(b.name));
+    head.append(kind, name);
+    if (b.ids && b.ids.length) {
+      const sid = document.createElement("span"); sid.className = "stable-id"; sid.textContent = `[${b.ids.join(", ")}]`;
+      head.appendChild(sid);
+    }
+    if (b.meta) {
+      const meta = document.createElement("span"); meta.className = "statement-meta"; meta.textContent = b.meta;
+      head.appendChild(meta);
+    }
+    div.appendChild(head);
+
+    if (b.math && b.math.length) {
+      const list = document.createElement("div"); list.className = "statement-math-list";
+      b.math.forEach((m) => {
+        const item = document.createElement("div"); item.className = "statement-math-item";
+        if (m.label) {
+          const lbl = document.createElement("span"); lbl.className = "statement-math-label"; lbl.textContent = m.label;
+          item.appendChild(lbl);
+        }
+        item.appendChild(renderMath(m.expr, !m.label));
+        list.appendChild(item);
+      });
+      div.appendChild(list);
+    }
+    if (b.rules && b.rules.length) {
+      const row = document.createElement("div"); row.className = "rule-row";
+      b.rules.forEach((r) => {
+        const rule = document.createElement("div"); rule.className = "inf-rule";
+        const prem = document.createElement("div"); prem.className = "inf-prem";
+        r.prems.forEach((p) => prem.appendChild(renderMath(p, false)));
+        const conc = document.createElement("div"); conc.className = "inf-conc";
+        conc.appendChild(renderMath(r.conc, false));
+        rule.append(prem, conc); row.appendChild(rule);
+      });
+      div.appendChild(row);
+    }
+    if (b.bullets && b.bullets.length) {
+      const ul = document.createElement("ul");
+      b.bullets.forEach((item) => {
+        const li = document.createElement("li");
+        item.split(/(<strong>[^<]+<\/strong>)/g).forEach((pt) => {
+          if (pt.startsWith("<strong>")) { const st = document.createElement("strong"); st.textContent = pt.slice(8, -9); li.appendChild(st); }
+          else li.appendChild(renderRichText(pt));
+        });
+        ul.appendChild(li);
+      });
+      div.appendChild(ul);
+    }
+    if (b.note) { const p = document.createElement("p"); p.appendChild(renderRichText(b.note)); div.appendChild(p); }
+    return div;
+  }
+
+  function buildCalcProof(b) {
+    const wrap = document.createElement("div"); wrap.className = "proof-block";
+    const bar = document.createElement("div"); bar.className = "proof-bar";
+    const lbl = document.createElement("span"); lbl.className = "proof-label"; lbl.textContent = b.label || "証明";
+    const ctrls = document.createElement("div"); ctrls.className = "proof-controls";
+    ctrls.innerHTML = `<button type="button" class="text-btn" data-local-hints>ヒント隠す</button><button type="button" class="text-btn" data-local-steps>ステップ演習</button>`;
+    bar.append(lbl, ctrls); wrap.appendChild(bar);
+
+    if (b.pre) { const pre = document.createElement("p"); pre.className = "proof-pre"; pre.appendChild(renderRichText(b.pre)); wrap.appendChild(pre); }
+
+    const grid = document.createElement("div"); grid.className = "calc-grid";
+    const expr0 = document.createElement("div"); expr0.className = "calc-expr"; expr0.dataset.step = "0";
+    expr0.appendChild(renderMath(b.start, false));
+    if (b.startAnnot) {
+      const an = document.createElement("span"); an.className = "end-annot";
+      an.append(document.createTextNode("—— "), renderRichText(b.startAnnot)); expr0.appendChild(an);
+    }
+    grid.appendChild(expr0);
+
+    b.steps.forEach((st, idx) => {
+      const n = String(idx + 1);
+      const rel = document.createElement("div"); rel.className = "calc-rel"; rel.dataset.step = n; rel.appendChild(renderMath(st.rel, false));
+      const hint = document.createElement("div"); hint.className = "calc-hint"; hint.dataset.step = n;
+      const hintInner = document.createElement("div"); hintInner.className = "calc-hint-inner";
+      hintInner.append(document.createTextNode("「 "), renderRichText(st.hint), document.createTextNode(" 」"));
+      hint.appendChild(hintInner);
+      const expr = document.createElement("div"); expr.className = "calc-expr"; expr.dataset.step = n; expr.appendChild(renderMath(st.expr, false));
+      if (st.annot) {
+        const an = document.createElement("span"); an.className = "end-annot";
+        an.append(document.createTextNode("—— "), renderRichText(st.annot)); expr.appendChild(an);
+      }
+      grid.append(rel, hint, expr);
+    });
+    wrap.appendChild(grid);
+
+    const stepBar = document.createElement("div"); stepBar.className = "step-bar";
+    stepBar.innerHTML = `<span class="step-status"></span><div class="step-actions"><button type="button" class="step-btn" data-step-next>次のステップ</button><button type="button" class="text-btn" data-step-all>すべて表示</button></div>`;
+    wrap.appendChild(stepBar);
+
+    const end = document.createElement("div"); end.className = "proof-end";
+    if (b.end) end.appendChild(renderRichText(b.end));
+    const qed = document.createElement("span"); qed.className = "qed"; qed.textContent = "□";
+    end.appendChild(qed); wrap.appendChild(end);
+
+    const drawer = document.createElement("div"); drawer.className = "ref-drawer"; wrap.appendChild(drawer);
+    return wrap;
+  }
+
+  function buildProseProof(b) {
+    const div = document.createElement("div"); div.className = "prose-proof";
+    const lbl = document.createElement("span"); lbl.className = "proof-label"; lbl.textContent = b.label || "証明";
+    div.appendChild(lbl);
+    b.text.split(/(<strong>[^<]+<\/strong>)/g).forEach((pt) => {
+      if (pt.startsWith("<strong>")) { const st = document.createElement("strong"); st.textContent = pt.slice(8, -9); div.appendChild(st); }
+      else div.appendChild(renderRichText(pt));
+    });
+    const qed = document.createElement("span"); qed.className = "qed"; qed.textContent = "□"; div.appendChild(qed);
+    const drawer = document.createElement("div"); drawer.className = "ref-drawer"; div.appendChild(drawer);
+    return div;
+  }
+
+  function renderDocument() {
+    const root = document.getElementById("appRoot");
+    const tocList = document.getElementById("tocList");
+
+    const head = document.createElement("header"); head.className = "chapter-head";
+    head.innerHTML = `
+      <p class="chapter-part">第0部　計算的推論の基礎</p>
+      <h1>第1章　命題計算</h1>
+      <p>この章では、本書全体を支える推論エンジンである <strong>命題計算（propositional calculus）</strong> を構築する。少数の代数的な公理と推論規則だけから記号の変形によってすべての定理を導出していく。メタレベルの帰納法を要する性質の証明はすべて付録 A1 にまとめ、本文では利用仕様（インターフェース）に集中する。</p>
+    `;
+    root.appendChild(head);
+
+    SECTIONS.forEach((sec) => {
+      const li = document.createElement("li");
+      const a = document.createElement("a"); a.href = `#${sec.id}`; a.textContent = sec.toc;
+      li.appendChild(a); tocList.appendChild(li);
+
+      const sEl = document.createElement("section"); sEl.id = sec.id;
+      const h2 = document.createElement("h2"); h2.appendChild(renderRichText(sec.title)); sEl.appendChild(h2);
+
+      sec.blocks.forEach((b) => {
+        if (b.type === "p") {
+          const p = document.createElement("p");
+          b.text.split(/(<strong>[^<]+<\/strong>)/g).forEach((pt) => {
+            if (pt.startsWith("<strong>")) { const st = document.createElement("strong"); st.textContent = pt.slice(8, -9); p.appendChild(st); }
+            else p.appendChild(renderRichText(pt));
+          });
+          sEl.appendChild(p);
+          const d = document.createElement("div"); d.className = "ref-drawer"; sEl.appendChild(d);
+        } else if (b.type === "h3") {
+          const h3 = document.createElement("h3"); h3.appendChild(renderRichText(b.text)); sEl.appendChild(h3);
+        } else if (b.type === "bridge") {
+          const div = document.createElement("div"); div.className = "bridge-note";
+          b.text.split(/(<strong>[^<]+<\/strong>)/g).forEach((pt) => {
+            if (pt.startsWith("<strong>")) { const st = document.createElement("strong"); st.textContent = pt.slice(8, -9); div.appendChild(st); }
+            else div.appendChild(renderRichText(pt));
+          });
+          sEl.appendChild(div);
+        } else if (b.type === "statement") {
+          sEl.appendChild(buildStatement(b));
+        } else if (b.type === "calcProof") {
+          sEl.appendChild(buildCalcProof(b));
+        } else if (b.type === "proseProof") {
+          sEl.appendChild(buildProseProof(b));
+        }
+      });
+      root.appendChild(sEl);
+    });
+
+    const invSec = document.createElement("section"); invSec.id = "sec-a1-inv";
+    invSec.innerHTML = `<h2>章末：付録 A1 へ回すメタ定理インベントリ（全8件）</h2><p>第1章で仕様を導入し、構文木や証明の長さに関する帰納法による厳密な証明を付録 A1 に委ねたメタ定理の一覧である（間接同値は本文内で証明完結）。</p>`;
+    const tbl = document.createElement("table"); tbl.className = "clean-table";
+    tbl.innerHTML = `<thead><tr><th style="width:14%;">導入節</th><th style="width:32%;">名称</th><th>内容</th></tr></thead>`;
+    const tbody = document.createElement("tbody");
+    A1_INVENTORY.forEach((row) => {
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td"); td1.textContent = row.sec;
+      const td2 = document.createElement("td"); td2.appendChild(renderRichText(`@{${row.id}}`));
+      const sid = document.createElement("span"); sid.className = "stable-id"; sid.textContent = `[${row.id}]`; td2.appendChild(sid);
+      const td3 = document.createElement("td"); td3.appendChild(renderRichText(row.desc));
+      tr.append(td1, td2, td3); tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody); invSec.appendChild(tbl);
+    const invDrawer = document.createElement("div"); invDrawer.className = "ref-drawer"; invSec.appendChild(invDrawer);
+    root.appendChild(invSec);
+
+    const chkSec = document.createElement("section"); chkSec.id = "sec-mathml-checker";
+    chkSec.innerHTML = `<h2>MathML Core 描画チェッカー</h2><p>オフライン環境での数式フォント描画品質を確認するためのサンプル（第2章以降で用いる記号を含む）。</p>`;
+    const grid = document.createElement("div"); grid.className = "checker-grid";
+    [
+      { label: "Eindhoven 量化子", expr: "⟨∀x : R : P⟩ ≡ ¬⟨∃x : R : ¬P⟩" },
+      { label: "順序・束・双対", expr: "x ⊑ y ∧ y ⊑ z ⇒ x ⊑ z,  P^d ≡ Q^d" },
+      { label: "関係代数・逆関係", expr: "(R ∘ S)^∘ = S^∘ ∘ R^∘" },
+      { label: "意味関数・解析記号", expr: "⟦A ⇒ B⟧ = ⊤,  ∫ f,  ∇" }
+    ].forEach((s) => {
+      const cell = document.createElement("div"); cell.className = "checker-cell";
+      const lbl = document.createElement("div"); lbl.className = "checker-label"; lbl.textContent = s.label;
+      cell.append(lbl, renderMath(s.expr, true)); grid.appendChild(cell);
+    });
+    chkSec.appendChild(grid); root.appendChild(chkSec);
+
+    [
+      { href: "#sec-a1-inv", text: "章末：付録 A1 メタ定理インベントリ（8件）" },
+      { href: "#sec-mathml-checker", text: "MathML Core 描画チェッカー" }
+    ].forEach((item) => {
+      const li = document.createElement("li");
+      const a = document.createElement("a"); a.href = item.href; a.textContent = item.text;
+      li.appendChild(a); tocList.appendChild(li);
+    });
+  }
+
+  function findDrawer(el) {
+    const parentDrawer = el.closest(".ref-drawer");
+    if (parentDrawer) return parentDrawer;
+    const proof = el.closest(".proof-block, .prose-proof");
+    if (proof) return proof.querySelector(":scope > .ref-drawer");
+    const sec = el.closest("section");
+    if (el.closest("table") && sec) return sec.querySelector(":scope > .ref-drawer");
+    const p = el.closest("p");
+    if (p && p.nextElementSibling && p.nextElementSibling.classList.contains("ref-drawer")) return p.nextElementSibling;
+    return sec ? sec.querySelector(":scope > .ref-drawer") : null;
+  }
+
+  function initInteractions() {
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest(".ref-link");
+      if (!link) return;
+      e.stopPropagation();
+      const id = link.dataset.ref;
+      const info = DICT[id];
+      const drawer = findDrawer(link);
+      if (!info || !drawer) return;
+
+      const existing = drawer.querySelector(`.ref-entry[data-id="${id}"]`);
+      if (existing) { existing.remove(); link.setAttribute("aria-expanded", "false"); return; }
+
+      const entry = document.createElement("div"); entry.className = "ref-entry"; entry.dataset.id = id;
+      const head = document.createElement("div"); head.className = "ref-entry-head";
+      head.innerHTML = `<span class="ref-entry-title">${info.kind}：${info.name}<span class="stable-id">[${id}]</span><span class="ref-entry-sec">(${info.sec}節)</span></span><button type="button" class="ref-close" aria-label="閉じる">×</button>`;
+      head.querySelector(".ref-close").addEventListener("click", (ev) => { ev.stopPropagation(); entry.remove(); link.setAttribute("aria-expanded", "false"); });
+      entry.appendChild(head);
+
+      const mathBox = document.createElement("div"); mathBox.className = "ref-entry-math";
+      info.math.forEach((m) => { const line = document.createElement("div"); line.appendChild(renderMath(m, false)); mathBox.appendChild(line); });
+      entry.appendChild(mathBox);
+
+      const depsP = document.createElement("p"); depsP.className = "ref-entry-deps";
+      if (!info.deps || info.deps.length === 0) {
+        depsP.textContent = "前提とする法則：原始公理・原始規則（前提なし）";
+      } else {
+        depsP.appendChild(document.createTextNode("前提とする法則："));
+        info.deps.filter((d) => DICT[d]).forEach((d, idx) => {
+          if (idx > 0) depsP.appendChild(document.createTextNode("、"));
+          const btn = document.createElement("button"); btn.type = "button"; btn.className = "ref-link"; btn.dataset.ref = d; btn.textContent = DICT[d].name;
+          depsP.appendChild(btn);
+        });
+      }
+      entry.appendChild(depsP);
+      drawer.appendChild(entry);
+      link.setAttribute("aria-expanded", "true");
+    });
+
+    function syncSteps(block) {
+      const isSteps = block.classList.contains("mode-steps");
+      const cur = Number(block.dataset.curStep || 0);
+      const max = Number(block.dataset.maxStep || 0);
+      block.querySelectorAll("[data-step]").forEach((el) => el.classList.toggle("step-masked", isSteps && Number(el.dataset.step) > cur));
+      const status = block.querySelector(".step-status");
+      const nextBtn = block.querySelector("[data-step-next]");
+      if (status) status.textContent = `ステップ ${cur} / ${max}`;
+      if (nextBtn) nextBtn.disabled = cur >= max;
+    }
+
+    function setProofHints(block, hide) {
+      block.classList.toggle("mode-hints", hide);
+      const btn = block.querySelector("[data-local-hints]");
+      if (btn) btn.classList.toggle("active", hide);
+      block.querySelectorAll(".calc-hint").forEach((h) => h.classList.remove("revealed"));
+    }
+
+    function setProofSteps(block, enable) {
+      block.classList.toggle("mode-steps", enable);
+      const btn = block.querySelector("[data-local-steps]");
+      if (btn) btn.classList.toggle("active", enable);
+      const max = Math.max(0, ...Array.from(block.querySelectorAll("[data-step]")).map((el) => Number(el.dataset.step)));
+      block.dataset.maxStep = String(max);
+      block.dataset.curStep = enable ? "0" : String(max);
+      syncSteps(block);
+    }
+
+    document.querySelectorAll(".proof-block").forEach((block) => {
+      setProofSteps(block, false);
+      block.querySelector("[data-local-hints]").addEventListener("click", () => setProofHints(block, !block.classList.contains("mode-hints")));
+      block.querySelector("[data-local-steps]").addEventListener("click", () => setProofSteps(block, !block.classList.contains("mode-steps")));
+      block.querySelector("[data-step-next]").addEventListener("click", () => {
+        const cur = Number(block.dataset.curStep || 0), max = Number(block.dataset.maxStep || 0);
+        if (cur < max) { block.dataset.curStep = String(cur + 1); syncSteps(block); }
+      });
+      block.querySelector("[data-step-all]").addEventListener("click", () => { block.dataset.curStep = block.dataset.maxStep || "0"; syncSteps(block); });
+      block.querySelectorAll(".calc-hint").forEach((hint) => {
+        hint.addEventListener("click", () => { if (block.classList.contains("mode-hints") && !hint.classList.contains("revealed")) hint.classList.add("revealed"); });
+      });
+    });
+
+    const tocBtn = document.getElementById("tocToggleBtn"), tocPanel = document.getElementById("tocPanel");
+    function closeToc() { tocPanel.classList.remove("open"); tocBtn.classList.remove("active"); tocBtn.setAttribute("aria-expanded", "false"); }
+    tocBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const next = !tocPanel.classList.contains("open");
+      tocPanel.classList.toggle("open", next); tocBtn.classList.toggle("active", next); tocBtn.setAttribute("aria-expanded", String(next));
+    });
+    tocPanel.addEventListener("click", (e) => { if (e.target.tagName === "A") closeToc(); });
+    document.addEventListener("click", (e) => { if (!tocPanel.contains(e.target) && e.target !== tocBtn) closeToc(); });
+
+    document.querySelectorAll("[data-theme-set]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.documentElement.dataset.theme = btn.dataset.themeSet;
+        document.querySelectorAll("[data-theme-set]").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    const globalHints = document.getElementById("globalHintsToggle");
+    globalHints.addEventListener("click", () => {
+      const next = !globalHints.classList.contains("active");
+      globalHints.classList.toggle("active", next); globalHints.setAttribute("aria-pressed", String(next));
+      document.querySelectorAll(".proof-block").forEach((b) => setProofHints(b, next));
+    });
+
+    const globalSteps = document.getElementById("globalStepsToggle");
+    globalSteps.addEventListener("click", () => {
+      const next = !globalSteps.classList.contains("active");
+      globalSteps.classList.toggle("active", next); globalSteps.setAttribute("aria-pressed", String(next));
+      document.querySelectorAll(".proof-block").forEach((b) => setProofSteps(b, next));
+    });
+
+    const toggleIdsBtn = document.getElementById("toggleIdsBtn");
+    toggleIdsBtn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.showIds !== "true";
+      document.documentElement.dataset.showIds = String(next);
+      toggleIdsBtn.classList.toggle("active", next); toggleIdsBtn.setAttribute("aria-pressed", String(next));
+    });
+  }
+
+  renderDocument();
+  initInteractions();
+})();
+</script>
+</body>
+</html>
