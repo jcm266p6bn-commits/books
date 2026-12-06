@@ -476,7 +476,7 @@ $$\neg(A \equiv B) \Leftrightarrow A \not\equiv B \Leftrightarrow \neg A \equiv 
 :::
 
 :::proof
-@PL.DefNeg と @MT.GenAssocComm により鎖 $A \equiv B \equiv \bot$ の括弧を括り直すだけで $\neg(A \equiv B) \Leftrightarrow (A \equiv \bot) \equiv B \Leftrightarrow \neg A \equiv B$（および $A \equiv \neg B$）を得て、@PL.DefNeq そのものより $A \not\equiv B$ とも一致する。
+@PL.DefNeg と @MT.GenAssocComm により鎖 $A \equiv B \equiv \bot$ の括弧を括り直すだけで $\neg(A \equiv B) \Leftrightarrow (A \equiv \bot) \equiv B \Leftrightarrow \neg A \equiv B$（および $A \equiv \neg B$）を得て、@PL.DefNeq そのものより $A \not\equiv B$ とも一致する（@ref:MT.MixedEqNeq を経由せず @MT.GenAssocComm のみで完結する）。
 :::
 
 :::theorem {#PL.NegNeq name="非同値の否定"}
@@ -557,14 +557,6 @@ $$A \land B \triangleq A \equiv B \equiv A \lor B$$
 優先順位は $\land$ と $\lor$ を同順位とし、混在時は必ず括弧を明示する。括弧の組み替えにより $A \land B \equiv A \Leftrightarrow B \equiv A \lor B$（組み替え形）および $A \lor B \equiv A \equiv B \equiv A \land B$（論理和形）としても自在に用いる。
 :::
 
-:::theorem {#PL.ConjSym name="$\land$ の可換律"}
-$$A \land B \equiv B \land A$$
-:::
-
-:::proof
-@PL.DefConj を展開し、@PL.EqSym と @PL.DisjSym を適用して再び @PL.DefConj で戻す。
-:::
-
 :::theorem {#PL.DeMorgan name="De Morgan 律"}
 $$\neg(A \land B) \equiv \neg A \lor \neg B \qquad \text{および} \qquad \neg(A \lor B) \equiv \neg A \land \neg B$$
 :::
@@ -582,28 +574,9 @@ A \equiv \neg B \equiv A \lor B
 第2式は第1式に $A := \neg A, B := \neg B$ を代入して @PL.DoubleNeg を適用し、さらに両辺に $\neg$ を被せて再び @PL.DoubleNeg を適用すれば得る。
 :::
 
-:::theorem {#PL.ConjAssoc name="$\land$ の結合律"}
-$$(A \land B) \land C \equiv A \land (B \land C)$$
-:::
-
-:::proof
-```calc
-(A \land B) \land C
-<=> | @PL.DoubleNeg
-\neg\neg((A \land B) \land C)
-<=> | @PL.DeMorgan[2回]
-\neg((\neg A \lor \neg B) \lor \neg C)
-<=> | @PL.DisjAssoc
-\neg(\neg A \lor (\neg B \lor \neg C))
-<=> | @PL.DeMorgan[2回]、@PL.DoubleNeg
-A \land (B \land C)
-```
-これにより @MT.GenAssocComm が $\land$ にも適用可能になる。
-:::
-
 ### 双対原理と鏡像定理の一括回収
 
-@PL.DeMorgan・@PL.NegConst・@PL.NegNeq・@PL.NegEqNeg が揃ったことで、命題論理の7記号にわたる完全な対称性が立ち上がる。論理式 $P$ に現れる7記号を下表のペアで一斉に置き換えた式を **双対式** $P^d$ と呼ぶ。
+@PL.DeMorgan（たとえば $\neg(\neg A \lor \neg B) \equiv A \land B$）に加えて @PL.NegConst・@PL.NegOverEq・@PL.NegNeq・@PL.NegEqNeg が揃ったことで、命題論理の7記号にわたる完全な対称性が立ち上がる。論理式 $P$ に現れる7記号を下表のペアで一斉に置き換えた式を **双対式** $P^d$ と呼ぶ。
 
 | 元の記号 | $\bot$ | $\top$ | $\lor$ | $\land$ | $\equiv$ | $\not\equiv$ | $\neg$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -614,7 +587,21 @@ A \land (B \land C)
 $$\vdash P \equiv Q \iff \vdash P^d \equiv Q^d$$
 :::
 
-双対原理により、$\lor$ 系で苦労して示した定理の鏡像が1行も計算せずに手に入る。
+双対原理により、$\lor$ 系で示した基本法則の鏡像（$\land$ の基本法則7件）が1行も手計算せずに一挙に手に入る。
+
+:::theorem {#PL.ConjAssoc name="$\land$ の結合律"}
+$$(A \land B) \land C \equiv A \land (B \land C)$$
+:::
+:::proof
+@PL.DisjAssoc に @MT.Duality を適用して得る。
+:::
+
+:::theorem {#PL.ConjSym name="$\land$ の可換律"}
+$$A \land B \equiv B \land A$$
+:::
+:::proof
+@PL.DisjSym に @MT.Duality を適用して得る。これと @PL.ConjAssoc により、@MT.GenAssocComm が $\land$ にも適用可能になる。
+:::
 
 :::theorem {#PL.ConjIdem name="$\land$ の冪等律"}
 $$A \land A \equiv A$$
@@ -742,7 +729,7 @@ A \land B \equiv A \land C
 $$A \land (A \equiv B) \equiv A \land B$$
 :::
 :::proof
-原始規則である @PL.Equanimity をオブジェクト言語の等式として表現したものである。@PL.ConjOverEq に $B := A, C := B$ を代入し、@PL.ConjIdem と @PL.EqCancel を適用して得る。
+原始規則である @ref:PL.Equanimity をオブジェクト言語の等式として表現したものである。@PL.ConjOverEq に $B := A, C := B$ を代入し、@PL.ConjIdem と @PL.EqCancel を適用して得る。
 :::
 
 :::theorem {#PL.XorForm name="非同値の標準形"}
@@ -776,7 +763,7 @@ A \land B \equiv A \lor B
 <=> | @PL.DefConj
 A \equiv B
 ```
-（$(A \land B) \lor (\neg A \land \neg B) \Leftrightarrow A \land B \not\equiv \neg A \land \neg B$ も、$A \land B$ と $\neg A \land \neg B$ が排反であるゆえに $\lor$ と $\not\equiv$ が一致するという、@PL.LatticeCompElim で見た同じ原理の現れである。）
+（$(A \land B) \lor (\neg A \land \neg B) \Leftrightarrow A \land B \not\equiv \neg A \land \neg B$ も、$A \land B$ と $\neg A \land \neg B$ が排反であるゆえに $\lor$ と $\not\equiv$ が一致するという、@ref:PL.LatticeCompElim で見た同じ原理の現れである。）
 :::
 
 ### 多項 $\Leftrightarrow$ 連鎖の正式回収
@@ -1041,7 +1028,7 @@ C
 
 :::meta {#MT.Deduction name="演繹定理" uses="PL.RuleMP, PL.ImpDist, PL.Leibniz"}
 $$\Gamma, A \vdash B \iff \Gamma \vdash A \Rightarrow B$$
-$\Leftarrow$ 方向は @PL.RuleMP より直ちに従う。$\Rightarrow$ 方向の証明（証明の長さに関する帰納法。定義公理は公理図式として吸収され、@PL.Leibniz の箇所は拡張言語の式 $E$ に対する構造帰納法で派生結合子も回収する）は **付録 A1** で与える。
+$\Leftarrow$ 方向は @PL.RuleMP より直ちに従う。$\Rightarrow$ 方向の証明（証明の長さに関する帰納法。定義公理は公理図式として吸収され、@PL.Leibniz の箇所は派生結合子を定義公理で原始言語 $\{\bot, \lor, \equiv\}$ へ還元する定義消去補題を用いることで、構造帰納法のケース分けを最小化して閉じる）は **付録 A1** で与える。
 :::
 
 （第2章で一階述語論理へ進む際も、強一般化を原始規則に置かない設計を採ることでこの無条件の演繹定理をそのまま維持できる。ここで身につけた「仮定のもとでの計算」の手つきは、そのまま第2章以降へ無修正で引き継がれる。）
@@ -1073,7 +1060,7 @@ $$\frac{\Gamma, \neg A \vdash \bot}{\Gamma \vdash A}$$
 :::proof
 前提に @MT.Deduction を適用すると $\Gamma \vdash \neg A \Rightarrow \bot$ が得られる。これを始点として簡略化し、@PL.Equanimity で回収する。
 ```calc
-\neg A \Rightarrow \bot -- 仮定より導出
+\neg A \Rightarrow \bot -- 前提と @MT.Deduction より
 <=> | @PL.ImpBoundary[$X \Rightarrow \bot \equiv \neg X$]
 \neg\neg A
 <=> | @PL.DoubleNeg
@@ -1147,6 +1134,7 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
       .replace(/\\top/g, "⊤")
       .replace(/\\triangleq/g, "≜")
       .replace(/\\vdash/g, "⊢")
+      .replace(/\\dashv/g, "⊣")
       .replace(/\\Gamma/g, "Γ")
       .replace(/\\forall/g, "∀")
       .replace(/\\exists/g, "∃")
@@ -1155,10 +1143,14 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
       .replace(/\\sqsubseteq/g, "⊑")
       .replace(/\\sqsupseteq/g, "⊒")
       .replace(/\\cup/g, "∪")
+      .replace(/\\cap/g, "∩")
+      .replace(/\\oplus/g, "⊕")
+      .replace(/\\times/g, "×")
       .replace(/\\triangle/g, "△")
       .replace(/\\cdot/g, "·")
       .replace(/\\ge/g, "≥")
       .replace(/\\le/g, "≤")
+      .replace(/\\neq/g, "≠")
       .replace(/\\dots/g, "…")
       .replace(/\\qquad/g, "\uE001")
       .replace(/\\quad/g, "\uE002")
@@ -1168,8 +1160,8 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
   }
 
   const SINGLE_OPS = new Set([
-    "⊥","⊤","¬","∧","∨","⇒","⇐","≡","≢","⇔","≜","⊢","↔",
-    "∀","∃","⟨","⟩","⊑","⊒","∪","△","·","(",")","[","]",",",";",":","=","≠","<",">","≤","≥","…","/"
+    "⊥","⊤","¬","∧","∨","⇒","⇐","≡","≢","⇔","≜","⊢","⊣","↔",
+    "∀","∃","⟨","⟩","⊑","⊒","∪","∩","⊕","×","△","·","(",")","[","]",",",";",":","=","≠","<",">","≤","≥","…","/"
   ]);
 
   function tokenizeMath(str) {
@@ -1229,15 +1221,15 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     return m;
   }
 
-  // 波括弧のネスト深さを数えるスキャナで \frac{...}{...} を安全に抽出
-  function readBalancedGroup(str, startIdx) {
+  // 汎用バランス括弧スキャナ（\frac、@ID{...}[...] 両対応）
+  function readBalanced(str, startIdx, openCh = "{", closeCh = "}", skipWs = true) {
     let i = startIdx;
-    while (i < str.length && /\s/.test(str[i])) i++;
-    if (str[i] !== "{") return null;
+    if (skipWs) while (i < str.length && /\s/.test(str[i])) i++;
+    if (str[i] !== openCh) return null;
     let depth = 0, j = i;
     while (j < str.length) {
-      if (str[j] === "{") depth++;
-      else if (str[j] === "}") {
+      if (str[j] === openCh) depth++;
+      else if (str[j] === closeCh) {
         depth--;
         if (depth === 0) return { content: str.slice(i + 1, j), nextIdx: j + 1 };
       }
@@ -1252,9 +1244,9 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     while (pos < tex.length) {
       const idx = tex.indexOf("\\frac", pos);
       if (idx === -1) break;
-      const g1 = readBalancedGroup(tex, idx + 5);
+      const g1 = readBalanced(tex, idx + 5, "{", "}", true);
       if (!g1) { pos = idx + 5; continue; }
-      const g2 = readBalancedGroup(tex, g1.nextIdx);
+      const g2 = readBalanced(tex, g1.nextIdx, "{", "}", true);
       if (!g2) { pos = g1.nextIdx; continue; }
       const rule = document.createElement("div"); rule.className = "inf-rule";
       const prem = document.createElement("div"); prem.className = "inf-prem";
@@ -1349,14 +1341,16 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     return { nodes, dict };
   }
 
-  const REF_RE = /@([A-Za-z0-9_.]+)(?:\{([^}]*)\})?(?:\[([^\]]*)\])?/g;
+  const REF_HEAD_RE = /@(ref:)?([A-Za-z0-9_.]+)/g;
 
   function collectRefs(text) {
     const out = [];
     if (!text) return out;
     let m;
-    REF_RE.lastIndex = 0;
-    while ((m = REF_RE.exec(text)) !== null) out.push(m[1]);
+    REF_HEAD_RE.lastIndex = 0;
+    while ((m = REF_HEAD_RE.exec(text)) !== null) {
+      out.push({ id: m[2], nonDep: Boolean(m[1]) });
+    }
     return out;
   }
 
@@ -1365,7 +1359,16 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     const forwardMentions = [];
     let totalRefs = 0;
 
-    function recordDep(target, refId, sourceLabel) {
+    function recordDep(target, refObj, sourceLabel) {
+      const refId = refObj.id;
+      if (refObj.nonDep) {
+        if (!dict[refId]) {
+          errors.push(`未定義参照 (@ref:, ${sourceLabel}): ${target.id} が未定義の @ref:${refId} を参照しています`);
+        } else if (dict[refId].order >= target.order && refId !== target.id) {
+          forwardMentions.push(`予告参照 (${target.id}): @ref:${refId} (${dict[refId].sec})`);
+        }
+        return;
+      }
       if (refId === target.id) {
         if (sourceLabel === "証明" || sourceLabel === "proof uses") {
           errors.push(`自己参照 (${sourceLabel}): ${target.id} が自身の証明内で @${refId} を参照しています`);
@@ -1385,20 +1388,21 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
 
     nodes.forEach((n) => {
       if (n.type === "decl") {
-        n.explicitUses.forEach((refId) => { totalRefs++; recordDep(n, refId, "uses"); });
-        collectRefs(n.rawBody).forEach((refId) => { totalRefs++; recordDep(n, refId, "宣言本文"); });
+        n.explicitUses.forEach((refId) => { totalRefs++; recordDep(n, { id: refId, nonDep: false }, "uses"); });
+        collectRefs(n.rawBody).forEach((refObj) => { totalRefs++; recordDep(n, refObj, "宣言本文"); });
       } else if (n.type === "proof" && n.targetId && dict[n.targetId]) {
         const target = dict[n.targetId];
-        n.explicitUses.forEach((refId) => { totalRefs++; recordDep(target, refId, "proof uses"); });
-        collectRefs(n.rawBody).forEach((refId) => { totalRefs++; recordDep(target, refId, "証明"); });
+        n.explicitUses.forEach((refId) => { totalRefs++; recordDep(target, { id: refId, nonDep: false }, "proof uses"); });
+        collectRefs(n.rawBody).forEach((refObj) => { totalRefs++; recordDep(target, refObj, "証明"); });
       } else {
         const text = n.text || n.title || n.rawBody || (n.rawLines ? n.rawLines.join("\n") : "");
-        collectRefs(text).forEach((refId) => {
+        collectRefs(text).forEach((refObj) => {
           totalRefs++;
+          const refId = refObj.id;
           if (!dict[refId]) {
-            errors.push(`未定義参照 (本文 ${n.sec || "冒頭"}): @${refId} は未定義です`);
+            errors.push(`未定義参照 (本文 ${n.sec || "冒頭"}): @${refObj.nonDep ? "ref:" : ""}${refId} は未定義です`);
           } else if (n.orderSeen !== undefined && dict[refId].order >= n.orderSeen) {
-            forwardMentions.push(`予告参照 (${n.sec || "冒頭"}): @${refId} (${dict[refId].sec})`);
+            forwardMentions.push(`予告参照 (${n.sec || "冒頭"}): @${refObj.nonDep ? "ref:" : ""}${refId} (${dict[refId].sec})`);
           }
         });
       }
@@ -1407,37 +1411,88 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     return { errors, forwardMentions, totalDecls: Object.keys(dict).length, totalRefs };
   }
 
+  // バランス括弧スキャナ付きインラインパーサ
   function renderRich(text, dict) {
     const frag = document.createDocumentFragment();
-    const re = /(\$[^$]+\$|\*\*[^*]+\*\*|`[^`]+`|@[A-Za-z0-9_.]+(?:\{[^}]*\})?(?:\[[^\]]*\])?)/g;
-    let last = 0, m;
-    while ((m = re.exec(text)) !== null) {
-      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
-      const tok = m[0];
-      if (tok.startsWith("$")) {
-        frag.appendChild(renderMath(tok.slice(1, -1), false));
-      } else if (tok.startsWith("**")) {
-        const st = document.createElement("strong"); st.appendChild(renderRich(tok.slice(2, -2), dict)); frag.appendChild(st);
-      } else if (tok.startsWith("`")) {
-        const c = document.createElement("code"); c.textContent = tok.slice(1, -1); frag.appendChild(c);
-      } else if (tok.startsWith("@")) {
-        const rm = tok.match(/^@([A-Za-z0-9_.]+)(?:\{([^}]*)\})?(?:\[([^\]]*)\])?$/);
-        const [, id, override, note] = rm;
-        const info = dict[id];
-        const btn = document.createElement("button");
-        btn.type = "button"; btn.className = info ? "ref-link" : "ref-link broken";
-        btn.dataset.ref = id; btn.setAttribute("aria-expanded", "false");
-        btn.appendChild(renderRich(override || (info ? info.name : `@${id}`), dict));
-        frag.appendChild(btn);
-        if (note) {
-          frag.appendChild(document.createTextNode("（"));
-          frag.appendChild(renderRich(note, dict));
-          frag.appendChild(document.createTextNode("）"));
+    let i = 0;
+    let buf = "";
+    const flush = () => { if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ""; } };
+
+    while (i < text.length) {
+      const ch = text[i];
+
+      if (ch === "$") {
+        const end = text.indexOf("$", i + 1);
+        if (end !== -1) {
+          flush();
+          frag.appendChild(renderMath(text.slice(i + 1, end), false));
+          i = end + 1;
+          continue;
         }
       }
-      last = re.lastIndex;
+
+      if (ch === "*" && text[i + 1] === "*") {
+        const end = text.indexOf("**", i + 2);
+        if (end !== -1) {
+          flush();
+          const st = document.createElement("strong");
+          st.appendChild(renderRich(text.slice(i + 2, end), dict));
+          frag.appendChild(st);
+          i = end + 2;
+          continue;
+        }
+      }
+
+      if (ch === "`") {
+        const end = text.indexOf("`", i + 1);
+        if (end !== -1) {
+          flush();
+          const c = document.createElement("code");
+          c.textContent = text.slice(i + 1, end);
+          frag.appendChild(c);
+          i = end + 1;
+          continue;
+        }
+      }
+
+      if (ch === "@") {
+        const m = text.slice(i).match(/^@(ref:)?([A-Za-z0-9_.]+)/);
+        if (m) {
+          flush();
+          const id = m[2];
+          let pos = i + m[0].length;
+          let override = null;
+          let note = null;
+          if (text[pos] === "{") {
+            const g = readBalanced(text, pos, "{", "}", false);
+            if (g) { override = g.content; pos = g.nextIdx; }
+          }
+          if (text[pos] === "[") {
+            const g = readBalanced(text, pos, "[", "]", false);
+            if (g) { note = g.content; pos = g.nextIdx; }
+          }
+          const info = dict[id];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = info ? "ref-link" : "ref-link broken";
+          btn.dataset.ref = id;
+          btn.setAttribute("aria-expanded", "false");
+          btn.appendChild(renderRich(override || (info ? info.name : `@${id}`), dict));
+          frag.appendChild(btn);
+          if (note !== null) {
+            frag.appendChild(document.createTextNode("（"));
+            frag.appendChild(renderRich(note, dict));
+            frag.appendChild(document.createTextNode("）"));
+          }
+          i = pos;
+          continue;
+        }
+      }
+
+      buf += ch;
+      i++;
     }
-    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    flush();
     return frag;
   }
 
@@ -1470,18 +1525,30 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     return tbl;
   }
 
-  function renderBodyBlocks(rawBody, dict, stepState = { idx: 0 }) {
+  function renderBodyBlocks(rawBody, dict, stepState = null) {
     const frag = document.createDocumentFragment();
     const lines = rawBody.split("\n");
     let i = 0;
+
+    const attachInterBlockStep = (el) => {
+      if (stepState && stepState.seenCalc) {
+        if (!stepState.interStepAllocated) {
+          stepState.idx++;
+          stepState.interStepAllocated = true;
+        }
+        el.dataset.step = String(stepState.idx);
+      }
+      return el;
+    };
+
     while (i < lines.length) {
       const line = lines[i].trim();
       if (!line) { i++; continue; }
 
       if (line.startsWith("$$") && line.endsWith("$$") && line.length > 4) {
         const tex = line.slice(2, -2).trim();
-        if (tex.includes("\\frac")) frag.appendChild(renderFracRules(tex));
-        else frag.appendChild(renderMath(tex, true));
+        const node = tex.includes("\\frac") ? renderFracRules(tex) : renderMath(tex, true);
+        frag.appendChild(attachInterBlockStep(node));
         i++; continue;
       }
 
@@ -1489,14 +1556,21 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
         const calcLines = []; i++;
         while (i < lines.length && lines[i].trim() !== "```") { calcLines.push(lines[i]); i++; }
         i++;
-        frag.appendChild(renderCalcGrid(calcLines, dict, stepState));
+        if (stepState) {
+          if (stepState.seenCalc && !stepState.interStepAllocated) {
+            stepState.idx++;
+          }
+          stepState.interStepAllocated = false;
+        }
+        frag.appendChild(renderCalcGrid(calcLines, dict, stepState || { idx: 0 }));
+        if (stepState) stepState.seenCalc = true;
         continue;
       }
 
       if (line.startsWith("|") && i + 1 < lines.length && lines[i + 1].trim().startsWith("|")) {
         const tLines = [];
         while (i < lines.length && lines[i].trim().startsWith("|")) { tLines.push(lines[i].trim()); i++; }
-        frag.appendChild(renderTable(tLines, dict));
+        frag.appendChild(attachInterBlockStep(renderTable(tLines, dict)));
         continue;
       }
 
@@ -1507,7 +1581,7 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
           li.appendChild(renderRich(lines[i].trim().replace(/^-\s+/, ""), dict));
           ul.appendChild(li); i++;
         }
-        frag.appendChild(ul); continue;
+        frag.appendChild(attachInterBlockStep(ul)); continue;
       }
 
       if (/^\d+\.\s+/.test(line)) {
@@ -1517,12 +1591,12 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
           li.appendChild(renderRich(lines[i].trim().replace(/^\d+\.\s+/, ""), dict));
           ol.appendChild(li); i++;
         }
-        frag.appendChild(ol); continue;
+        frag.appendChild(attachInterBlockStep(ol)); continue;
       }
 
       const p = document.createElement("p");
       p.appendChild(renderRich(line, dict));
-      frag.appendChild(p);
+      frag.appendChild(attachInterBlockStep(p));
       i++;
     }
     return frag;
@@ -1617,7 +1691,7 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
         bar.appendChild(ctrls);
       }
       wrap.appendChild(bar);
-      wrap.appendChild(renderBodyBlocks(n.rawBody, dict, { idx: 0 }));
+      wrap.appendChild(renderBodyBlocks(n.rawBody, dict, hasCalc ? { idx: 0, seenCalc: false, interStepAllocated: false } : null));
       if (hasCalc) {
         const sb = document.createElement("div"); sb.className = "step-bar";
         sb.innerHTML = `<span class="step-status"></span><div><button type="button" class="step-btn" data-step-next>次のステップ</button> <button type="button" class="text-btn" data-step-all>すべて表示</button></div>`;
@@ -1637,9 +1711,9 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
   const dagBody = document.getElementById("dagReportBody");
   if (report.errors.length === 0) {
     dagBtn.textContent = `DAG OK (${report.totalDecls}件)`;
-    let html = `<p style="color:var(--ok);margin:0;">全文書の未定義参照・前方依存・循環依存は 0 件です。</p><p style="margin:0.4rem 0 0;font-size:0.82rem;">宣言ブロック: ${report.totalDecls} 件 ／ 全文 @ID 参照: ${report.totalRefs} 件</p>`;
+    let html = `<p style="color:var(--ok);margin:0;">全文書の未定義参照・前方依存・循環依存は 0 件です。</p><p style="margin:0.4rem 0 0;font-size:0.82rem;">宣言ブロック: ${report.totalDecls} 件 ／ 全文参照: ${report.totalRefs} 件</p>`;
     if (report.forwardMentions.length > 0) {
-      html += `<p style="margin:0.5rem 0 0.2rem;font-size:0.78rem;color:var(--muted);">本文内の予告参照 (${report.forwardMentions.length}件):</p><ul style="margin:0;padding-left:1.2rem;font-size:0.78rem;color:var(--muted);">${report.forwardMentions.map((f) => `<li>${f}</li>`).join("")}</ul>`;
+      html += `<p style="margin:0.5rem 0 0.2rem;font-size:0.78rem;color:var(--muted);">本文・解説内の予告参照 (${report.forwardMentions.length}件):</p><ul style="margin:0;padding-left:1.2rem;font-size:0.78rem;color:var(--muted);">${report.forwardMentions.map((f) => `<li>${f}</li>`).join("")}</ul>`;
     }
     dagBody.innerHTML = html;
   } else {
