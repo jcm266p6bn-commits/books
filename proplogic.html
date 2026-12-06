@@ -3,175 +3,597 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第1章 命題計算 — 原稿 DSL 最終確定プロトタイプ</title>
+<title>第1章 命題計算 — 完全オフライン HTML+MathML Core プロトタイプ</title>
 <style>
+  /* ==========================================================================
+     Design Tokens & Themes (Paper / Sepia / Ink)
+     ========================================================================== */
   :root,
   [data-theme="paper"] {
-    --bg: #fbfaf7; --surface: #f3f1eb; --ink: #1c1b19; --ink-soft: #46443f;
-    --muted: #76736c; --hairline: #e4e1d8; --hairline-strong: #cbc6b9;
-    --bar-bg: rgba(251, 250, 247, 0.96); --ok: #2d6a4f; --warn: #9d0208;
+    --bg: #fbfaf7;
+    --surface: #f3f1eb;
+    --surface-elev: #ffffff;
+    --ink: #1c1b19;
+    --ink-soft: #46443f;
+    --muted: #76736c;
+    --hairline: #e4e1d8;
+    --hairline-strong: #cbc6b9;
+    --bar-bg: rgba(251, 250, 247, 0.96);
+    --accent: #2c4a6e;
+    --accent-soft: rgba(44, 74, 110, 0.08);
+    --ok: #2d6a4f;
+    --warn: #9d0208;
+    --warn-bg: rgba(157, 2, 8, 0.08);
+    --shadow: 0 10px 30px rgba(28, 27, 25, 0.09);
   }
   [data-theme="sepia"] {
-    --bg: #f4efe6; --surface: #ebe4d6; --ink: #2c241b; --ink-soft: #54483b;
-    --muted: #7c6f60; --hairline: #ddd4c4; --hairline-strong: #c5b9a5;
-    --bar-bg: rgba(244, 239, 230, 0.96); --ok: #2d6a4f; --warn: #9d0208;
+    --bg: #f4efe6;
+    --surface: #ebe4d6;
+    --surface-elev: #f8f4ec;
+    --ink: #2c241b;
+    --ink-soft: #54483b;
+    --muted: #7c6f60;
+    --hairline: #ddd4c4;
+    --hairline-strong: #c5b9a5;
+    --bar-bg: rgba(244, 239, 230, 0.96);
+    --accent: #6b4423;
+    --accent-soft: rgba(107, 68, 35, 0.09);
+    --ok: #2d6a4f;
+    --warn: #9d0208;
+    --warn-bg: rgba(157, 2, 8, 0.08);
+    --shadow: 0 10px 30px rgba(44, 36, 27, 0.11);
   }
   [data-theme="ink"] {
-    --bg: #151514; --surface: #1f1f1d; --ink: #e2dfd8; --ink-soft: #b6b2a8;
-    --muted: #8a867d; --hairline: #2b2b29; --hairline-strong: #41403c;
-    --bar-bg: rgba(21, 21, 20, 0.96); --ok: #74c69d; --warn: #ff758f;
+    --bg: #151514;
+    --surface: #1f1f1d;
+    --surface-elev: #262624;
+    --ink: #e4e1da;
+    --ink-soft: #b8b4aa;
+    --muted: #8c887e;
+    --hairline: #2d2d2a;
+    --hairline-strong: #45443f;
+    --bar-bg: rgba(21, 21, 20, 0.96);
+    --accent: #8ab4f8;
+    --accent-soft: rgba(138, 180, 248, 0.12);
+    --ok: #74c69d;
+    --warn: #ff758f;
+    --warn-bg: rgba(255, 117, 143, 0.14);
+    --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
-  html { font-size: 16px; scroll-behavior: smooth; scroll-padding-top: 3.8rem; }
+  html { font-size: 16px; scroll-behavior: smooth; scroll-padding-top: 4.2rem; }
   body {
-    margin: 0; background: var(--bg); color: var(--ink);
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
     font-family: "YuMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", Georgia, serif;
-    line-height: 1.85; transition: background-color 0.2s ease, color 0.2s ease;
+    line-height: 1.88;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
-  math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Noto Sans Math", math; font-size: 1.04em; color: inherit; }
-  math[display="block"] { margin: 0.7em 0; overflow-x: auto; padding: 0.1em 0; }
 
-  .stable-id { display: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.75em; font-weight: 400; color: var(--muted); margin-left: 0.45em; }
+  /* Native MathML Core Typography */
+  math {
+    font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Noto Sans Math", math;
+    font-size: 1.04em;
+    color: inherit;
+  }
+  math[display="block"] {
+    display: block;
+    text-align: center;
+    margin: 0.85em 0;
+    overflow-x: auto;
+    padding: 0.15em 0;
+  }
+  .mml-unknown {
+    color: var(--warn);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85em;
+  }
+
+  .stable-id {
+    display: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.74em;
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: 0.45em;
+  }
   html[data-show-ids="true"] .stable-id { display: inline; }
 
+  /* ==========================================================================
+     Top Sticky Navigation & Toolbar
+     ========================================================================== */
   .topbar {
-    position: sticky; top: 0; z-index: 60;
-    background: var(--bar-bg); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--hairline); padding: 0.48rem 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bar-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--hairline);
+    padding: 0.5rem 1rem;
   }
   .topbar-inner {
-    max-width: 740px; margin: 0 auto;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem 0.9rem;
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.9rem;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
-    font-size: 0.78rem; color: var(--muted); position: relative;
+    font-size: 0.78rem;
+    color: var(--muted);
+    position: relative;
   }
-  .topbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
-  .topbar-title { font-family: "YuMincho", "Hiragino Mincho ProN", serif; font-size: 0.84rem; color: var(--ink-soft); }
+  .topbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .topbar-title {
+    font-family: "YuMincho", "Hiragino Mincho ProN", serif;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
   .text-btn {
-    appearance: none; background: transparent; border: none; padding: 0.3rem 0.15rem; margin: 0;
-    font-family: inherit; font-size: inherit; color: var(--muted); cursor: pointer;
-    border-bottom: 1px solid transparent; transition: color 0.15s ease, border-color 0.15s ease;
+    appearance: none;
+    background: transparent;
+    border: none;
+    padding: 0.3rem 0.25rem;
+    margin: 0;
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 1.5px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
   }
   .text-btn:hover { color: var(--ink); }
-  .text-btn.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+  .text-btn.active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+    font-weight: 600;
+  }
   .topbar-sep { color: var(--hairline-strong); user-select: none; }
-  .dag-badge { font-size: 0.72rem; padding: 0.12rem 0.45rem; border: 1px solid var(--hairline-strong); border-radius: 3px; cursor: pointer; background: transparent; color: var(--ok); }
-  .dag-badge.has-error { color: var(--warn); border-color: var(--warn); }
+  .dag-badge {
+    font-family: inherit;
+    font-size: 0.73rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--ok);
+    border-radius: 999px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--ok);
+    transition: background-color 0.15s ease;
+  }
+  .dag-badge:hover { background: var(--surface); }
+  .dag-badge.has-error {
+    color: var(--warn);
+    border-color: var(--warn);
+    background: var(--warn-bg);
+  }
 
+  /* Dropdown Popovers (TOC & DAG Report) */
   .panel-pop {
-    display: none; position: absolute; top: calc(100% + 0.5rem); left: 0;
-    width: min(26rem, calc(100vw - 2rem)); max-height: 70vh; overflow-y: auto;
-    background: var(--bg); border: 1px solid var(--hairline-strong);
-    padding: 0.85rem 1.05rem; z-index: 70; box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.55rem);
+    left: 0;
+    width: min(28rem, calc(100vw - 2rem));
+    max-height: 72vh;
+    overflow-y: auto;
+    background: var(--surface-elev);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    z-index: 70;
+    box-shadow: var(--shadow);
   }
   .panel-pop.open { display: block; }
   .panel-pop.right { left: auto; right: 0; }
-  .panel-title { font-size: 0.75rem; color: var(--muted); margin: 0 0 0.5rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--hairline); }
+  .panel-title {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 0 0 0.55rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--hairline);
+  }
   .toc-list { list-style: none; margin: 0; padding: 0; }
-  .toc-list a { display: block; padding: 0.32rem 0.2rem; color: var(--ink-soft); text-decoration: none; font-family: "YuMincho", "Hiragino Mincho ProN", serif; font-size: 0.88rem; }
-  .toc-list a:hover { color: var(--ink); }
+  .toc-list a {
+    display: block;
+    padding: 0.35rem 0.25rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-family: "YuMincho", "Hiragino Mincho ProN", serif;
+    font-size: 0.89rem;
+    border-radius: 4px;
+  }
+  .toc-list a:hover { color: var(--ink); background: var(--surface); }
 
-  main { max-width: 740px; margin: 0 auto; padding: 2.6rem 1.35rem 6rem; }
-  h1 { font-size: 1.82rem; font-weight: 600; margin: 0 0 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--hairline-strong); }
-  h2 { font-size: 1.28rem; font-weight: 600; margin: 3.4rem 0 1.1rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--hairline); }
-  h3 { font-size: 1.04rem; font-weight: 600; margin: 2rem 0 0.7rem; color: var(--ink-soft); }
-  p { margin: 0.8rem 0; text-align: justify; }
-  ul, ol { margin: 0.55rem 0; padding-left: 1.45rem; }
-  li { margin: 0.28rem 0; }
-  blockquote { margin: 1.5rem 0; padding: 0.8rem 1.1rem; background: var(--surface); border-left: 2px solid var(--hairline-strong); font-size: 0.93rem; color: var(--ink-soft); }
-  blockquote p { margin: 0.35rem 0; }
+  /* ==========================================================================
+     Main Academic Layout
+     ========================================================================== */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2.8rem 1.4rem 7rem;
+  }
+  h1 {
+    font-size: 1.88rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin: 0 0 1.2rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1.5px solid var(--hairline-strong);
+  }
+  h2 {
+    font-size: 1.32rem;
+    font-weight: 600;
+    margin: 3.6rem 0 1.15rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  h3 {
+    font-size: 1.06rem;
+    font-weight: 600;
+    margin: 2.1rem 0 0.75rem;
+    color: var(--ink-soft);
+  }
+  p { margin: 0.85rem 0; text-align: justify; }
+  ul, ol { margin: 0.6rem 0; padding-left: 1.5rem; }
+  li { margin: 0.32rem 0; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.87em;
+    background: var(--surface);
+    padding: 0.08em 0.35em;
+    border-radius: 4px;
+  }
+  blockquote {
+    margin: 1.6rem 0;
+    padding: 0.85rem 1.2rem;
+    background: var(--surface);
+    border-left: 3px solid var(--hairline-strong);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.93rem;
+    color: var(--ink-soft);
+  }
+  blockquote p { margin: 0.4rem 0; }
 
-  table.clean-table { width: 100%; border-collapse: collapse; margin: 0.95rem 0; font-size: 0.91rem; }
-  table.clean-table th, table.clean-table td { padding: 0.45rem 0.55rem; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); vertical-align: middle; }
-  table.clean-table thead th { border-top: 1px solid var(--ink-soft); border-bottom: 1px solid var(--ink-soft); font-weight: 600; font-size: 0.86rem; }
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  table.clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.91rem;
+  }
+  table.clean-table th, table.clean-table td {
+    padding: 0.5rem 0.65rem;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: middle;
+  }
+  table.clean-table thead th {
+    border-top: 1.5px solid var(--ink-soft);
+    border-bottom: 1.5px solid var(--ink-soft);
+    font-weight: 600;
+    font-size: 0.87rem;
+  }
 
-  .statement { margin: 1.5rem 0 1rem; padding: 0.1rem 0 0.1rem 1.1rem; border-left: 2px solid var(--hairline-strong); }
-  .statement-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; margin-bottom: 0.25rem; }
-  .statement-kind { font-weight: 700; font-size: 0.92rem; }
-  .statement-name { font-weight: 600; font-size: 0.95rem; }
-  .statement-body p { margin: 0.35rem 0; }
+  /* ==========================================================================
+     Declaration Blocks (Axiom / Rule / Def / Sugar / Derived / Theorem / Meta)
+     ========================================================================== */
+  .statement {
+    margin: 1.65rem 0 1.05rem;
+    padding: 0.2rem 0 0.2rem 1.15rem;
+    border-left: 2.5px solid var(--hairline-strong);
+    scroll-margin-top: 4.5rem;
+  }
+  .statement[data-kind="axiom"],
+  .statement[data-kind="rule"] { border-left-color: var(--ink-soft); }
+  .statement[data-kind="meta"] { border-left-style: dashed; }
+  .statement-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem;
+    margin-bottom: 0.3rem;
+  }
+  .statement-kind {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    padding: 0.08rem 0.45rem;
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink-soft);
+  }
+  .statement-name { font-weight: 600; font-size: 0.98rem; }
+  .meta-appendix-tag {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    font-size: 0.72rem;
+    color: var(--muted);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 999px;
+    padding: 0.04rem 0.48rem;
+    margin-left: 0.25rem;
+  }
+  .statement-body p { margin: 0.4rem 0; }
 
-  .rule-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 2.2rem; margin: 0.7rem 0; }
-  .inf-rule { display: inline-flex; flex-direction: column; align-items: center; }
-  .inf-prem { padding: 0 0.6rem 0.2rem; border-bottom: 1px solid var(--ink); display: inline-flex; gap: 1.1rem; }
-  .inf-conc { padding: 0.2rem 0.6rem 0; }
+  /* ==========================================================================
+     Proof Blocks & Calculational Grids (CSS Corner Brackets)
+     ========================================================================== */
+  .proof-block {
+    margin: 0.8rem 0 2rem;
+    padding: 0.2rem 0;
+  }
+  .proof-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+  .proof-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .proof-controls {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    font-size: 0.74rem;
+    opacity: 0.72;
+    transition: opacity 0.18s ease;
+  }
+  .proof-block:hover .proof-controls,
+  .proof-block.mode-steps .proof-controls { opacity: 1; }
 
-  .proof-block { margin: 0.75rem 0 1.8rem; }
-  .proof-bar { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.35rem; }
-  .proof-label { font-size: 0.9rem; font-weight: 600; color: var(--ink-soft); }
-  .proof-controls { display: inline-flex; gap: 0.7rem; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; font-size: 0.74rem; opacity: 0.55; transition: opacity 0.18s; }
-  .proof-block:hover .proof-controls, .proof-block.mode-hints .proof-controls, .proof-block.mode-steps .proof-controls { opacity: 1; }
-  .calc-grid { display: grid; grid-template-columns: 2.15em 1fr; row-gap: 0.15rem; padding: 0.1rem 0 0.1rem 0.15rem; align-items: baseline; overflow-x: auto; margin: 0.45rem 0; }
-  .calc-rel { grid-column: 1; user-select: none; }
-  .calc-expr { grid-column: 2; padding: 0.1rem 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem; }
-  .end-annot { color: var(--muted); font-size: 0.88em; white-space: nowrap; }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 2.2em 1fr;
+    row-gap: 0.16rem;
+    padding: 0.15rem 0 0.15rem 0.15rem;
+    align-items: baseline;
+    overflow-x: auto;
+    margin: 0.5rem 0;
+  }
+  .calc-rel {
+    grid-column: 1;
+    user-select: none;
+    color: var(--ink-soft);
+  }
+  .calc-expr {
+    grid-column: 2;
+    padding: 0.12rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 1rem;
+  }
+  .end-annot {
+    color: var(--muted);
+    font-size: 0.88em;
+    white-space: nowrap;
+  }
 
-  /* コーナー括弧（corner brackets）による計算ヒント */
+  /* Language-independent CSS Corner Brackets */
   .calc-hint {
-    grid-column: 2; justify-self: start; width: fit-content; max-width: 100%;
-    color: var(--muted); font-size: 0.9em; line-height: 1.75; margin: 0.08rem 0 0.2rem;
+    grid-column: 2;
+    justify-self: start;
+    width: fit-content;
+    max-width: 100%;
+    color: var(--muted);
+    font-size: 0.9em;
+    line-height: 1.72;
+    margin: 0.1rem 0 0.22rem;
   }
   .calc-hint-inner {
-    position: relative; display: inline-block; padding: 0.12em 0.68em;
+    position: relative;
+    display: inline-block;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.14em 0.65em;
   }
   .calc-hint-inner::before,
   .calc-hint-inner::after {
-    content: ""; position: absolute; width: 0.46em; height: 0.54em; pointer-events: none;
+    content: "";
+    position: absolute;
+    width: 0.45em;
+    height: 0.55em;
+    pointer-events: none;
   }
   .calc-hint-inner::before {
-    top: 0.06em; left: 0;
+    top: 0.05em;
+    left: 0;
     border-top: 1px solid var(--hairline-strong);
     border-left: 1px solid var(--hairline-strong);
   }
   .calc-hint-inner::after {
-    bottom: 0.06em; right: 0;
+    bottom: 0.05em;
+    right: 0;
     border-bottom: 1px solid var(--hairline-strong);
     border-right: 1px solid var(--hairline-strong);
   }
 
-  .proof-end { margin-top: 0.25rem; font-size: 0.92rem; color: var(--ink-soft); }
+  .proof-end {
+    margin-top: 0.25rem;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
   .qed { float: right; color: var(--muted); }
   .proof-block::after { content: ""; display: block; clear: both; }
 
-  .ref-link {
-    appearance: none; background: transparent; border: none; border-bottom: 1px dotted var(--muted);
-    padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer;
-  }
-  .ref-link:hover, .ref-link[aria-expanded="true"] { color: var(--ink); border-bottom-style: solid; border-bottom-color: var(--ink); }
-  .ref-link.broken { color: var(--warn); border-bottom-color: var(--warn); }
-
-  .ref-drawer { margin: 0.5rem 0 0.3rem; display: flex; flex-direction: column; gap: 0.45rem; }
-  .ref-drawer:empty { display: none; }
-  .ref-entry { background: var(--surface); border-left: 2px solid var(--hairline-strong); padding: 0.6rem 0.95rem; font-size: 0.9rem; }
-  .ref-entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.2rem; }
-  .ref-entry-title { font-weight: 600; color: var(--ink-soft); }
-  .ref-close { appearance: none; background: transparent; border: none; color: var(--muted); font-size: 1rem; cursor: pointer; }
-  .ref-entry-deps { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--muted); }
-
-  .proof-block.mode-hints .calc-hint:not(.revealed) { position: relative; cursor: pointer; }
-  .proof-block.mode-hints .calc-hint:not(.revealed) .calc-hint-inner { opacity: 0; pointer-events: none; }
-  .proof-block.mode-hints .calc-hint:not(.revealed)::after {
-    content: "…（タップでヒント表示）"; position: absolute; left: 0; top: 0.12em;
-    padding: 0 0.55em; color: var(--muted); font-size: 0.92em; white-space: nowrap;
-    border-left: 1px solid var(--hairline-strong); border-right: 1px solid var(--hairline-strong);
-  }
-  .proof-block.mode-steps .step-masked { display: none; }
+  /* Step Exercise Mode */
+  .proof-block.mode-steps .step-masked { display: none !important; }
   .step-bar {
-    display: none; margin-top: 0.5rem; padding-top: 0.4rem; border-top: 1px solid var(--hairline);
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; font-size: 0.78rem; color: var(--muted);
-    align-items: center; justify-content: space-between;
+    display: none;
+    margin-top: 0.6rem;
+    padding: 0.5rem 0.65rem;
+    background: var(--surface);
+    border-radius: 6px;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    font-size: 0.78rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
   }
   .proof-block.mode-steps .step-bar { display: flex; }
-  .step-btn { appearance: none; background: transparent; border: 1px solid var(--hairline-strong); color: var(--ink); font: inherit; padding: 0.3rem 0.7rem; cursor: pointer; }
-  .step-btn:disabled { opacity: 0.35; cursor: default; }
+  .step-actions { display: inline-flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+  .step-btn {
+    appearance: none;
+    background: var(--surface-elev);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 5px;
+    color: var(--ink);
+    font: inherit;
+    padding: 0.28rem 0.65rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .step-btn:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+  .step-btn:disabled { opacity: 0.38; cursor: default; }
 
+  /* ==========================================================================
+     Interactive Reference Chips & Side/Bottom Drawer
+     ========================================================================== */
+  .ref-link {
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 1px dotted var(--muted);
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .ref-link:hover {
+    color: var(--accent);
+    border-bottom-style: solid;
+    border-bottom-color: var(--accent);
+  }
+  .ref-link.broken {
+    color: var(--warn);
+    border-bottom-color: var(--warn);
+    background: var(--warn-bg);
+    padding: 0 0.2em;
+    border-radius: 3px;
+  }
+
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.24);
+    z-index: 85;
+  }
+  .drawer-backdrop.open { display: block; }
+
+  .ref-drawer-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(440px, 100vw);
+    background: var(--surface-elev);
+    border-left: 1px solid var(--hairline-strong);
+    box-shadow: var(--shadow);
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+  }
+  .ref-drawer-panel.open { transform: translateX(0); }
+  @media (max-width: 640px) {
+    .ref-drawer-panel {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100vw;
+      max-height: 76vh;
+      border-left: none;
+      border-top: 1px solid var(--hairline-strong);
+      border-radius: 14px 14px 0 0;
+      transform: translateY(100%);
+    }
+    .ref-drawer-panel.open { transform: translateY(0); }
+  }
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.85rem 1.1rem;
+    border-bottom: 1px solid var(--hairline);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    font-size: 0.82rem;
+  }
+  .drawer-nav { display: flex; align-items: center; gap: 0.5rem; }
+  .drawer-body {
+    padding: 1.05rem 1.2rem 1.6rem;
+    overflow-y: auto;
+    flex: 1;
+    font-size: 0.93rem;
+  }
+  .drawer-section {
+    margin-top: 1.15rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--hairline);
+  }
+  .drawer-section-title {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 0 0 0.45rem;
+  }
+  .chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .dep-chip {
+    appearance: none;
+    background: var(--surface);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 999px;
+    padding: 0.22rem 0.65rem;
+    font-family: inherit;
+    font-size: 0.83rem;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .dep-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ==========================================================================
+     Print Stylesheet
+     ========================================================================== */
   @media print {
-    .topbar, .panel-pop, .proof-controls, .step-bar, .ref-close { display: none !important; }
+    .topbar, .panel-pop, .proof-controls, .step-bar, .drawer-backdrop, .ref-drawer-panel {
+      display: none !important;
+    }
     body { background: #fff !important; color: #000 !important; }
+    main { max-width: none; padding: 0; }
     .proof-block.mode-steps .step-masked { display: block !important; }
-    .proof-block.mode-hints .calc-hint .calc-hint-inner { opacity: 1 !important; }
-    .proof-block.mode-hints .calc-hint::after { display: none !important; }
+    .statement, .proof-block, blockquote { break-inside: avoid; }
   }
 </style>
 </head>
@@ -180,7 +602,7 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="topbar-group">
-      <span class="topbar-title">第1章 命題計算（DSL 最終確定）</span>
+      <span class="topbar-title">第1章 命題計算</span>
       <span class="topbar-sep">·</span>
       <button type="button" class="text-btn" id="tocToggleBtn">目次</button>
       <span class="topbar-sep">·</span>
@@ -191,32 +613,58 @@
       <button type="button" class="text-btn" data-theme-set="ink">墨</button>
     </div>
     <div class="topbar-group">
-      <button type="button" class="text-btn" id="globalHintsToggle">ヒント隠す</button>
-      <span class="topbar-sep">/</span>
-      <button type="button" class="text-btn" id="globalStepsToggle">ステップ演習</button>
+      <button type="button" class="text-btn" id="globalStepsToggle">ステップ演習モード</button>
       <span class="topbar-sep">·</span>
       <button type="button" class="text-btn" id="toggleIdsBtn">ID表示</button>
+      <span class="topbar-sep">·</span>
+      <button type="button" class="text-btn" id="printBtn">印刷</button>
       <button type="button" class="dag-badge" id="dagReportBtn">DAG検証中...</button>
     </div>
-    <nav class="panel-pop" id="tocPanel"><p class="panel-title">目次</p><ul class="toc-list" id="tocList"></ul></nav>
-    <div class="panel-pop right" id="dagPanel"><p class="panel-title">原稿 DSL 依存グラフ自動検査レポート</p><div id="dagReportBody"></div></div>
+    <nav class="panel-pop" id="tocPanel" aria-label="目次">
+      <p class="panel-title">目次</p>
+      <ul class="toc-list" id="tocList"></ul>
+    </nav>
+    <div class="panel-pop right" id="dagPanel" role="dialog" aria-label="DAG検証レポート">
+      <p class="panel-title">原稿 DSL 依存グラフ自動検査レポート</p>
+      <div id="dagReportBody"></div>
+    </div>
   </div>
 </header>
 
 <main id="appRoot"></main>
 
-<script type="text/plain" id="dsl-source">
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="ref-drawer-panel" id="refDrawer" aria-label="参照詳細ドロワー">
+  <div class="drawer-header">
+    <div class="drawer-nav">
+      <button type="button" class="step-btn" id="drawerBackBtn" disabled>← 戻る</button>
+      <button type="button" class="text-btn" id="drawerJumpBtn">本文へ移動</button>
+    </div>
+    <button type="button" class="step-btn" id="drawerCloseBtn" aria-label="閉じる">✕ 閉じる</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<script type="text/markdown" id="dsl-source">
 # 第1章 命題計算
 
-この章では、本書全体を支える推論エンジンである **命題計算（propositional calculus）** を構築する。少数の代数的な公理と推論規則だけから、記号の変形によってすべての定理を導出していく。
+数学の議論を「直感や言葉の説明」から切り離し、純粋な記号操作の連鎖として組み上げるのが本書の出発点になる。この章では、わずか3つの原始記号 $\{\bot, \lor, \equiv\}$、7つの公理、2つの推論規則だけから古典命題論理の計算体系を構築する。
 
-論理式の実体は抽象構文木（AST）である。本文では AST としての直感と計算規則（インターフェース）の習得に集中し、メタレベルの帰納法を要する厳密な証明はすべて **付録 A1（命題論理の構文とメタ定理）** にまとめる。
+意味（「真」「偽」「かつ」「または」）に頼らず、まずは式の形だけを見て手を動かす感覚を身につけよう。論理式の実体は抽象構文木（AST）であり、厳密な構文定義・一意可読性・単純代入および帰納法を要するメタ定理の証明はすべて **付録 A1** へ収める。また、公理を一度にすべて並べるのではなく、構造の必然性を体感できるよう **「2公理（$\equiv$）→ 3公理（$\lor$）→ 2公理（$\bot$・分配）」の3段グラデーション** で段階的に導入していく。
 
 ---
 
 ## 1.1 同値 $\equiv$ の計算エンジン
 
-出発点として、2つの論理式が同じ真理値を持つことを表す二項演算子 **同値（equivalence）** $\equiv$ だけを導入する。メタ変数 $A, B, C, \dots$ は任意の論理式を指す。
+最初に使う道具は、命題変数（$A, B, C, \dots$ で任意の論理式を表すメタ変数を用いる）と結合的同値記号 $\equiv$ だけである。
+
+### 表記と用語の約束
+
+* **定理とメタ定理の呼び分け**: 公理図式からメタ変数 $A, B, C$ のまま導かれる主張は厳密には **定理図式（theorem schema）** だが、本書では単一の論理式テンプレートとして書き下せる主張を単に **定理** と呼ぶ。これに対し、証明そのものの変換や帰納法、任意の論理式に対する量化を述べる主張を **メタ定理** と呼んで厳格に区別する。また、オブジェクト言語の公理・定理には **〜律**、推論規則には **〜則** を用いる（論理学で広く定着している `Modus Ponens`・`背理法`・`場合分け` は慣用名を維持する）。これにより、名前を一目見るだけで「オブジェクト言語の式（定理）」か「推論の規則」かを判別できる。
+* **図式変数の読み替えと同時代入**: 公理・定理は任意の論理式に当てはめられる図式であるため、適用先の式の変数（$A, B, C$ 等）と衝突して紛らわしいときは、公理・定理側のメタ変数を $P, Q, R$ や $X, Y, Z$ へ読み替えてから代入を記述する（例：$P, Q := A, A \lor B$）。また、複数変数の代入は左から順ではなく一斉に置き換える **同時代入** として扱う。
+* **定義公理と構文略記の区別**: 新しい定数や結合子を導入する定義 $X \triangleq Y$ は、言語にその記号を追加したうえで **定義公理（図式）$X \equiv Y$** を体系に加えることを意味する。これにより、定義を他の公理や定理と同じく推論規則へ特例なしでそのまま適用できる。一方、$\Leftrightarrow$ や多項連鎖などの表記上の省略は **構文略記（構文糖衣）** として定義公理と区別する。なお、メタ記号の役割を純化するため、定義には $\triangleq$、テキスト代入には $:=$（例：$E[p := A]$）を用いる。
+
+### 公理（$\equiv$ ユニット）と原始推論規則
 
 :::axiom {#PL.EqAssoc name="$\equiv$ の結合律"}
 $$((A \equiv B) \equiv C) \equiv (A \equiv (B \equiv C))$$
@@ -226,59 +674,63 @@ $$((A \equiv B) \equiv C) \equiv (A \equiv (B \equiv C))$$
 $$(A \equiv B) \equiv (B \equiv A)$$
 :::
 
-> **「定理」「メタ定理」「定義公理」および図式変数の規約**：
-> - 公理図式からメタ変数 $A, B, C$ のまま計算して得られる単一の論理式テンプレートを単に **定理** と呼び、証明の変換・帰納法・任意式への量化を述べる主張を **メタ定理** と呼んで区別する（公理・定理は原則 **〜律**、推論規則は **〜則** で統一）。
-> - 新しい定数や結合子を導入する定義 $X \triangleq Y$ は、言語にその記号を追加したうえで **定義公理（図式）$X \equiv Y$** を体系に加えることを意味する（連鎖記法などの表記略記は構文糖衣として区別する）。
-> - **図式変数の読み替えと同時代入**：公理・定理は任意の論理式に当てはめられる図式であるため、適用先の式の変数（$A, B, C$ 等）と衝突して紛らわしいときは、公理・定理側のメタ変数を $P, Q, R$ や $X, Y, Z$ へ読み替えてから代入を記述する（例：$P, Q := A, A \lor B$）。また、複数変数の代入は左から順ではなく一斉に置き換える **同時代入** として扱う。
+推論を進めるための原始推論規則は次の2つに限る。規則の宣言では横棒の上に前提、下に結論を置く。
 
 :::rule {#PL.Leibniz name="Leibniz 則"}
 $$\frac{A \equiv B}{E[p := A] \equiv E[p := B]}$$
-ここで $E[p := A]$ は、論理式 $E$ 中の命題変数 $p$ をすべて $A$ で置き換えた論理式を表す。特定の部分式だけを書き換えたいときは、周囲の式に出現しない新しい命題変数（fresh variable）を $p$ として選ぶ（命題変数が可算無限個存在することの厳密な規定は付録 A1）。
+（$E[p := A]$ は論理式 $E$ 中の命題変数 $p$ の出現をすべて $A$ に置き換えた論理式を表す。特定の部分式だけを書き換える際は、周囲の式に出現しない新しい命題変数（fresh variable）を $p$ として選ぶ。命題変数が無限に存在することの厳密な規定は **付録 A1** で与える。）
 :::
 
 :::rule {#PL.Equanimity name="放下則"}
 $$\frac{A \qquad A \equiv B}{B}$$
+（*Equanimity*。2つの式が同値であり片方が成り立つなら、もう片方も成り立つ。）
 :::
 
-:::sugar {#PL.DefConjEq name="連言的同値 $\Leftrightarrow$"}
-$$A \Leftrightarrow B \triangleq (A \equiv B)$$
-2項の $A \Leftrightarrow B$ は $A \equiv B$ と同じ論理式を表す最低優先順位の構文略記とする。通常の論理式（WFF）では結合的な $\equiv$ を優先し、計算ステップの接続には縦書き・横書きを問わず必ず連言的な $\Leftrightarrow$ を用いる。3項以上の連鎖は、1.4 節で連言 $\land$ により単一の論理式として回収するまでは、各項間の同値定理の束を1行にまとめた略記とみなす。
-:::
+### 基本的な導出規則
 
-### 最初の導出規則：対称則・逆放下則・推移則
+原始規則を有限回組み合わせるだけで（帰納法を一切使わずに）、等式計算の土台となる3つの導出規則が得られる。本書では、このように有限回の規則適用で閉じるものを **導出規則** として本文で証明し、式の構造や証明の長さに関する帰納法を要する **メタ定理** は本文に利用仕様（インターフェース）だけを掲げて証明を **付録 A1** へ分離する。
 
 :::derived {#PL.RuleEqSym name="対称則"}
 $$\frac{A \equiv B}{B \equiv A}$$
 :::
 
-:::proof
-前提 $A \equiv B$ と @PL.EqSym のインスタンス $(A \equiv B) \equiv (B \equiv A)$ に @PL.Equanimity を適用すれば、直ちに $B \equiv A$ を得る。
+:::proof {uses="PL.EqSym, PL.Equanimity"}
+前提 $A \equiv B$ と @PL.EqSym $(A \equiv B) \equiv (B \equiv A)$ に @PL.Equanimity を適用すれば $B \equiv A$ を得る。
 :::
 
 :::derived {#PL.RuleRevEquan name="逆放下則"}
 $$\frac{A \equiv B \qquad B}{A}$$
 :::
 
-:::proof
-前提 $A \equiv B$ に @PL.RuleEqSym を適用して $B \equiv A$ を得る。これと前提 $B$ に @PL.Equanimity を適用すれば $A$ を得る。
+:::proof {uses="PL.RuleEqSym, PL.Equanimity"}
+$A \equiv B$ に @PL.RuleEqSym を適用して $B \equiv A$ とし、前提 $B$ と合わせて @PL.Equanimity を適用すれば $A$ を得る。
 :::
 
 :::derived {#PL.RuleEqTrans name="推移則"}
 $$\frac{A \equiv B \qquad B \equiv C}{A \equiv C}$$
 :::
 
-:::proof
-前提 $A \equiv B$ に @PL.RuleEqSym を適用して $B \equiv A$ を得る。$C$ に出現しない新しい命題変数 $p$ をとり、文脈 $E := (p \equiv C)$ で @PL.Leibniz を適用すると $(B \equiv C) \equiv (A \equiv C)$ を得る。これと前提 $B \equiv C$ に @PL.Equanimity を適用すれば $A \equiv C$ を得る。
+:::proof {uses="PL.Leibniz, PL.Equanimity"}
+$A$ に出現しない新しい命題変数 $p$ をとり、文脈 $E := (A \equiv p)$ として $B \equiv C$ に @PL.Leibniz を適用すると $(A \equiv B) \equiv (A \equiv C)$ を得る。これに前提 $A \equiv B$ と @PL.Equanimity を適用すれば $A \equiv C$ になる。
 :::
 
-### 計算証明ブロックと反射律の導出
+### 連言的同値 $\Leftrightarrow$ と計算証明ブロック
 
-:::meta {#MT.ChainEq name="同値の連鎖計算" uses="PL.RuleEqTrans, PL.Equanimity, PL.RuleRevEquan"}
-任意の $n \ge 1$ に対し、各ステップで $E_{k-1} \equiv E_k$（$1 \le k \le n$）が導出できるとき、$E_0 \equiv E_n$ が導出できる（証明は付録 A1）。本書ではこれを縦の計算証明ブロックで記述し、変形理由は左上と右下の **コーナー括弧（corner brackets）** で括る（従来の波括弧 $\{ \dots \}$ は集合・クラス内包 $\{x \mid P\}$ や Hoare triple $\{P\}\,S\,\{Q\}$ と衝突しやすく、山括弧 $\langle \dots \rangle$ は後の量化記法で用いるため、記号衝突を避けつつ複数行ヒントの始点と終点を視覚的に区切るための選択である）。
+計算のステップを繋ぐ記号と、論理式の内部に現れる結合的演算子 $\equiv$ は役割が異なる。たとえば3項を結合的同値で繋いだ $A \equiv B \equiv C$ は「$A \equiv B$ かつ $B \equiv C$」ではなく $((A \equiv B) \equiv C)$ を意味するため、推論ステップを $\equiv$ で繋ぐとステップ数によって意味が壊れてしまう。そこで、論理式の内部（WFF 内）では原則として結合的同値 $\equiv$ を優先して用い、計算ステップの接続や連言的な等価連鎖には全演算子中で最低優先順位を持つ **連言的同値 $\Leftrightarrow$** を用いる。
 
-- **行間ヒントと行末注釈の役割分離**：コーナー括弧内の行間ヒントは「上下の式を結ぶ変形理由」を述べ、先頭行 $E_0$ または最終行 $E_n$ の行末に添える `—— 定理名`（例：`—— 反射律`、`—— 仮定`）は「その行自体が既知の定理または仮定である宣言」を表す。先頭行が既知の定理なら @PL.Equanimity により最終行 $E_n$ が、最終行が既知の定理なら @PL.RuleRevEquan により先頭行 $E_0$ が定理として回収される。
-- **1行略記の規約**：すべてのヒントを省略できるほど短いときに限り、$E_0 \Leftrightarrow E_1 \Leftrightarrow \dots \Leftrightarrow E_n$ のように1行で略記してよい（計算ステップの接続子は横書きでも必ず $\Leftrightarrow$ とし、計算ブロックの一部だけを横書きに潰す混在表記は行わない）。
+:::sugar {#PL.DefConjEq name="連言的同値 $\Leftrightarrow$"}
+2項の $A \Leftrightarrow B$ は $A \equiv B$ と同じ論理式を表す全演算子中最低優先順位の構文略記とする。また、3項以上の連鎖 $E_0 \Leftrightarrow E_1 \Leftrightarrow \dots \Leftrightarrow E_n$ は、1.4 節で連言 $\land$ により単一の論理式として回収するまでは、各項間の同値定理（$E_i \equiv E_j$）を1行に束ねた略記とみなす。
 :::
+
+:::meta {#MT.ChainEq name="同値連鎖の計算証明" uses="PL.RuleEqTrans, PL.Equanimity, PL.RuleRevEquan"}
+任意の $n \ge 1$ に対し、各ステップで $E_{k-1} \equiv E_k$（$1 \le k \le n$）が導出できるとき、$E_0 \equiv E_n$ が導出できる。本書ではこれを縦の計算証明ブロックで記述し、変形理由は左上と右下の **コーナー括弧（corner brackets）** で括る（従来の波括弧 $\{ \dots \}$ は集合・クラス内包 $\{x \mid P\}$ や Hoare triple $\{P\}\,S\,\{Q\}$ と衝突しやすく、山括弧 $\langle \dots \rangle$ は後の Eindhoven 量化記法で用いるため、記号衝突を構造的に避けつつ複数行ヒントの始点と終点を視覚的に括るための選択である）。
+
+* **行間ヒントと行末注釈の役割分離**: 行間のコーナー括弧内は「上下の式を結ぶ変形理由」を述べ、先頭行 $E_0$ または最終行 $E_n$ の行末に添える `—— 定理名`（例：`—— 反射律`、`—— 仮定`）は「その行自体が既知の定理または仮定である宣言」を表す。先頭行が既知の定理なら @PL.Equanimity により最終行 $E_n$ が、最終行が既知の定理なら @PL.RuleRevEquan により先頭行 $E_0$ が定理として回収される。
+* **1行略記の規約**: すべてのヒントを省略できるほど短いときに限り、$E_0 \Leftrightarrow E_1 \Leftrightarrow \dots \Leftrightarrow E_n$ のように1行で略記してよい（計算ステップの接続子は横書きでも必ず $\Leftrightarrow$ とし、計算ブロックの一部だけを横書きに潰す混在表記は行わない）。
+* 厳密な証明（@PL.RuleEqTrans と $n \ge 1$ に関する帰納法）は **付録 A1** で与える。
+:::
+
+### $\equiv$ の反射律と括弧省略の解禁
 
 結合律と可換律だけで、括弧を一切省略せずに反射律を導ける。
 
@@ -286,14 +738,17 @@ $$\frac{A \equiv B \qquad B \equiv C}{A \equiv C}$$
 $$A \equiv A$$
 :::
 
-:::proof
-まず @PL.EqAssoc と @PL.EqSym から補助式 $((A \equiv B) \equiv B) \equiv A$ を得る。
+:::proof {uses="MT.ChainEq, PL.RuleRevEquan, PL.Equanimity, PL.Leibniz"}
+まず補助式 $((A \equiv B) \equiv B) \equiv A$ を示す（@MT.ChainEq、@PL.RuleRevEquan）。
+
 ```calc
 ((A \equiv B) \equiv B) \equiv A
 <=> | @PL.EqAssoc[$X, Y, Z := A \equiv B, B, A$]
 (A \equiv B) \equiv (B \equiv A) -- @PL.EqSym
 ```
-続いて、いま得た補助式の左辺 $(A \equiv B) \equiv B$ を、その補助式自身で $A$ に書き換える（@PL.Equanimity）。
+
+続いて、いま得た補助式の左辺 $(A \equiv B) \equiv B$ をその補助式自身で $A$ に書き換える（@PL.Equanimity）。
+
 ```calc
 ((A \equiv B) \equiv B) \equiv A -- 上の式
 <=> | 上の式（左辺に @PL.Leibniz を適用）
@@ -303,30 +758,36 @@ A \equiv A
 
 括弧をすべて残したままでも反射律は導けるが、少し窮屈であり、式が長くなると結合律の適用だけで紙面が埋まってしまう。反射律が確立したこの段階で、結合的かつ可換な演算子から煩わしい括弧を取り払うメタ定理を解禁しよう。
 
-:::meta {#MT.GenAssocComm name="一般化結合律と並び替え" uses="PL.EqAssoc, PL.EqSym, PL.EqRefl"}
-結合律を満たす二項演算子の連鎖では括弧を任意に変更・省略でき、さらに可換律も満たすなら項の並び順を自由に変えてよい（証明は付録 A1。0 ステップの自明ケースは先行する @PL.EqRefl で循環なく処理する）。
+:::meta {#MT.GenAssocComm name="結合的・可換な演算子の括弧省略と並び替え" uses="PL.EqRefl"}
+二項演算子 $\oplus$ が結合律と可換律を満たすとき、$\oplus$ のみで結ばれた任意の式は括弧の付け方と項の並び順によらず互いに同値になる（括弧も並び順も変わらない0ステップの自明な変換は先行する @PL.EqRefl によるため、依存関係に循環は生じない）。以後、そのような式では丸括弧を省略してよい。証明（AST のサイズに関する構造帰納法）は **付録 A1** で与える。
 :::
 
-:::theorem {#PL.EqCancel name="同値の対消滅"}
+@MT.GenAssocComm を $\equiv$ に適用した最初の成果が対消滅である。
+
+:::theorem {#PL.EqCancel name="$\equiv$ の対消滅"}
 $$A \equiv A \equiv B \equiv B$$
 :::
 
 :::proof
 ```calc
 A \equiv A \equiv B \equiv B
-<=> | @MT.GenAssocComm
+<=> | @PL.EqAssoc、@PL.EqSym、@MT.GenAssocComm{並び替え}
 (A \equiv B) \equiv (A \equiv B) -- @PL.EqRefl
 ```
-括弧の捉え方により $(A \equiv A \equiv B) \equiv B$（同じ項の対消滅）と $(A \equiv A) \equiv (B \equiv B)$（反射式の定数性）の2つの顔を持つ。
 :::
 
-> **次節への動機**：同値の2公理だけで「すべての変数が偶数回現れる恒真式」はすべて閉じるが、変数の偶奇しか表現できない。次の節で論理和 $\lor$ と基準定数 $\bot$ を導入する。
+結合的同値 $\equiv$ の括弧を外し、好きな場所で区切って読み替えることで、1つの定理から複数の顔を引き出せる。この感覚は本章全体を貫く通奏低音になる。実際、@PL.EqCancel は丸括弧の捉え方ひとつで次の2つの強力な顔を見せる。
+
+* **対消滅**: $(A \equiv A \equiv B) \equiv B$（$\equiv$ の鎖の中で同じ式が2つ並んだら相殺して消せる）
+* **反射式の定数性**: $(A \equiv A) \equiv (B \equiv B)$（どの論理式を選んでも反射式同士はすべて互いに同値になる）
 
 ---
 
 ## 1.2 論理和 $\lor$・偽 $\bot$・真 $\top$
 
-2つ目の原始記号として **論理和** $\lor$（優先順位 $\lor > \equiv$）を導入する。@MT.GenAssocComm により $\lor$ の連鎖からも括弧を省略し自由に並べ替えられる。$\equiv$ の簡約が「偶数個で消える対消滅」であるのに対し、$\lor$ の簡約は「何個あっても1個に潰れる冪等性」である。
+$\equiv$ だけの世界では基本骨格が整ったが、異なる演算子同士の相互作用や、変数を1つも含まない基準定数がまだない。ここで残る原始記号 $\lor$ と $\bot$ を2段階（$\lor$ ユニット3公理＋境界・分配2公理）で導入する。優先順位は $\lor > \equiv > \Leftrightarrow$ とし、以後この規約に従って冗長な丸括弧を省く。
+
+### 公理（$\lor$ ユニット）
 
 :::axiom {#PL.DisjAssoc name="$\lor$ の結合律"}
 $$(A \lor B) \lor C \equiv A \lor (B \lor C)$$
@@ -340,9 +801,13 @@ $$A \lor B \equiv B \lor A$$
 $$A \lor A \equiv A$$
 :::
 
-続いて最後の原始記号である偽 **$\bot$** と、$\lor$ と $\equiv$ を繋ぐインターフェース（分配律）を加える。これで命題論理の7公理＋2規則がすべて出揃う。
+$\lor$ も結合律と可換律を満たすため、@MT.GenAssocComm がそのまま再利用できる。同じ項が2つ並んだとき、$\equiv$ では「@PL.EqCancel で相殺して消える」のに対し、$\lor$ では「@PL.DisjIdem で1つに畳まれる」という簡約の対比を押さえておこう。
 
-:::axiom {#PL.DisjUnit name="$\lor$ の単位元律"}
+### 公理（$\bot$・境界と分配）と真定数 $\top$
+
+$\equiv$ と $\lor$ それぞれの内部法則は揃った。次に、基準定数 $\bot$ の性質と、$\lor$ と $\equiv$ を結ぶインターフェース（分配律）を与える2公理を導入する。
+
+:::axiom {#PL.DisjUnit name="$\lor$ の単位元 $\bot$"}
 $$A \lor \bot \equiv A$$
 :::
 
@@ -350,38 +815,51 @@ $$A \lor \bot \equiv A$$
 $$A \lor (B \equiv C) \equiv A \lor B \equiv A \lor C$$
 :::
 
-:::def {#PL.DefTop name="$\top$ の定義"}
+これで命題論理の公理7つがすべて出揃った。なお、@PL.DisjOverEq の右辺を括弧なしで $A \lor B \equiv A \lor C$ と書いているのは、意味から離れて純粋な構文操作として $(A \lor (B \equiv C) \equiv A \lor B) \equiv A \lor C$ とも $A \lor (B \equiv C) \equiv (A \lor B \equiv A \lor C)$ とも自在に捉えられるようにするためである。
+
+反射式の定数性 $(A \equiv A) \equiv (B \equiv B)$ により、どの反射式を1つ選んでも互いに同値である。そこで変数を一切含まない代表的な反射式として $\bot \equiv \bot$ を選び、定数 $\top$ を定義公理として導入する。
+
+:::def {#PL.DefTop name="真定数 $\top$ の定義"}
 $$\top \triangleq \bot \equiv \bot$$
 :::
 
-:::theorem {#PL.Top name="$\top$ の定理性"}
+:::theorem {#PL.Top name="$\top$"}
 $$\top$$
 :::
 
-:::proof
-@PL.EqRefl のインスタンス $\bot \equiv \bot$ と @PL.DefTop に @PL.RuleRevEquan を適用すれば $\top$ を得る。
+:::proof {uses="PL.DefTop, PL.EqRefl, PL.RuleRevEquan"}
+@PL.DefTop（$\top \equiv (\bot \equiv \bot)$）と @PL.EqRefl（$A := \bot$）に @PL.RuleRevEquan を適用すれば $\top$ を得る：$\top \Leftrightarrow \bot \equiv \bot$。
 :::
 
-:::theorem {#PL.ConstTrue name="定数 $\top$ と $\equiv$ の単位元律"}
+:::theorem {#PL.ConstTrue name="真の定数性と単位元律"}
 $$\top \equiv A \equiv A$$
 :::
 
 :::proof
-@PL.EqCancel に $A := \bot, B := A$ を代入して $(\bot \equiv \bot) \equiv A \equiv A$ とし、@PL.DefTop と @PL.Leibniz で左端を $\top$ に置換すれば得る（右から括れば反射式の定数性 $\top \equiv (A \equiv A)$、左から括れば $\equiv$ の単位元律 $(\top \equiv A) \equiv A$）。
+```calc
+\top \equiv A \equiv A
+<=> | @PL.DefTop
+\bot \equiv \bot \equiv A \equiv A -- @PL.EqCancel
+```
 :::
+
+@PL.ConstTrue も括弧の読み替えで2つの顔を持つ。
+
+* **反射式の定数性**: $\top \equiv (A \equiv A)$（任意の反射式は $\top$ に書き換えられる）
+* **$\equiv$ の単位元律**: $(\top \equiv A) \equiv A$（$\equiv$ の鎖の中の $\top$ は自由に消したり補ったりできる）
 
 :::derived {#PL.RuleTopIff name="$\top$-同値則"}
 $$\frac{A}{A \equiv \top} \qquad \frac{A \equiv \top}{A}$$
 :::
 
-:::proof
-@PL.ConstTrue と @PL.EqSym より $(A \equiv \top) \equiv A$ が定理であるため、@PL.RuleRevEquan と @PL.Equanimity より両方向が従う。
+:::proof {uses="PL.ConstTrue, PL.Equanimity, PL.RuleRevEquan"}
+@PL.ConstTrue{単位元律} $A \equiv (A \equiv \top)$ に @PL.Equanimity および @PL.RuleRevEquan を適用すれば両方向とも即座に得られる。
 :::
 
-> **計算証明の基本パターン（既知の定理への着地）**：@PL.RuleTopIff により、論理式 $A$ を計算で $\top$ へ簡約して定理を示す操作は、既知の定理 @PL.Top を終点に選んだ「既知の定理への着地」の特殊ケースとして統一される。したがって、途中で @PL.EqRefl のような既知の定理に着地したなら、わざわざ $\top$ まで落とさずその場で証明を打ち切ってよい。
+> **計算証明の基本パターン（既知の定理への着地）**: @PL.RuleTopIff により、論理式 $P$ が定理であることを示すことは $P \equiv \top$ を示すことと完全に等価になる。もっとも、@PL.Top 自体が既知の定理の1つであるため、**$\top$ への着地は「最終行を既知の定理に着地させて @PL.RuleRevEquan で打ち切る」パターンの特殊ケース** にすぎない。実際、次の零元律のように途中で @PL.EqRefl へ着地したなら、わざわざ $\top$ まで書き換えずにその行で証明を打ち切れる。
 
 :::theorem {#PL.DisjZero name="$\lor$ の零元律"}
-$$A \lor \top \qquad (\text{すなわち } A \lor \top \equiv \top)$$
+$$A \lor \top \qquad\text{および}\qquad A \lor \top \equiv \top$$
 :::
 
 :::proof
@@ -399,7 +877,9 @@ A \lor \bot \equiv A \lor \bot -- @PL.EqRefl
 
 ## 1.3 非同値 $\not\equiv$ と否定 $\neg$
 
-$\equiv$ の鎖に $\top$ を繋いでも式は変わらない（単位元）。では代わりに $\bot$ を1つ繋ぐとどうなるか。意味から離れて記号操作を推し進めるため、$\equiv$ の鎖に $\bot$ を1つ混ぜて真偽を反転させる操作の **2項版** として **非同値** $\not\equiv$、**1項版** として **否定** $\neg$ をどちらも原始記号 $\{\bot, \equiv\}$ から1段でフラットに定義する。優先順位は $\neg > \lor > \equiv, \not\equiv > \Leftrightarrow$ とする。
+$\equiv$ の鎖に $\top$ を繋いでも式は変わらない（単位元）。では代わりに $\bot$ を1つ繋ぐとどうなるか。意味から離れて記号操作を推し進めるため、$\equiv$ の鎖に $\bot$ を1つ混ぜて真偽を反転させる操作の **2項版** として **非同値 $\not\equiv$**、**1項版** として **否定 $\neg$** をどちらも原始記号 $\{\bot, \equiv\}$ から1段でフラットに定義する。優先順位は $\neg > \lor > \equiv, \not\equiv > \Leftrightarrow$ とする。
+
+### 非同値 $\not\equiv$ の代数
 
 :::def {#PL.DefNeq name="非同値の定義"}
 $$A \not\equiv B \triangleq A \equiv B \equiv \bot$$
@@ -409,108 +889,134 @@ $$A \not\equiv B \triangleq A \equiv B \equiv \bot$$
 $$A \not\equiv B \equiv B \not\equiv A$$
 :::
 
-:::proof
-@PL.DefNeq と @PL.EqSym より明らか。
+:::proof {uses="PL.DefNeq, PL.EqSym, MT.GenAssocComm"}
+@PL.DefNeq と @PL.EqSym より：$A \not\equiv B \Leftrightarrow A \equiv B \equiv \bot \Leftrightarrow B \equiv A \equiv \bot \Leftrightarrow B \not\equiv A$。
 :::
 
-:::theorem {#PL.NeqUnit name="$\not\equiv$ の単位元律"}
+:::theorem {#PL.NeqUnit name="$\not\equiv$ の単位元 $\bot$"}
 $$A \not\equiv \bot \equiv A$$
 :::
 
 :::proof
-@PL.DefNeq と @PL.EqCancel より $A \not\equiv \bot \Leftrightarrow A \equiv \bot \equiv \bot \Leftrightarrow A$。
+```calc
+A \not\equiv \bot
+<=> | @PL.DefNeq
+A \equiv \bot \equiv \bot
+<=> | @PL.DefTop、@PL.ConstTrue{単位元律}
+A
+```
 :::
 
-:::theorem {#PL.NeqSelf name="自己非同値"}
+:::theorem {#PL.NeqSelf name="$\not\equiv$ の自己消去"}
 $$A \not\equiv A \equiv \bot$$
 :::
 
-:::proof
-@PL.DefNeq と @PL.EqCancel より $A \not\equiv A \Leftrightarrow A \equiv A \equiv \bot \Leftrightarrow \bot$。
+:::proof {uses="PL.DefNeq, PL.ConstTrue"}
+@PL.DefNeq と @PL.ConstTrue より：$A \not\equiv A \Leftrightarrow A \equiv A \equiv \bot \Leftrightarrow \top \equiv \bot \Leftrightarrow \bot$。
 :::
 
+ここまでに得た @PL.NeqSym・@PL.NeqUnit・@PL.NeqSelf と続く結合律により、$(\not\equiv, \bot)$ は $(\equiv, \top)$ の鏡像となる可換モノイド（かつ各元が自己逆元）をなす。同じ式が2つ並ぶと単位元 $\bot$ へ消えるため、たとえば鍵 $K$ による排他的論理和の暗号化と復号化 $K \not\equiv (K \not\equiv M) \equiv M$ も同じ代数的構造の表れである。
+
+次に、$\equiv$ と $\not\equiv$ が混在する式から安全に括弧を外すため、まず外側の括弧を明示したまま **相互結合律** を示し、続いて演算子記号を入れ替える **相互交換可能律** と $\not\equiv$ の **結合律** を回収する。
+
 :::theorem {#PL.MutualAssoc name="相互結合律"}
-$$((A \not\equiv B) \equiv C) \equiv (A \not\equiv (B \equiv C)) \qquad \text{および} \qquad ((A \equiv B) \not\equiv C) \equiv (A \equiv (B \not\equiv C))$$
+$$((A \not\equiv B) \equiv C) \equiv (A \not\equiv (B \equiv C)) \qquad\text{および}\qquad ((A \equiv B) \not\equiv C) \equiv (A \equiv (B \not\equiv C))$$
+:::
+
+:::proof {uses="PL.DefNeq, MT.GenAssocComm"}
+4つの辺はいずれも @PL.DefNeq を1回展開して @MT.GenAssocComm で整理すると同一の式 $A \equiv B \equiv C \equiv \bot$ に帰着する。
+:::
+
+:::theorem {#PL.MutualInterchange name="相互交換可能律"}
+$$((A \not\equiv B) \equiv C) \equiv (A \equiv (B \not\equiv C))$$
+:::
+
+:::proof {uses="PL.DefNeq, MT.GenAssocComm"}
+両辺とも @PL.DefNeq の展開と @MT.GenAssocComm により同一の式 $A \equiv B \equiv C \equiv \bot$ に帰着する。
+:::
+
+:::theorem {#PL.NeqAssoc name="$\not\equiv$ の結合律"}
+$$((A \not\equiv B) \not\equiv C) \equiv (A \equiv B \equiv C) \equiv (A \not\equiv (B \not\equiv C))$$
 :::
 
 :::proof
 ```calc
-(A \not\equiv B) \equiv C
-<=> | @PL.DefNeq
-A \equiv B \equiv C \equiv \bot
-<=> | @PL.DefNeq[$B := B \equiv C$]
-A \not\equiv (B \equiv C)
+(A \not\equiv B) \not\equiv C
+<=> | @PL.DefNeq[2回]
+A \equiv B \equiv \bot \equiv C \equiv \bot
+<=> | @PL.EqCancel、@MT.GenAssocComm{並び替え}
+A \equiv B \equiv C
 ```
-第2式も同様に、両辺とも @PL.DefNeq により $A \equiv B \equiv C \equiv \bot$ へ帰着する。
+右結合形 $A \not\equiv (B \not\equiv C)$ もまったく同様に $A \equiv B \equiv C$ に帰着する。
 :::
 
-:::theorem {#PL.MutualInterchange name="相互交換可能律"}
-$$A \not\equiv B \equiv C \Leftrightarrow A \equiv B \not\equiv C$$
+:::meta {#MT.MixedEqNeq name="$\equiv / \not\equiv$ 混在鎖の括弧省略と並び替え" uses="PL.DefNeq, PL.MutualAssoc, PL.MutualInterchange, PL.NeqAssoc"}
+$\equiv$ と $\not\equiv$ のみで結ばれた任意の式では、括弧の付け方によらず同値になり（括弧省略可）、項の並び順および $\equiv$ と $\not\equiv$ の配置も自由に入れ替えられる（ただし $\not\equiv$ の個数の偶奇は保存する）。証明（@PL.DefNeq・@PL.MutualAssoc・@PL.MutualInterchange・@PL.NeqAssoc に基づく構造帰納法）は **付録 A1** で与える。
 :::
 
-:::proof
-@PL.DefNeq より両辺とも $A \equiv B \equiv C \equiv \bot$ に展開されるため一致する。
-:::
+演算子優先順位表で $\equiv$ と $\not\equiv$ を同じ順位に置いている数学的根拠が、まさにこの @MT.MixedEqNeq によって回収された。
 
-:::theorem {#PL.NeqAssoc name="$\not\equiv$ の結合律"}
-$$((A \not\equiv B) \not\equiv C) \equiv (A \not\equiv (B \not\equiv C)) \qquad \text{および} \qquad A \not\equiv B \not\equiv C \equiv A \equiv B \equiv C$$
-:::
+### 否定 $\neg$ の代数と相補消去律
 
-:::proof
-@PL.DefNeq 2回と @PL.EqCancel より $(A \not\equiv B) \not\equiv C \Leftrightarrow A \equiv B \equiv \bot \equiv C \equiv \bot \Leftrightarrow A \equiv B \equiv C$。右結合側も同様のため両式を得る。
-:::
-
-:::meta {#MT.MixedEqNeq name="$\equiv / \not\equiv$ 混在鎖の括弧省略と並び替え" uses="PL.DefNeq, MT.GenAssocComm, PL.MutualAssoc, PL.MutualInterchange, PL.NeqAssoc"}
-$\equiv$ と $\not\equiv$ だけからなる鎖では、括弧の付け方を任意に変更・省略でき、被演算子および演算子（$\equiv, \not\equiv$）の並び順を自由に変えてよい（証明は付録 A1）。
-:::
-
-### 否定 $\neg$ の導入と基本定理
+非同値 $A \not\equiv B \triangleq A \equiv B \equiv \bot$ が「$\equiv \bot$ を添える操作」の2項版なら、その1項版が否定である。@PL.DefTop や @PL.DefNeq にも依存せず、原始記号 $\{\bot, \equiv\}$ から直接1段で定義する。
 
 :::def {#PL.DefNeg name="否定の定義"}
 $$\neg A \triangleq A \equiv \bot$$
 :::
 
-:::theorem {#PL.NegTrueNeq name="否定の真非同値表現"}
+:::theorem {#PL.NegTrueNeq name="真との非同値表現"}
 $$\neg A \equiv A \not\equiv \top$$
 :::
 
 :::proof
-@PL.DefNeq・@PL.ConstTrue・@PL.DefNeg より $A \not\equiv \top \Leftrightarrow A \equiv \top \equiv \bot \Leftrightarrow A \equiv \bot \Leftrightarrow \neg A$（定義 $\neg A \equiv A \equiv \bot$ と双対ペアをなす）。
+```calc
+A \not\equiv \top
+<=> | @PL.DefNeq
+A \equiv \top \equiv \bot
+<=> | @PL.ConstTrue{単位元律}
+A \equiv \bot
+<=> | @PL.DefNeg
+\neg A
+```
 :::
+
+@PL.DefNeg（$\neg A \equiv A \equiv \bot$）と @PL.NegTrueNeq（$\neg A \equiv A \not\equiv \top$）により、否定は「偽と同値」かつ「真と非同値」という完全な双対ペアをなす。
 
 :::theorem {#PL.SelfNeg name="自己矛盾"}
-$$A \equiv \neg A \equiv \bot \qquad \text{および} \qquad A \not\equiv \neg A \equiv \top$$
+$$A \equiv \neg A \equiv \bot \qquad\text{および}\qquad A \not\equiv \neg A \equiv \top$$
 :::
 
-:::proof
-@PL.DefNeg と @PL.NegTrueNeq の並び替え（@MT.GenAssocComm・@MT.MixedEqNeq）より直ちに得る。
+:::proof {uses="PL.DefNeg, MT.GenAssocComm, PL.DefNeq, PL.DefTop"}
+第1式は @PL.DefNeg の括弧を外した $\neg A \equiv A \equiv \bot$ の並び替え（@MT.GenAssocComm）そのものである。第2式は @PL.DefNeq、第1式、@PL.DefTop より
+$$A \not\equiv \neg A \Leftrightarrow (A \equiv \neg A) \equiv \bot \Leftrightarrow \bot \equiv \bot \Leftrightarrow \top$$
+となる。
 :::
 
 :::theorem {#PL.NegConst name="定数の否定"}
-$$\neg \top \equiv \bot \qquad \text{および} \qquad \neg \bot \equiv \top$$
+$$\neg \top \equiv \bot \qquad\text{および}\qquad \neg \bot \equiv \top$$
 :::
 
-:::proof
-@PL.DefNeg より $\neg \top \Leftrightarrow \top \equiv \bot \Leftrightarrow \bot$（@PL.ConstTrue）、および $\neg \bot \Leftrightarrow \bot \equiv \bot \Leftrightarrow \top$（@PL.DefTop）。
+:::proof {uses="PL.DefNeg, PL.ConstTrue, PL.DefTop"}
+@PL.DefNeg・@PL.ConstTrue・@PL.DefTop より：$\neg \top \Leftrightarrow \top \equiv \bot \Leftrightarrow \bot$、$\neg \bot \Leftrightarrow \bot \equiv \bot \Leftrightarrow \top$。
 :::
 
-:::theorem {#PL.NegOverEq name="$\neg$ の $\equiv$ への分配律"}
-$$\neg(A \equiv B) \Leftrightarrow A \not\equiv B \Leftrightarrow \neg A \equiv B \Leftrightarrow A \equiv \neg B$$
+:::theorem {#PL.NegOverEq name="否定の $\equiv$ への分配律"}
+$$\neg(A \equiv B) \;\Leftrightarrow\; A \not\equiv B \;\Leftrightarrow\; \neg A \equiv B \;\Leftrightarrow\; A \equiv \neg B$$
 :::
 
-:::proof
-@PL.DefNeg と @MT.GenAssocComm により鎖 $A \equiv B \equiv \bot$ の括弧を括り直すだけで $\neg(A \equiv B) \Leftrightarrow (A \equiv \bot) \equiv B \Leftrightarrow \neg A \equiv B$（および $A \equiv \neg B$）を得て、@PL.DefNeq そのものより $A \not\equiv B$ とも一致する（@ref:MT.MixedEqNeq を経由せず @MT.GenAssocComm のみで完結する）。
+:::proof {uses="PL.DefNeg, PL.DefNeq, MT.GenAssocComm"}
+@PL.DefNeg と @PL.DefNeq により、4つの式はすべて同一の鎖 $A \equiv B \equiv \bot$ の括弧の捉え直しにすぎない（@ref:MT.MixedEqNeq を経由せず @MT.GenAssocComm のみで完結する）。
 :::
 
 :::theorem {#PL.NegNeq name="非同値の否定"}
-$$\neg(A \not\equiv B) \Leftrightarrow A \equiv B \Leftrightarrow \neg A \not\equiv B \Leftrightarrow A \not\equiv \neg B$$
+$$\neg(A \not\equiv B) \;\Leftrightarrow\; A \equiv B \;\Leftrightarrow\; \neg A \not\equiv B \;\Leftrightarrow\; A \not\equiv \neg B$$
 :::
 
-:::proof
-@PL.NegTrueNeq と @MT.MixedEqNeq により混在鎖 $A \not\equiv B \not\equiv \top$ の括弧を括り替えるだけで $\neg(A \not\equiv B)$・$\neg A \not\equiv B$・$A \not\equiv \neg B$ の一致を得て、@PL.NeqAssoc・@PL.ConstTrue より $A \not\equiv B \not\equiv \top \Leftrightarrow A \equiv B \equiv \top \Leftrightarrow A \equiv B$ を得る。
+:::proof {uses="PL.DefNeg, PL.DefNeq, PL.EqCancel, MT.GenAssocComm"}
+@PL.DefNeg と @PL.DefNeq を展開すると、$\neg(A \not\equiv B)$・$\neg A \not\equiv B$・$A \not\equiv \neg B$ はいずれも $A \equiv B \equiv \bot \equiv \bot$ となり、@PL.EqCancel と @MT.GenAssocComm で $A \equiv B$ に帰着する。
 :::
 
-一度 @PL.NegOverEq で「$\neg$ は $\equiv$ をまたいで自由に移動できる」という扱いやすい性質を取り出せば、続く二重否定除去や同値の対偶は、もはや $\neg$ を定義（$\equiv \bot$）へ展開し戻すことなく、上位の法則だけで一直線に落ちる。
+一度 @PL.NegOverEq によって「$\neg$ は $\equiv$ をまたいで自由に移動できる（$\neg X \equiv Y \equiv X \equiv \neg Y$）」という扱いやすい性質を取り出してしまえば、それ以降は $\neg$ を内部定義（$\equiv \bot$）へいちいち展開し戻さずに、上位の法則だけで計算を完結できる。続く二重否定除去と同値の対偶が、その計算的推論の良さを端的に示している。
 
 :::theorem {#PL.DoubleNeg name="二重否定除去"}
 $$\neg\neg A \equiv A$$
@@ -519,7 +1025,7 @@ $$\neg\neg A \equiv A$$
 :::proof
 ```calc
 \neg\neg A \equiv A
-<=> | @PL.NegOverEq[$\neg X \equiv Y \equiv X \equiv \neg Y$]
+<=> | @PL.NegOverEq[$X, Y := \neg A, A$（$\neg X \equiv Y \equiv X \equiv \neg Y$）]
 \neg A \equiv \neg A -- @PL.EqRefl
 ```
 :::
@@ -531,7 +1037,7 @@ $$\neg A \equiv \neg B \equiv A \equiv B$$
 :::proof
 ```calc
 \neg A \equiv \neg B
-<=> | @PL.NegOverEq[$\neg X \equiv Y \equiv X \equiv \neg Y$]
+<=> | @PL.NegOverEq
 A \equiv \neg\neg B
 <=> | @PL.DoubleNeg
 A \equiv B
@@ -539,7 +1045,7 @@ A \equiv B
 :::
 
 :::theorem {#PL.LEM name="排中律"}
-$$A \lor \neg A \qquad (\text{すなわち } A \lor \neg A \equiv \top)$$
+$$A \lor \neg A \qquad\text{および}\qquad A \lor \neg A \equiv \top$$
 :::
 
 :::proof
@@ -549,10 +1055,10 @@ A \lor \neg A
 A \lor (A \equiv \bot)
 <=> | @PL.DisjOverEq
 A \lor A \equiv A \lor \bot
-<=> | @PL.DisjIdem[左]、@PL.DisjUnit[右]
+<=> | @PL.DisjIdem、@PL.DisjUnit
 A \equiv A -- @PL.EqRefl
 ```
-さらに @PL.RuleTopIff より $A \lor \neg A \equiv \top$ を得る。
+@PL.RuleTopIff より $A \lor \neg A \equiv \top$ も従う。
 :::
 
 :::theorem {#PL.DisjCompElim name="$\lor$ の相補消去律（同値形）"}
@@ -575,121 +1081,149 @@ A
 
 ## 1.4 連言 $\land$（黄金律）と双対原理
 
+連言 $\land$ を、$\equiv$ と $\lor$ を結ぶ **黄金律（*Golden Rule*）** によって原始記号から1段で定義する。優先順位は双対性の尊重と誤読防止のため $\lor$ と同順位とし、$\land$ と $\lor$ が混在するときは必ず括弧を明示する。
+
 :::def {#PL.DefConj name="黄金律"}
 $$A \land B \triangleq A \equiv B \equiv A \lor B$$
-優先順位は $\land$ と $\lor$ を同順位とし、混在時は必ず括弧を明示する。括弧の組み替えにより $A \land B \equiv A \Leftrightarrow B \equiv A \lor B$（組み替え形）および $A \lor B \equiv A \equiv B \equiv A \land B$（論理和形）としても自在に用いる。
 :::
 
+@MT.GenAssocComm により、@PL.DefConj は場面に応じて自在に組み替えて使える。
+
+* **定義形**: $A \land B \equiv A \equiv B \equiv A \lor B$
+* **組み替え形**: $A \land B \equiv A \;\Leftrightarrow\; B \equiv A \lor B$
+* **論理和形**: $A \lor B \equiv A \equiv B \equiv A \land B$
+
 :::theorem {#PL.DeMorgan name="De Morgan 律"}
-$$\neg(A \land B) \equiv \neg A \lor \neg B \qquad \text{および} \qquad \neg(A \lor B) \equiv \neg A \land \neg B$$
+$$\neg(A \land B) \equiv \neg A \lor \neg B \qquad\text{および}\qquad \neg(A \lor B) \equiv \neg A \land \neg B$$
 :::
 
 :::proof
+第1式は @PL.DefConj と @PL.DisjCompElim の2連適用で、4項展開を経由せず3ステップで落ちる。
+
 ```calc
 \neg(A \land B)
 <=> | @PL.DefConj、@PL.NegOverEq
-A \equiv \neg B \equiv A \lor B
-<=> | @PL.DisjCompElim[$A \equiv A \lor B \equiv A \lor \neg B$]
-\neg B \equiv A \lor \neg B
-<=> | @PL.DisjCompElim[$\neg B \equiv \neg B \lor A \equiv \neg B \lor \neg A$]
+\neg A \equiv B \equiv A \lor B
+<=> | @PL.DisjCompElim[$B \lor A \equiv B \lor \neg A \equiv B$]、@PL.DisjSym
+\neg A \equiv \neg A \lor B
+<=> | @PL.DisjCompElim[$\neg A \lor B \equiv \neg A \lor \neg B \equiv \neg A$]
 \neg A \lor \neg B
 ```
-第2式は第1式に $A := \neg A, B := \neg B$ を代入して @PL.DoubleNeg を適用し、さらに両辺に $\neg$ を被せて再び @PL.DoubleNeg を適用すれば得る。
+
+第2式は第1式に $A := \neg A,\; B := \neg B$ を代入して @PL.DoubleNeg を適用した $\neg(\neg A \land \neg B) \equiv A \lor B$ の両辺に否定を付け、再度 @PL.DoubleNeg を適用すれば得られる。
 :::
 
-### 双対原理と鏡像定理の一括回収
+### 双対原理
 
-@PL.DeMorgan（たとえば $\neg(\neg A \lor \neg B) \equiv A \land B$）に加えて @PL.NegConst・@PL.NegOverEq・@PL.NegNeq・@PL.NegEqNeg が揃ったことで、命題論理の7記号にわたる完全な対称性が立ち上がる。論理式 $P$ に現れる7記号を下表のペアで一斉に置き換えた式を **双対式** $P^d$ と呼ぶ。
+@PL.DeMorgan と @PL.DoubleNeg を合わせると $A \land B \equiv \neg(\neg A \lor \neg B)$ が得られるため、$\lor$ の法則は否定を被せて外すだけでそのまま $\land$ の法則へ移せる。しかも 1.3 節で $\not\equiv$ を一級市民に据えたことで、@PL.NegOverEq・@PL.NegNeq・@PL.NegEqNeg により $\neg(A \equiv B) \equiv (\neg A \not\equiv \neg B)$ および $\neg(A \not\equiv B) \equiv (\neg A \equiv \neg B)$ も成り立ち、7つの記号 $\{\bot, \top, \lor, \land, \equiv, \not\equiv, \neg\}$ の世界が完全な鏡像として立ち上がる。
+
+論理式 $A$ に現れる定数・結合子を次の対照表に従って一斉に置き換えた式を $A$ の **双対** $A^d$ と呼ぶ（命題変数と $\neg$ は変えない）。
 
 | 元の記号 | $\bot$ | $\top$ | $\lor$ | $\land$ | $\equiv$ | $\not\equiv$ | $\neg$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **双対記号** | $\top$ | $\bot$ | $\land$ | $\lor$ | $\not\equiv$ | $\equiv$ | $\neg$ |
+| **双対 $(\cdot)^d$** | $\top$ | $\bot$ | $\land$ | $\lor$ | $\not\equiv$ | $\equiv$ | $\neg$（不変） |
 
 :::meta {#MT.Duality name="双対原理" uses="PL.DeMorgan, PL.NegOverEq, PL.NegNeq, PL.NegConst, PL.DoubleNeg, PL.NegEqNeg"}
-7記号 $\{\bot, \top, \lor, \land, \equiv, \not\equiv, \neg\}$ からなる論理式 $P, Q$ に対し、最外殻の $\equiv$ はそのままに両辺へ $(\cdot)^d$ を適用して定理性が保存される（証明は付録 A1）。
+任意の論理式 $P, Q$ に対し、主張の最外殻の $\equiv$ はそのままに両辺へ $(\cdot)^d$ を適用した式について、$P \equiv Q$ が定理であることと $P^d \equiv Q^d$ が定理であることは同値である。
 $$\vdash P \equiv Q \iff \vdash P^d \equiv Q^d$$
+（$A^d \equiv \neg(A[\vec{p} := \neg\vec{p}])$ の構造帰納法と一様代入による証明は **付録 A1** で与える。）
 :::
 
-双対原理により、$\lor$ 系で示した基本法則の鏡像（$\land$ の基本法則7件）が1行も手計算せずに一挙に手に入る。
+@MT.Duality を使うと、ここまでに得た法則群がことごとく鏡像のペアとして一望できる。たとえば @PL.DefConj（$A \land B \equiv A \equiv B \equiv A \lor B$）の両辺に双対を取れば **双対黄金律** $A \lor B \equiv A \not\equiv B \not\equiv A \land B$ が、@PL.DisjOverEq からは後に示すブール環の完全分配律 $A \land (B \not\equiv C) \equiv A \land B \not\equiv A \land C$ が直ちに現れる。まずは 1.2〜1.3 節の $\lor$ の法則群から、鏡像となる $\land$ の基本7法則を一気に回収しよう。
 
 :::theorem {#PL.ConjAssoc name="$\land$ の結合律"}
 $$(A \land B) \land C \equiv A \land (B \land C)$$
 :::
+
 :::proof
-@PL.DisjAssoc に @MT.Duality を適用して得る。
+@PL.DisjAssoc に @MT.Duality を適用する。
 :::
 
 :::theorem {#PL.ConjSym name="$\land$ の可換律"}
 $$A \land B \equiv B \land A$$
 :::
+
 :::proof
-@PL.DisjSym に @MT.Duality を適用して得る。これと @PL.ConjAssoc により、@MT.GenAssocComm が $\land$ にも適用可能になる。
+@PL.DisjSym に @MT.Duality を適用する。
 :::
+
+これで $\land$ も結合律と可換律を満たすことが確定し、@MT.GenAssocComm が $\land$ にも解禁された。
 
 :::theorem {#PL.ConjIdem name="$\land$ の冪等律"}
 $$A \land A \equiv A$$
 :::
+
 :::proof
-@PL.DisjIdem に @MT.Duality を適用して得る。
+@PL.DisjIdem に @MT.Duality を適用する。
 :::
 
-:::theorem {#PL.ConjUnit name="$\land$ の単位元律"}
+:::theorem {#PL.ConjUnit name="$\land$ の単位元 $\top$"}
 $$A \land \top \equiv A$$
 :::
+
 :::proof
-@PL.DisjUnit に @MT.Duality を適用して得る。
+@PL.DisjUnit に @MT.Duality を適用する。
 :::
 
 :::theorem {#PL.ConjZero name="$\land$ の零元律"}
 $$A \land \bot \equiv \bot$$
 :::
+
 :::proof
-@PL.DisjZero に @MT.Duality を適用して得る。
+@PL.DisjZero（$A \lor \top \equiv \top$）に @MT.Duality を適用する。
 :::
 
 :::theorem {#PL.Contra name="矛盾律"}
 $$A \land \neg A \equiv \bot$$
 :::
+
 :::proof
-@PL.LEM に @MT.Duality を適用して得る。
+@PL.LEM（$A \lor \neg A \equiv \top$）に @MT.Duality を適用する。
 :::
 
 :::theorem {#PL.ConjCompElim name="$\land$ の相補消去律（非同値形）"}
 $$A \land B \not\equiv A \land \neg B \equiv A$$
 :::
+
 :::proof
-@PL.DisjCompElim に @MT.Duality を適用して得る。
+@PL.DisjCompElim（$(A \lor B \equiv A \lor \neg B) \equiv A$）に @MT.Duality を適用すれば、並び替えすら挟まずそのまま純粋な鏡像として $(A \land B \not\equiv A \land \neg B) \equiv A$ が回収される。
 :::
 
-### 束の法則と相補消去律の $2 \times 2$ 構造
+### 束構造・相補消去律の $2 \times 2$ 構造・分配律
 
-等式 $P \equiv Q$ を計算で示すときは、**派生結合子やネストをほどいたり、重複する変数を減らしたりできる側——次の一手を式の形が教えてくれる側から出発する**のが計算的推論の重要なコツである。
+> **計算のコツ（式の形に次の一手を決めさせる）**: 等式や同値の証明でどちらの辺から出発すべきか迷ったら、変数を増やす「発明」が要る側ではなく、**派生結合子やネスト・重複する変数をほどいて簡略化できる側** を選ぶ。式の形そのものが次の一手を教えてくれる方向へ進めば、技巧的な発想（ウサギ出し）に頼らず自然に計算が閉じる。
 
 :::theorem {#PL.Absorb name="吸収律"}
-$$A \land (A \lor B) \equiv A \qquad \text{および} \qquad A \lor (A \land B) \equiv A$$
+$$A \land (A \lor B) \equiv A \qquad\text{および}\qquad A \lor (A \land B) \equiv A$$
 :::
+
 :::proof
+第1式を @PL.DefConj{黄金律（組み替え）} で直接示し、第2式は @MT.Duality で回収する。
+
 ```calc
 A \land (A \lor B) \equiv A
-<=> | @PL.DefConj{黄金律の組み替え形}[$P, Q := A, A \lor B$]
+<=> | @PL.DefConj[$P, Q := A, A \lor B$（黄金律の組み替え）]
 A \lor B \equiv A \lor (A \lor B)
 <=> | @PL.DisjAssoc、@PL.DisjIdem
 A \lor B \equiv A \lor B -- @PL.EqRefl
 ```
-第2式は第1式に @MT.Duality を適用して得る。
 :::
 
+（ここで使った $(P \land Q \equiv P) \equiv (Q \equiv P \lor Q)$ という @PL.DefConj の組み替えは、次の 1.5 節で含意の2つの特徴づけを1ステップで結ぶ鍵そのものになる。）
+
 :::theorem {#PL.DisjOverConj name="$\lor$ の $\land$ への分配律"}
-$$A \lor (B \land C) \equiv (A \lor B) \land (A \lor C)$$
+$$(A \lor B) \land (A \lor C) \equiv A \lor (B \land C)$$
 :::
+
 :::proof
-重複する $A$ をくくり出せる右辺から簡略化する。
+共通因子 $A \lor$ をくくり出せる複雑な左辺から簡略化方向へ計算する。
+
 ```calc
 (A \lor B) \land (A \lor C)
 <=> | @PL.DefConj
 A \lor B \equiv A \lor C \equiv (A \lor B) \lor (A \lor C)
-<=> | @PL.DisjIdem、@MT.GenAssocComm
-A \lor B \equiv A \lor C \equiv A \lor B \lor C
+<=> | @PL.DisjAssoc、@PL.DisjSym、@PL.DisjIdem
+A \lor B \equiv A \lor C \equiv A \lor (B \lor C)
 <=> | @PL.DisjOverEq[2回]
 A \lor (B \equiv C \equiv B \lor C)
 <=> | @PL.DefConj
@@ -698,87 +1232,136 @@ A \lor (B \land C)
 :::
 
 :::theorem {#PL.ConjOverDisj name="$\land$ の $\lor$ への分配律"}
-$$A \land (B \lor C) \equiv (A \land B) \lor (A \land C)$$
+$$(A \land B) \lor (A \land C) \equiv A \land (B \lor C)$$
 :::
+
 :::proof
-@PL.DisjOverConj に @MT.Duality を適用して得る。
+@PL.DisjOverConj に @MT.Duality を適用する。
 :::
 
-:::theorem {#PL.LatticeCompElim name="相補消去律（束形）"}
-$$(A \lor B) \land (A \lor \neg B) \equiv A \qquad \text{および} \qquad (A \land B) \lor (A \land \neg B) \equiv A$$
+:::theorem {#PL.CompElimLattice name="相補消去律（束形）"}
+$$(A \lor B) \land (A \lor \neg B) \equiv A \qquad\text{および}\qquad (A \land B) \lor (A \land \neg B) \equiv A$$
 :::
+
 :::proof
-第1式は @PL.DisjOverConj・@PL.Contra・@PL.DisjUnit より $(A \lor B) \land (A \lor \neg B) \Leftrightarrow A \lor (B \land \neg B) \Leftrightarrow A \lor \bot \Leftrightarrow A$。第2式は第1式に @MT.Duality を適用して得る。
+第1式を直接示し、第2式は @MT.Duality で回収する。
+
+```calc
+(A \lor B) \land (A \lor \neg B)
+<=> | @PL.DisjOverConj
+A \lor (B \land \neg B)
+<=> | @PL.Contra、@PL.DisjUnit
+A
+```
 :::
 
-> **相補消去律の $2 \times 2$ 構造**：ここまでに現れた4本の相補消去律は、次の $2 \times 2$ の格子をなす。
+> **相補消去律の $2 \times 2$ 構造**: ここまでに得た4つの相補消去律（@PL.DisjCompElim・@PL.ConjCompElim・@PL.CompElimLattice）は、右辺をすべて $\equiv A$ に揃えて並べると、見事な $2 \times 2$ の格子をなす。
 >
-> | | 同値・非同値形（$\equiv / \not\equiv$） | 束形（$\land / \lor$） |
-> | :--- | :---: | :---: |
-> | **$\lor$ ベース（網羅的）** | $A \lor B \equiv A \lor \neg B \equiv A$ | $(A \lor B) \land (A \lor \neg B) \equiv A$ |
-> | **$\land$ ベース（排反）** | $A \land B \not\equiv A \land \neg B \equiv A$ | $(A \land B) \lor (A \land \neg B) \equiv A$ |
+> | 種類 | 同値・非同値形 | 束（ブール代数）形 |
+> | :--- | :--- | :--- |
+> | **$\lor$ の相補消去** | $(A \lor B \equiv A \lor \neg B) \equiv A$ | $(A \lor B) \land (A \lor \neg B) \equiv A$ |
+> | **$\land$ の相補消去** | $(A \land B \not\equiv A \land \neg B) \equiv A$ | $(A \land B) \lor (A \land \neg B) \equiv A$ |
 >
-> 上下の行は @MT.Duality で結ばれている。一方、左右の列を橋渡ししているのは @PL.DefConj である。上段の2項 $P := A \lor B,\; Q := A \lor \neg B$ は **網羅的**（$P \lor Q \equiv \top$）なので、@PL.DefConj より $P \land Q \equiv P \equiv Q \equiv \top$ すなわち $P \land Q \equiv (P \equiv Q)$ となり $\land$ と $\equiv$ が一致する。下段の2項 $P := A \land B,\; Q := A \land \neg B$ は **排反**（$P \land Q \equiv \bot$）なので、双対黄金律より $P \lor Q \equiv P \not\equiv Q$ となり $\lor$ と $\not\equiv$ が一致する（集合の言葉で言えば、排反な分割では和集合 $\cup$ と対称差 $\triangle$ が一致する事実にほかならない）。
+> * **上下の対称性（@MT.Duality）**: 上段と下段は $\{\lor \leftrightarrow \land,\; \equiv \leftrightarrow \not\equiv\}$ の双対で1対1に移り合う。
+> * **左右の橋渡し（@PL.DefConj と双対黄金律）**: 同じ2項を $\equiv / \not\equiv$ で結んでも $\land / \lor$ で結んでも $A$ に一致する理由は、2項の排反性と網羅性にある。
+>   * 下段の $P := A \land B$ と $Q := A \land \neg B$ は **排反**（$P \land Q \equiv \bot$）である。双対黄金律 $P \lor Q \equiv P \not\equiv Q \not\equiv P \land Q$ において $P \land Q \equiv \bot$ が単位元として消えるため、**排反な2式の論理和 $\lor$ と排他的論理和 $\not\equiv$ は一致する**（集合論でいえば「互いに素な和集合＝対称差」であり、$A = (A \cap B) \cup (A \cap B^c)$ の排反分割に対応する）。
+>   * 上段の $P := A \lor B$ と $Q := A \lor \neg B$ はその双対で **網羅的**（$P \lor Q \equiv \top$）である。@PL.DefConj $P \land Q \equiv P \equiv Q \equiv P \lor Q$ において $P \lor Q \equiv \top$ が単位元として消えるため、**網羅的な2式の論理積 $\land$ と同値 $\equiv$ は一致する**。
+>
+> 古典的なブール代数で馴染みのある右列の2式と、計算論理で強烈に効く左列の2式は、別々の法則ではなく黄金律を隔てた表裏一体である。
 
-### ブール環の分配律・放下律・標準形
+### 連言の分配律・放下律（同値形）・標準形
 
 :::theorem {#PL.ConjOverNeq name="$\land$ の $\not\equiv$ への分配律"}
 $$A \land (B \not\equiv C) \equiv A \land B \not\equiv A \land C$$
 :::
+
 :::proof
-@PL.DisjOverEq に @MT.Duality を適用して得る。加法を $\not\equiv$（単位元 $\bot$）、乗法を $\land$（単位元 $\top$）とみなせば、余りの項が出ない完全な分配律（ブール環の構造）が現れる。
+@PL.DisjOverEq に @MT.Duality を適用する。
 :::
+
+（次の @PL.ConjOverEq では余分な $A$ が1つ残るのに対し、$\not\equiv$ に対してはお釣りのない完全な分配律が成り立つ。これは加法を $\not\equiv$（単位元 $\bot$）、乗法を $\land$（単位元 $\top$）とする **ブール環** の構造の伏線になっている。）
 
 :::theorem {#PL.ConjOverEq name="$\land$ の $\equiv$ への分配律"}
 $$A \land (B \equiv C) \equiv A \land B \equiv A \land C \equiv A$$
 :::
+
 :::proof
-ネストした $A \land (B \equiv C)$ をほどく方向へ、@PL.Absorb と同じ手つきで @PL.DefConj{黄金律の組み替え形} から出発する。
+ネストした $A \land (B \equiv C) \equiv A$ から出発して @PL.DefConj{黄金律の組み替え} と @PL.DisjOverEq でほどき、吐き出された $A$ をバトンパスして畳む。
+
 ```calc
 A \land (B \equiv C) \equiv A
-<=> | @PL.DefConj{黄金律の組み替え形}[$P, Q := A, B \equiv C$]
+<=> | @PL.DefConj[$P, Q := A, B \equiv C$（黄金律の組み替え）]
 A \lor (B \equiv C) \equiv B \equiv C
 <=> | @PL.DisjOverEq
 A \lor B \equiv A \lor C \equiv B \equiv C
-<=> | @PL.DefConj{黄金律の組み替え形}[$A \lor B \equiv B \equiv A \land B \equiv A$]
+<=> | @PL.DefConj[$P, Q := A, B$（黄金律の組み替え）]
 A \land B \equiv A \lor C \equiv A \equiv C
-<=> | @PL.DefConj[$A \lor C \equiv A \equiv C \equiv A \land C$]
+<=> | @PL.DefConj[$P, Q := A, C$]
 A \land B \equiv A \land C
 ```
-よって @MT.GenAssocComm より主張の式を得る。
 :::
 
 :::theorem {#PL.Equan name="放下律（同値形）"}
 $$A \land (A \equiv B) \equiv A \land B$$
 :::
-:::proof
-原始規則である @ref:PL.Equanimity をオブジェクト言語の等式として表現したものである。@PL.ConjOverEq に $B := A, C := B$ を代入し、@PL.ConjIdem と @PL.EqCancel を適用して得る。
+
+:::proof {uses="PL.ConjOverEq, PL.ConjIdem, PL.EqCancel"}
+@PL.ConjOverEq で $B := A,\; C := B$ とおき、@PL.ConjIdem と @PL.EqCancel を適用する：
+$$A \land (A \equiv B) \Leftrightarrow A \land A \equiv A \land B \equiv A \Leftrightarrow A \equiv A \land B \equiv A \Leftrightarrow A \land B$$
+これは原始規則である @ref:PL.Equanimity をオブジェクト言語の式として表現したものである。
 :::
 
 :::theorem {#PL.XorForm name="非同値の標準形"}
-$$A \not\equiv B \Leftrightarrow (A \lor B) \land \neg(A \land B) \Leftrightarrow (A \land \neg B) \lor (\neg A \land B)$$
+$$A \not\equiv B \;\Leftrightarrow\; (A \lor B) \land \neg(A \land B) \;\Leftrightarrow\; (A \land \neg B) \lor (\neg A \land B)$$
 :::
+
 :::proof
-中央から左辺へは、本節の主力法則がリレーのように繋がって一直線に落ちる。
+第1の同値は中辺から簡略化方向へ計算する。@PL.DefConj $\to$ @PL.Equan $\to$ @PL.ConjOverNeq $\to$ @PL.Absorb と、本節で揃えた主力法則がリレーのように繋がる。
+
 ```calc
 (A \lor B) \land \neg(A \land B)
 <=> | @PL.DefConj、@PL.NegOverEq
-(A \lor B) \land (A \not\equiv B \equiv A \lor B)
+(A \lor B) \land (A \lor B \equiv A \not\equiv B)
 <=> | @PL.Equan
 (A \lor B) \land (A \not\equiv B)
-<=> | @PL.ConjOverNeq
-(A \lor B) \land A \not\equiv (A \lor B) \land B
+<=> | @PL.ConjOverNeq、@PL.ConjSym
+((A \lor B) \land A) \not\equiv ((A \lor B) \land B)
 <=> | @PL.Absorb[2回]
 A \not\equiv B
 ```
-中央から右辺は @PL.DeMorgan・@PL.ConjOverDisj・@PL.Contra・@PL.DisjUnit により $(A \lor B) \land (\neg A \lor \neg B) \Leftrightarrow (A \land \neg B) \lor (\neg A \land B)$ を得る。
+
+第2の同値は中辺に @PL.DeMorgan と @PL.ConjOverDisj を適用すれば得られる。
+
+```calc
+(A \lor B) \land \neg(A \land B)
+<=> | @PL.DeMorgan、@PL.ConjOverDisj
+(A \land \neg A) \lor (A \land \neg B) \lor (B \land \neg A) \lor (B \land \neg B)
+<=> | @PL.Contra[2回]、@PL.DisjUnit、@PL.ConjSym
+(A \land \neg B) \lor (\neg A \land B)
+```
 :::
 
+（ここで $\not\equiv$ がまさに「少なくとも一方が成り立ち、両方は成り立たない」という排他的論理和 XOR であることが完全に回収された。）
+
 :::theorem {#PL.EqForm name="同値の標準形"}
-$$A \equiv B \Leftrightarrow (A \land B) \lor (\neg A \land \neg B) \Leftrightarrow A \land B \not\equiv \neg A \land \neg B$$
+$$A \equiv B \;\Leftrightarrow\; (A \land B) \lor (\neg A \land \neg B) \;\Leftrightarrow\; A \land B \not\equiv \neg A \land \neg B$$
 :::
+
 :::proof
-第1の同値は @PL.XorForm に $B := \neg B$ を代入し、左辺に @PL.NegNeq[$A \not\equiv \neg B \equiv A \equiv B$]、右辺に @PL.DoubleNeg を適用して得る。第2の同値は右辺から2ステップで落ちる。
+第1の同値は @PL.XorForm に $B := \neg B$ を代入し、@PL.NegNeq と @PL.DoubleNeg を直接適用する。
+
+```calc
+(A \land B) \lor (\neg A \land \neg B)
+<=> | @PL.DoubleNeg
+(A \land \neg\neg B) \lor (\neg A \land \neg B)
+<=> | @PL.XorForm[$B := \neg B$]
+A \not\equiv \neg B
+<=> | @PL.NegNeq[$A \not\equiv \neg B \equiv A \equiv B$]
+A \equiv B
+```
+
+第2の同値は右辺から2ステップで落ちる。
+
 ```calc
 A \land B \not\equiv \neg A \land \neg B
 <=> | @PL.DeMorgan、@PL.NegNeq[$P \not\equiv \neg Q \equiv P \equiv Q$]
@@ -786,140 +1369,189 @@ A \land B \equiv A \lor B
 <=> | @PL.DefConj
 A \equiv B
 ```
-（$(A \land B) \lor (\neg A \land \neg B) \Leftrightarrow A \land B \not\equiv \neg A \land \neg B$ も、$A \land B$ と $\neg A \land \neg B$ が排反であるゆえに $\lor$ と $\not\equiv$ が一致するという、@ref:PL.LatticeCompElim で見た同じ原理の現れである。）
 :::
+
+（$(A \land B) \lor (\neg A \land \neg B) \Leftrightarrow A \land B \not\equiv \neg A \land \neg B$ も、$A \land B$ と $\neg A \land \neg B$ が排反であるゆえに $\lor$ と $\not\equiv$ が一致するという、@ref:PL.CompElimLattice で見た同じ原理の現れである。）
 
 ### 多項 $\Leftrightarrow$ 連鎖の正式回収
 
 $\land$ が揃ったことで、1.1 節の @PL.DefConjEq で導入した3項以上の連言的同値連鎖を、単一の論理式を表す構文糖衣として正式に回収する。
+
 $$E_0 \Leftrightarrow E_1 \Leftrightarrow \dots \Leftrightarrow E_n \;\triangleq\; (E_0 \Leftrightarrow E_1) \land (E_1 \Leftrightarrow E_2) \land \dots \land (E_{n-1} \Leftrightarrow E_n)$$
+
+なお、任意の論理式 $P, Q$ に対して $\vdash P \land Q \iff (\vdash P \text{ かつ } \vdash Q)$ が成り立つ（$\vdash P \land Q$ なら @PL.RuleTopIff より $P \land Q \equiv \top$ なので $P \Leftrightarrow P \land \top \Leftrightarrow P \land (P \land Q) \Leftrightarrow P \land Q \Leftrightarrow \top$ となり $P$ が導け、$Q$ も同様。逆は $\top \land \top \equiv \top$）。したがって、1.3 節まで「同値定理の束の略記」として扱ってきた主張と、ここで回収した単一の連言定理は完全に等価であり、切り替えに段差は生じない。
 
 ---
 
 ## 1.5 含意 $\Rightarrow$ と帰結 $\Leftarrow$
 
+同値 $\equiv$ が「対称な等しさ」を表すのに対し、含意 $\Rightarrow$ と帰結 $\Leftarrow$ は論理式のあいだの「強弱の順序」を表す。優先順位は $\land, \lor > \Rightarrow, \Leftarrow > \equiv, \not\equiv > \Leftrightarrow$ とし、3項以上の連鎖 $A \Rightarrow B \Rightarrow C$ は $(A \Rightarrow B) \land (B \Rightarrow C)$ を表す構文糖衣とする（したがって入れ子含意 $A \Rightarrow (B \Rightarrow C)$ には必ず括弧を明示する）。
+
+なお、用語の混同を避けるため、オブジェクト言語の結合子 $\Leftarrow$ を **帰結**（*consequence* / *follows-from*）と呼び、メタレベルの構文関係 $\vdash$ は **導出（可能）**、意味論的関係 $\models$ は必ず「論理的」を冠して **論理的帰結** と呼び分ける。
+
 :::def {#PL.DefImp name="含意の定義"}
 $$A \Rightarrow B \triangleq A \lor B \equiv B$$
-優先順位は $\neg > \land, \lor > \Rightarrow, \Leftarrow > \equiv, \not\equiv > \Leftrightarrow$ とする。$\Rightarrow, \Leftarrow$ は連言的演算子であり、3項以上の連鎖は $\land$ による構文糖衣とする（入れ子含意 $A \Rightarrow (B \Rightarrow C)$ は必ず括弧を明示する）。
 :::
 
 :::def {#PL.DefConseq name="帰結の定義" uses="PL.DefImp"}
 $$A \Leftarrow B \triangleq B \Rightarrow A$$
+（*consequence* / *follows-from*。$A$ は $B$ の帰結である＝$B$ から従う。）
 :::
 
-:::theorem {#PL.ImpConj name="含意の連言表現"}
-$$A \Rightarrow B \equiv A \land B \equiv A$$
-:::
-:::proof
-@PL.DefImp と @PL.DefConj{黄金律の組み替え形} $(A \lor B \equiv B) \equiv (A \land B \equiv A)$ そのものである。
-:::
+### 基本導出規則と含意の4表現
 
-:::theorem {#PL.ImpDisj name="含意の論理和表現"}
-$$A \Rightarrow B \equiv \neg A \lor B$$
-:::
-:::proof
-@PL.DefImp と @PL.DisjCompElim[$B \lor A \equiv B \equiv B \lor \neg A$]より1ステップで得る。
-:::
+定理群へ進む前に、含意を推論ステップとして使うための導出規則と4表現を先に揃える。
 
-### 導出規則と単調性・反単調性のメタ定理
-
-:::derived {#PL.RuleMP name="Modus Ponens"}
+:::derived {#PL.RuleMP name="Modus Ponens（導出規則）"}
 $$\frac{A \qquad A \Rightarrow B}{B}$$
 :::
-:::proof {uses="PL.DefImp, PL.Leibniz, PL.Equanimity, PL.DisjSym, PL.RuleEqSym"}
-前提 $A$ より @PL.RuleTopIff から $A \equiv \top$。前提 $A \Rightarrow B$ を @PL.DefImp で $A \lor B \equiv B$ と展開し、@PL.Leibniz で $A$ を $\top$ に置換すると $\top \lor B \equiv B$ を得る。@PL.DisjSym と @PL.DisjZero より $\top \equiv B$ となり、@PL.RuleEqSym と @PL.RuleTopIff（または @PL.Equanimity）より $B$ を得る。
+
+:::proof {uses="PL.RuleTopIff, PL.DefImp, PL.Leibniz, PL.DisjSym, PL.DisjZero, PL.ConstTrue, PL.Equanimity, PL.RuleRevEquan"}
+前提 $A$ より @PL.RuleTopIff で $A \equiv \top$。前提 $A \Rightarrow B$ は @PL.DefImp より $A \lor B \equiv B$ なので、$B$ に出現しない新しい変数 $p$ の文脈 $p \lor B \equiv B$ へ @PL.Leibniz と @PL.Equanimity を適用すると $\top \lor B \equiv B$ を得る。@PL.DisjSym・@PL.DisjZero・@PL.ConstTrue より $\top \equiv B$ となり、@PL.Top と @PL.Equanimity（または @PL.RuleTopIff）から $B$ を得る。
 :::
 
 :::derived {#PL.RuleEqToImp name="同値の弱化則"}
 $$\frac{A \equiv B}{A \Rightarrow B}$$
 :::
-:::proof {uses="PL.Leibniz, PL.RuleEqTrans, PL.RuleRevEquan"}
-前提 $A \equiv B$ と @PL.DisjIdem より $A \lor B \Leftrightarrow B \lor B \Leftrightarrow B$。よって @PL.DefImp と @PL.RuleRevEquan より $A \Rightarrow B$ を得る。
+
+:::proof {uses="PL.Leibniz, PL.DisjIdem, PL.RuleEqTrans, PL.DefImp, PL.RuleRevEquan"}
+$B$ に出現しない新しい変数 $p$ をとり、文脈 $p \lor B$ に $A \equiv B$ を @PL.Leibniz で適用すると $A \lor B \equiv B \lor B$。@PL.DisjIdem と @PL.RuleEqTrans より $A \lor B \equiv B$ となり、@PL.DefImp と @PL.RuleRevEquan から $A \Rightarrow B$ を得る。
 :::
 
 :::derived {#PL.RuleImpTrans name="含意の推移則"}
 $$\frac{A \Rightarrow B \qquad B \Rightarrow C}{A \Rightarrow C}$$
 :::
-:::proof {uses="PL.Leibniz, PL.RuleRevEquan"}
-両前提を @PL.DefImp で展開し、@PL.DisjAssoc より $A \lor C \Leftrightarrow A \lor (B \lor C) \Leftrightarrow (A \lor B) \lor C \Leftrightarrow B \lor C \Leftrightarrow C$。よって @PL.DefImp より $A \Rightarrow C$ を得る。
+
+:::proof {uses="PL.DefImp, PL.DisjAssoc, PL.Leibniz, PL.RuleRevEquan"}
+@PL.DefImp より $A \lor B \equiv B$ と $B \lor C \equiv C$ を前提とし、@PL.DisjAssoc と @PL.Leibniz を用いる：
+$$A \lor C \Leftrightarrow A \lor (B \lor C) \Leftrightarrow (A \lor B) \lor C \Leftrightarrow B \lor C \Leftrightarrow C$$
+再び @PL.DefImp と @PL.RuleRevEquan より $A \Rightarrow C$ を得る。
 :::
 
 :::derived {#PL.RuleImpAntiSym name="反対称則"}
 $$\frac{A \Rightarrow B \qquad B \Rightarrow A}{A \equiv B}$$
 :::
-:::proof {uses="PL.Leibniz"}
-両前提を @PL.DefImp で展開し、@PL.DisjSym より $A \Leftrightarrow B \lor A \Leftrightarrow A \lor B \Leftrightarrow B$。
+
+:::proof {uses="PL.DefImp, PL.DisjSym, PL.RuleEqTrans"}
+@PL.DefImp の $A \lor B \equiv B$ と $B \lor A \equiv A$ および @PL.DisjSym・@PL.RuleEqTrans より $A \equiv B \lor A \equiv A \lor B \equiv B$。
 :::
 
-:::derived {#PL.RuleMono name="単一結合子の単調則・反単調則"}
-前提 $A \Rightarrow B$ のもとで、(1) $A \lor C \Rightarrow B \lor C$、(2) $A \land C \Rightarrow B \land C$、(3) $\neg B \Rightarrow \neg A$、(4) $(C \Rightarrow A) \Rightarrow (C \Rightarrow B)$ および $(B \Rightarrow C) \Rightarrow (A \Rightarrow C)$ が成り立つ（$\Leftarrow$ も定義より逆向きに同様）。
-:::
-:::proof {uses="PL.DefImp, PL.DisjIdem, PL.ConjIdem, PL.DisjSym, PL.ConjSym, MT.GenAssocComm"}
-(1) @PL.DefImp より $A \lor B \equiv B$ なので、$(A \lor C) \lor (B \lor C) \Leftrightarrow (A \lor B) \lor C \Leftrightarrow B \lor C$。(2) @PL.ImpConj より $A \land B \equiv A$ なので、$(A \land C) \land (B \land C) \Leftrightarrow (A \land B) \land C \Leftrightarrow A \land C$。(3) @PL.ImpConj より $A \land B \equiv A$ なので、@PL.DeMorgan より $\neg B \lor \neg A \Leftrightarrow \neg(A \land B) \Leftrightarrow \neg A$。(4) @PL.ImpDisj と (1)・(3) より直ちに従う。
+ここで含意の連言表現・論理和表現を先に押さえておくと、続く単調則・反単調則と定理群が一気に一直線で落ちる。
+
+:::theorem {#PL.ImpConj name="含意の連言表現"}
+$$A \Rightarrow B \equiv A \land B \equiv A$$
 :::
 
-:::meta {#MT.ChainImp name="混合連鎖計算" uses="PL.RuleImpTrans, PL.RuleEqToImp, PL.RuleMP"}
-縦の計算証明ブロックでは、$\Leftrightarrow$ と $\Rightarrow$ の混合連鎖（始点から終点への含意 $E_0 \Rightarrow E_n$ を導く）、または $\Leftrightarrow$ と $\Leftarrow$ の混合連鎖（終点から始点への含意 $E_n \Rightarrow E_0$ を導く）を用いてよい（$\Rightarrow$ と $\Leftarrow$ の混在は不可）。$\Rightarrow$ 連鎖の始点や $\Leftarrow$ 連鎖の終点が既知の定理 `—— 定理名` であるとき、@PL.RuleMP により反対側の端が定理として回収される（証明は付録 A1）。
+:::proof {uses="PL.DefImp, PL.DefConj, MT.GenAssocComm"}
+@PL.DefImp（$A \lor B \equiv B$）に @PL.DefConj{黄金律（組み替え）} を適用する1ステップである。
+:::
+
+:::theorem {#PL.ImpDisj name="含意の論理和表現"}
+$$A \Rightarrow B \equiv \neg A \lor B$$
+:::
+
+:::proof
+```calc
+A \Rightarrow B
+<=> | @PL.DefImp
+A \lor B \equiv B
+<=> | @PL.DisjCompElim、@PL.DisjSym
+\neg A \lor B
+```
+:::
+
+これにより、含意は次の4表現を自在に行き来できる。
+$$A \Rightarrow B \;\Leftrightarrow\; A \lor B \equiv B \;\Leftrightarrow\; A \land B \equiv A \;\Leftrightarrow\; \neg A \lor B$$
+
+### 単調則・混合連鎖・双対の解禁
+
+:::derived {#PL.RuleMono name="基本結合子の単調則・反単調則"}
+$$\frac{A \Rightarrow B}{A \lor C \Rightarrow B \lor C} \qquad \frac{A \Rightarrow B}{A \land C \Rightarrow B \land C} \qquad \frac{A \Rightarrow B}{\neg B \Rightarrow \neg A}$$
+$$\frac{A \Rightarrow B}{(B \Rightarrow C) \Rightarrow (A \Rightarrow C)} \qquad \frac{A \Rightarrow B}{(C \Rightarrow A) \Rightarrow (C \Rightarrow B)}$$
+（$\Leftarrow$ も @PL.DefConseq より左右反転して同様に成り立つ。）
+:::
+
+:::proof {uses="PL.DefImp, PL.DisjAssoc, PL.DisjSym, PL.DisjIdem, PL.ConjOverDisj, PL.ImpConj, PL.ConjSym, PL.DeMorgan, PL.ImpDisj, PL.DefConseq"}
+それぞれ @PL.DefImp に戻して確認できる。
+* $\lor$: @PL.DefImp（$A \lor B \equiv B$）と @PL.DisjAssoc・@PL.DisjSym・@PL.DisjIdem より $(A \lor C) \lor (B \lor C) \Leftrightarrow (A \lor B) \lor C \Leftrightarrow B \lor C$。
+* $\land$: @PL.DefImp と @PL.ConjOverDisj より $(A \land C) \lor (B \land C) \Leftrightarrow (A \lor B) \land C \Leftrightarrow B \land C$。
+* $\neg$: @PL.ImpConj より $A \land B \equiv A$ なので、@PL.DeMorgan・@PL.ConjSym・@PL.DefImp より $\neg B \lor \neg A \Leftrightarrow \neg(B \land A) \Leftrightarrow \neg A$。
+* $\Rightarrow$: @PL.ImpDisj（$X \Rightarrow Y \equiv \neg X \lor Y$）と上の $\lor$・$\neg$ の規則から直ちに従う（$\Leftarrow$ は @PL.DefConseq より左右反転）。
+:::
+
+:::meta {#MT.ChainImp name="含意・帰結の混合連鎖計算" uses="PL.RuleEqToImp, PL.RuleImpTrans, PL.DefConseq, PL.RuleMP"}
+縦の計算証明ブロックでは、$\Leftrightarrow$ と $\Rightarrow$ の混合連鎖（始点から終点への含意 $E_0 \Rightarrow E_n$ を導く）、または $\Leftrightarrow$ と $\Leftarrow$ の混合連鎖（終点から始点への含意 $E_n \Rightarrow E_0$ を導く）を用いてよい。$\Rightarrow$ 連鎖の始点や $\Leftarrow$ 連鎖の終点が既知の定理 `—— 定理名` であるとき、@PL.RuleMP により反対側の端が定理として回収される。証明（@PL.RuleEqToImp・@PL.RuleImpTrans・@PL.DefConseq とステップ数に関する帰納法）は **付録 A1** で与える。
 :::
 
 $\Leftrightarrow$ ステップでは @PL.Leibniz を使って任意の深さの部分式を1回で書き換えられる。同じ手軽さを $\Rightarrow / \Leftarrow$ ステップへもたらすのが、次の単調性・反単調性のメタ定理である。
 
 :::meta {#MT.MonAmon name="単調性・反単調性" uses="PL.RuleMono"}
-論理式 $E$ の一部に現れる部分式 $A$ を、前提 $A \Rightarrow B$ を用いて $B$ に置き換えるとき、$E$ の外側からその出現位置まで下る経路上に $\equiv$ と $\not\equiv$ が含まれていなければ、経路上で「向きを反転する位置」を通過した回数によって全体の向きが決まる（証明は付録 A1）。
+論理式 $E$ の一部に現れる部分式 $A$ を、前提 $A \Rightarrow B$ を用いて $B$ に置き換えるとき、$E$ の外側からその出現位置まで下る経路上に $\equiv$ と $\not\equiv$ が含まれていなければ、経路上で「向きを反転する結合子」を通過した回数によって全体の向きが決まる。
 
-- **向きを保つ位置（単調）**：$\lor$ の両辺、$\land$ の両辺、$\Rightarrow$ の右辺、$\Leftarrow$ の左辺
-- **向きを反転する位置（反単調）**：$\neg$ の内側、$\Rightarrow$ の左辺、$\Leftarrow$ の右辺
-- **通過回数が偶数回（0回を含む）**：$A \Rightarrow B \vdash E[A] \Rightarrow E[B]$（**単調性**）
-- **通過回数が奇数回**：$A \Rightarrow B \vdash E[A] \Leftarrow E[B]$（**反単調性**）
+* **向きを保つ位置（単調）**: $\lor$ の両辺、$\land$ の両辺、$\Rightarrow$ の右辺、$\Leftarrow$ の左辺
+* **向きを反転する位置（反単調）**: $\neg$ の内側、$\Rightarrow$ の左辺、$\Leftarrow$ の右辺
+
+向きを反転する位置を通過した回数が、
+
+* **偶数回（0回を含む）** のとき：$A \Rightarrow B \;\vdash\; E[p := A] \Rightarrow E[p := B]$（**単調性**）
+* **奇数回** のとき：$A \Rightarrow B \;\vdash\; E[p := A] \Leftarrow E[p := B]$（**反単調性**）
+
+直感的にはマイナス符号の掛け算と同じであり、反単調な位置を1つ潜るたびに矢印の向きが反転する。厳密な証明（@PL.RuleMono を基底とする構造帰納法）は **付録 A1** で与える。
 :::
 
-> **単調性・反単調性の実戦的なコツと注意点**：
-> 1. マイナス符号の掛け算と同じで、反単調位置を1つ潜るたびに矢印の向きが反転する。
-> 2. 経路上に $\equiv$ や $\not\equiv$ が含まれる場合は、それらを先に展開・解消してから適用する。
-> 3. 同じ部分式が複数箇所に現れる場合でも、1箇所ずつ順に適用して @PL.RuleImpTrans で繋げば安全に一括置換できる。
-> 4. 第2章で述語論理へ進むと、$\forall, \exists$ はどちらも向きを保つため、Eindhoven 記法 $\langle \forall x : R : P \rangle$（$= (\forall x)(R \Rightarrow P)$）において「範囲 $R$ は反単調（狭めると弱くなる）、本体 $P$ は単調（強めると強くなる）」という強力な計算則へそのまま拡張される。
+> **@MT.MonAmon を使う際の補足と第2章への展望**:
+> * $\equiv$ と $\not\equiv$ は単調でも反単調でもないため、経路上にこれらが含まれる場合は先に展開・解消してから適用する。
+> * 式中の複数箇所を同時に書き換えたい場合も、各出現位置の極性が一致していれば単一出現の @MT.MonAmon を1箇所ずつ連鎖適用すればよい。
+> * 第2章（述語論理）で全称量化 $(\forall x)$ と存在量化 $(\exists x)$ を「向きを保つ」と1行追加するだけで、Eindhoven 記法 $\langle \forall x : R : P \rangle \triangleq (\forall x)(R \Rightarrow P)$ の **範囲 $R$ は反単調・本体 $P$ は単調**、$\langle \exists x : R : P \rangle \triangleq (\exists x)(R \land P)$ の **範囲 $R$・本体 $P$ はともに単調** であることが自動的に決まり、範囲の拡大・縮小則がすべてこの1本のメタ定理へ一本化される。
 
-:::meta {#MT.DualityImp name="含意の双対原理" uses="MT.Duality, PL.DefImp, PL.ImpConj"}
-7記号 $\{\bot, \top, \lor, \land, \equiv, \not\equiv, \neg\}$ からなる論理式 $P, Q$ に対し、最外殻の含意の向きを反転させた双対原理が成り立つ（証明は付録 A1）。
+:::meta {#MT.DualityImp name="含意の双対原理" uses="MT.Duality, PL.DefImp, PL.ImpConj, PL.DefConseq"}
+7記号の双対変換 $(\cdot)^d$ を含意主張の最外殻へ拡張すると、任意の論理式 $P, Q$ に対して矢印の向きが反転する。
 $$\vdash P \Rightarrow Q \iff \vdash P^d \Leftarrow Q^d$$
+証明（@MT.Duality・@PL.DefImp・@PL.ImpConj・@PL.DefConseq の組合せ）は **付録 A1** で与える。
 :::
 
-> **含意の双対原理の落とし穴**：式内部に現れる $A \Rightarrow B$ を $\neg A \lor B$ に展開してから $(\cdot)^d$ を適用すると $\neg A^d \land B^d$ となり、$A^d \Leftarrow B^d$（$= \neg B^d \lor A^d$）とは一致しない。したがって、双対変換 $(\cdot)^d$ はあくまで7記号に限定し、$\Rightarrow$ に対しては「最外殻の順序関係の反転」として切り分けて使う（この構造は第2部の束論における順序双対 $\sqsubseteq \leftrightarrow \sqsupseteq$ へそのまま接続する）。
+> **含意の双対における注意**: $P \Rightarrow Q$ は @PL.DefImp より $P \lor Q \equiv Q$ であり、両辺に @MT.Duality を適用すると $P^d \land Q^d \equiv Q^d$、すなわち @PL.ImpConj より $Q^d \Rightarrow P^d$（$P^d \Leftarrow Q^d$）になる。一方で、式内部に埋め込まれた $A \Rightarrow B$ の双対は $(\neg A \lor B)^d \equiv \neg A^d \land B^d$ となり $A^d \Leftarrow B^d$ とは一致しない。したがって、変換 $(\cdot)^d$ の対象はあくまで7記号 $\{\bot, \top, \lor, \land, \equiv, \not\equiv, \neg\}$ に限定し、含意の双対は **最外殻の順序反転** として切り分けて使うのが安全である。この反転は、第2部の束論における順序双対 $\sqsubseteq \leftrightarrow \sqsupseteq$ への直接の伏線になっている。
 
-### 含意の基本定理群
+### 含意の主要定理群
 
 :::theorem {#PL.ImpBoundary name="含意の境界値"}
-$$\top \Rightarrow A \equiv A, \quad \bot \Rightarrow A \equiv \top, \quad A \Rightarrow \top \equiv \top, \quad A \Rightarrow \bot \equiv \neg A$$
+$$\top \Rightarrow A \equiv A, \qquad A \Rightarrow \top \equiv \top, \qquad \bot \Rightarrow A \equiv \top, \qquad A \Rightarrow \bot \equiv \neg A$$
 :::
-:::proof
-すべて @PL.ImpDisj に展開し、@PL.NegConst・@PL.DisjUnit・@PL.DisjZero を適用して得る。
+
+:::proof {uses="PL.ImpDisj, PL.NegConst, PL.DisjUnit, PL.DisjZero"}
+いずれも @PL.ImpDisj（$X \Rightarrow Y \equiv \neg X \lor Y$）と @PL.NegConst・@PL.DisjUnit・@PL.DisjZero で1ステップである。
 :::
 
 :::theorem {#PL.ImpRefl name="含意の反射律"}
 $$A \Rightarrow A$$
 :::
-:::proof
-@PL.RuleEqToImp と @PL.EqRefl より直ちに得る。
+
+:::proof {uses="PL.DefImp, PL.DisjIdem"}
+@PL.DefImp と @PL.DisjIdem より：$A \Rightarrow A \Leftrightarrow A \lor A \equiv A$。
 :::
 
-:::theorem {#PL.Strengthen name="強化"}
+:::theorem {#PL.Strengthen name="強化律"}
 $$A \Rightarrow A \lor B$$
 :::
-:::proof
-@PL.DefImp・@PL.DisjIdem・@PL.EqRefl より $A \Rightarrow A \lor B \Leftrightarrow A \lor A \lor B \equiv A \lor B \Leftrightarrow A \lor B \equiv A \lor B$。
+
+:::proof {uses="PL.DefImp, PL.DisjAssoc, PL.DisjIdem, PL.EqRefl"}
+@PL.DefImp・@PL.DisjAssoc・@PL.DisjIdem・@PL.EqRefl より：
+$$A \Rightarrow A \lor B \Leftrightarrow A \lor (A \lor B) \equiv A \lor B \Leftrightarrow A \lor B \equiv A \lor B$$
 :::
 
-:::theorem {#PL.Weaken name="弱化"}
+:::theorem {#PL.Weaken name="弱化律"}
 $$A \land B \Rightarrow A$$
 :::
+
 :::proof
-@PL.Strengthen に @MT.DualityImp を適用して得る。
+@PL.Strengthen に @MT.DualityImp を適用すれば $A \Leftarrow A \land B$、すなわち @PL.DefConseq より $A \land B \Rightarrow A$ を得る。
 :::
 
 :::theorem {#PL.Contrapos name="含意の対偶"}
 $$A \Rightarrow B \equiv \neg B \Rightarrow \neg A$$
 :::
-:::proof
+
+:::proof {uses="PL.ImpDisj, PL.DoubleNeg, PL.DisjSym"}
 否定の多い右辺から @PL.ImpDisj・@PL.DoubleNeg・@PL.DisjSym で簡略化する：
 $$\neg B \Rightarrow \neg A \Leftrightarrow \neg\neg B \lor \neg A \Leftrightarrow B \lor \neg A \Leftrightarrow \neg A \lor B \Leftrightarrow A \Rightarrow B$$
 :::
@@ -927,29 +1559,32 @@ $$\neg B \Rightarrow \neg A \Leftrightarrow \neg\neg B \lor \neg A \Leftrightarr
 :::theorem {#PL.ImpLinear name="含意の線形性"}
 $$(A \Rightarrow B) \lor (B \Rightarrow A)$$
 :::
+
 :::proof
-目標式から出発し、$\Leftarrow$ ステップで「より強い既知の定理」へ着地させて @PL.RuleMP で回収する（Backhouse 流の典型的な手つき）。
 ```calc
 (A \Rightarrow B) \lor (B \Rightarrow A)
 <=> | @PL.ImpDisj[2回]
 (\neg A \lor B) \lor (\neg B \lor A)
 <=  | @PL.Strengthen[$B, \neg B$ を落とす]、
-    | @MT.MonAmon{単調性}
+    | @MT.MonAmon
 \neg A \lor A -- @PL.LEM
 ```
 :::
 
+（目標式から出発し、$\Leftarrow$ で不要な項を落として強い式へ帰着し、既知の定理 @PL.LEM へ着地させる——この手つきは、第2部の不動点帰納法 $\mu f \sqsubseteq x \Leftarrow f.x \sqsubseteq x$ にもそのまま通じる計算的推論の代表的な型である。）
+
 :::theorem {#PL.MutualImp name="相互含意"}
 $$(A \Rightarrow B) \land (B \Rightarrow A) \equiv A \equiv B$$
 :::
+
 :::proof
 ```calc
 (A \Rightarrow B) \land (B \Rightarrow A)
 <=> | @PL.ImpDisj[2回]
 (\neg A \lor B) \land (\neg B \lor A)
-<=> | @PL.ConjOverDisj[2回]、@PL.Contra[2回]、@PL.DisjUnit
-(A \land B) \lor (\neg A \land \neg B)
-<=> | @PL.EqForm
+<=> | @PL.DisjOverConj、@PL.ConjOverDisj、@PL.Contra[2回]、@PL.DisjUnit
+(\neg A \land \neg B) \lor (B \land A)
+<=> | @PL.EqForm、@PL.DisjSym、@PL.ConjSym
 A \equiv B
 ```
 :::
@@ -957,28 +1592,38 @@ A \equiv B
 :::theorem {#PL.Shunting name="移項律"}
 $$A \land B \Rightarrow C \equiv A \Rightarrow (B \Rightarrow C)$$
 :::
+
 :::proof
+入れ子の右辺から簡略化する（*Shunting*）。
+
 ```calc
-A \land B \Rightarrow C
-<=> | @PL.ImpDisj、@PL.DeMorgan
-(\neg A \lor \neg B) \lor C
-<=> | @PL.DisjAssoc、@PL.ImpDisj[2回]
 A \Rightarrow (B \Rightarrow C)
+<=> | @PL.ImpDisj[2回]
+\neg A \lor (\neg B \lor C)
+<=> | @PL.DisjAssoc、@PL.DeMorgan
+\neg(A \land B) \lor C
+<=> | @PL.ImpDisj
+A \land B \Rightarrow C
 ```
 :::
 
 :::theorem {#PL.ImpDist name="含意の分配律"}
-$$A \Rightarrow B \land C \equiv (A \Rightarrow B) \land (A \Rightarrow C)$$
-$$A \lor B \Rightarrow C \equiv (A \Rightarrow C) \land (B \Rightarrow C)$$
-$$A \Rightarrow (B \equiv C) \equiv A \Rightarrow B \equiv A \Rightarrow C$$
+$$(A \Rightarrow B) \land (A \Rightarrow C) \equiv A \Rightarrow B \land C$$
+$$(A \Rightarrow C) \land (B \Rightarrow C) \equiv A \lor B \Rightarrow C$$
+$$A \Rightarrow B \equiv A \Rightarrow C \equiv A \Rightarrow (B \equiv C)$$
 :::
-:::proof
-いずれも右辺を @PL.ImpDisj で展開し、それぞれ @PL.DisjOverConj、@PL.DisjOverConj と @PL.DeMorgan、@PL.DisjOverEq を適用すれば左辺へ畳まれる。
+
+:::proof {uses="PL.ImpDisj, PL.DisjOverConj, PL.ConjOverDisj, PL.DeMorgan, PL.DisjOverEq"}
+いずれも $\Rightarrow$ が2回現れる左辺から @PL.ImpDisj と各分配律・@PL.DeMorgan で共通因子をくくり出す簡略化方向で落ちる。
+* $(A \Rightarrow B) \land (A \Rightarrow C) \Leftrightarrow (\neg A \lor B) \land (\neg A \lor C) \Leftrightarrow \neg A \lor (B \land C) \Leftrightarrow A \Rightarrow B \land C$
+* $(A \Rightarrow C) \land (B \Rightarrow C) \Leftrightarrow (\neg A \lor C) \land (\neg B \lor C) \Leftrightarrow (\neg A \land \neg B) \lor C \Leftrightarrow \neg(A \lor B) \lor C \Leftrightarrow A \lor B \Rightarrow C$
+* $A \Rightarrow B \equiv A \Rightarrow C \Leftrightarrow \neg A \lor B \equiv \neg A \lor C \Leftrightarrow \neg A \lor (B \equiv C) \Leftrightarrow A \Rightarrow (B \equiv C)$
 :::
 
 :::theorem {#PL.ImpEqConj name="条件付き同値律"}
 $$A \Rightarrow (B \equiv C) \equiv A \land B \equiv A \land C$$
 :::
+
 :::proof
 ```calc
 A \Rightarrow (B \equiv C)
@@ -989,28 +1634,24 @@ A \land B \equiv A \land C
 ```
 :::
 
-### 放下律と Modus Ponens の対応
-
-ここで、原始推論規則の @PL.Equanimity と導出規則の @PL.RuleMP が、オブジェクト言語の定理として綺麗な $3 \times 2$ の対応をなすことを確認しよう。
-
-| レイヤー | 同値 $\equiv$ 系（放下） | 含意 $\Rightarrow$ 系（Modus Ponens） |
-| :--- | :---: | :---: |
-| **推論規則** | $A,\; A \equiv B \vdash B$ | $A,\; A \Rightarrow B \vdash B$ |
-| **定理（同値形）** | $A \land (A \equiv B) \equiv A \land B$ | $A \land (A \Rightarrow B) \equiv A \land B$ |
-| **定理（含意形）** | $A \land (A \equiv B) \Rightarrow B$ | $A \land (A \Rightarrow B) \Rightarrow B$ |
+### 放下律と Modus Ponens の対称構造、および推移律
 
 :::theorem {#PL.EquanImp name="放下律（含意形）"}
 $$A \land (A \equiv B) \Rightarrow B$$
 :::
-:::proof
-@PL.Equan と @PL.Weaken より $A \land (A \equiv B) \Leftrightarrow A \land B \Rightarrow B$。
+
+:::proof {uses="PL.Equan, PL.Weaken"}
+@PL.Equan と @PL.Weaken より：$A \land (A \equiv B) \Leftrightarrow A \land B \Rightarrow B$。
 :::
 
-:::theorem {#PL.ImpMP name="Modus Ponens（同値形・含意形）"}
-$$A \land (A \Rightarrow B) \equiv A \land B \qquad \text{および} \qquad A \land (A \Rightarrow B) \Rightarrow B$$
+:::theorem {#PL.ImpMP name="Modus Ponens"}
+* **同値形**: $A \land (A \Rightarrow B) \equiv A \land B$
+* **含意形**: $A \land (A \Rightarrow B) \Rightarrow B$
 :::
+
 :::proof
-@PL.ImpConj を通じて @PL.Equan へ直結させ、同値形と含意形を1つの連鎖で同時に回収する。
+@PL.ImpConj と @PL.Equan により、途中行で同値形を確定し、最終行で含意形を同時回収する。
+
 ```calc
 A \land (A \Rightarrow B)
 <=> | @PL.ImpConj
@@ -1022,26 +1663,35 @@ A \land B
 =>  | @PL.Weaken
 B
 ```
-Modus Ponens は、含意の連言表現を通じた放下律の系であることが計算そのものから浮かび上がる。
 :::
+
+この計算が示す通り、@PL.ImpMP は @PL.ImpConj を通じた @PL.Equan の系である。ここで推論規則とオブジェクト言語の定理を並べてみると、同値系（放下）と含意系（Modus Ponens）が次のように完全な $3 \times 2$ の対称構造をなしていることが分かる。
+
+| レイヤー | 同値 $\equiv$ 系（放下） | 含意 $\Rightarrow$ 系（Modus Ponens） |
+| :--- | :--- | :--- |
+| **推論規則（〜則）** | @PL.Equanimity：$A,\; A \equiv B \vdash B$ | @PL.RuleMP：$A,\; A \Rightarrow B \vdash B$ |
+| **定理・同値形（〜律）** | @PL.Equan：$A \land (A \equiv B) \equiv A \land B$ | @PL.ImpMP[同値形]：$A \land (A \Rightarrow B) \equiv A \land B$ |
+| **定理・含意形（〜律）** | @PL.EquanImp：$A \land (A \equiv B) \Rightarrow B$ | @PL.ImpMP[含意形]：$A \land (A \Rightarrow B) \Rightarrow B$ |
 
 :::theorem {#PL.ImpTrans name="含意の推移律"}
 $$(A \Rightarrow B) \land (B \Rightarrow C) \Rightarrow (A \Rightarrow C)$$
 :::
+
 :::proof
-@PL.Shunting と @MT.GenAssocComm により、示すべき式は $A \land (A \Rightarrow B) \land (B \Rightarrow C) \Rightarrow C$ と同値である。
+@PL.Shunting により、示すべき式は $A \land (A \Rightarrow B) \land (B \Rightarrow C) \Rightarrow C$ と同値である。
+
 ```calc
 A \land (A \Rightarrow B) \land (B \Rightarrow C)
-<=> | @PL.ImpMP{同値形 Modus Ponens}
+<=> | @PL.ImpMP[同値形]
 A \land B \land (B \Rightarrow C)
-<=> | @PL.ImpMP{同値形 Modus Ponens}
+<=> | @PL.ImpMP[同値形]
 A \land B \land C
 =>  | @PL.Weaken
 C
 ```
 :::
 
-> **同値形 Modus Ponens の威力**：もし含意形 $A \land (A \Rightarrow B) \Rightarrow B$ だけを使ってしまうと、途中で前提 $A$ や $B$ が失われてしまう。同値形を使うことで、前のステップで取り出した $B$ を次の $(B \Rightarrow C)$ の引き金へ連鎖的に渡せる。**「情報を保ったまま $\Leftrightarrow$ で簡約し、最後の1ステップだけ $\Rightarrow$ で必要な結論へ弱化する」**という型は、定義のレイヤーへ降りずに高水準の法則だけで計算を閉じる calculational style の理想的な手本である。
+> **同値形 Modus Ponens の威力**: もし含意形 $A \land (A \Rightarrow B) \Rightarrow B$ だけを使ってしまうと、途中で前提 $A$ や $B$ が失われてしまう。同値形を使うことで、前のステップで取り出した $B$ を次の $(B \Rightarrow C)$ の引き金へ連鎖的に渡せる。**「情報を保ったまま $\Leftrightarrow$ で簡約し、最後の1ステップだけ $\Rightarrow$ で必要な結論へ弱化する」** という型は、定義のレイヤーへ降りずに高水準の法則だけで計算を閉じる calculational style の理想的な手本である。
 
 ---
 
@@ -1049,39 +1699,48 @@ C
 
 有限または任意の仮定の集まり $\Gamma$ を一時的に定理のように使って論理式 $B$ を導出できることを $\Gamma \vdash B$ と書く。
 
-:::meta {#MT.Deduction name="演繹定理" uses="PL.RuleMP, PL.ImpDist, PL.Leibniz"}
+:::meta {#MT.Deduction name="演繹定理" uses="PL.RuleMP, PL.Leibniz, PL.ImpDist, PL.ImpRefl"}
 $$\Gamma, A \vdash B \iff \Gamma \vdash A \Rightarrow B$$
-$\Leftarrow$ 方向は @PL.RuleMP より直ちに従う。$\Rightarrow$ 方向の証明（証明の長さに関する帰納法。定義公理は公理図式として吸収され、@PL.Leibniz の箇所は派生結合子を定義公理で原始言語 $\{\bot, \lor, \equiv\}$ へ還元する定義消去補題を用いることで、構造帰納法のケース分けを最小化して閉じる）は **付録 A1** で与える。
+右から左は @PL.RuleMP で直ちに従う。左から右の証明（証明の長さに関する帰納法。定義公理は公理図式として吸収され、@PL.Leibniz の箇所は派生結合子を定義公理で原始言語 $\{\bot, \lor, \equiv\}$ へ還元したうえで $E$ の構造帰納法を用いる）は **付録 A1** で与える。
 :::
 
 （第2章で一階述語論理へ進む際も、強一般化を原始規則に置かない設計を採ることでこの無条件の演繹定理をそのまま維持できる。ここで身につけた「仮定のもとでの計算」の手つきは、そのまま第2章以降へ無修正で引き継がれる。）
 
 :::derived {#PL.RuleAssume name="仮定つき計算" uses="MT.Deduction, PL.RuleTopIff"}
+$$\frac{\Gamma, A \vdash B}{\Gamma \vdash A \Rightarrow B}$$
 $A \Rightarrow B$ を示すには、$A$ を仮定として追加し（@PL.RuleTopIff により $A \equiv \top$ として計算中に自由に代入できる）、そのもとで $B$ を導出すればよい。
+:::
+
+:::proof {uses="MT.Deduction, PL.RuleTopIff"}
+@MT.Deduction と @PL.RuleTopIff から直ちに従う。
 :::
 
 :::theorem {#PL.ThmLeibniz name="Leibniz 律"}
 $$(A \equiv B) \Rightarrow (E[p := A] \equiv E[p := B])$$
 :::
-:::proof
-仮定 $A \equiv B$ のもとで @PL.Leibniz を1回適用すれば $E[p := A] \equiv E[p := B]$ を得るため、@MT.Deduction より直ちに結論を得る。
+
+:::proof {uses="PL.Leibniz, MT.Deduction"}
+@PL.Leibniz（$A \equiv B \vdash E[p := A] \equiv E[p := B]$）に @MT.Deduction を適用すれば1行で得られる。
 :::
 
-:::theorem {#PL.Subst name="置換律（連言形・含意形）"}
-$$(A \equiv B) \land E[p := A] \equiv (A \equiv B) \land E[p := B]$$
-$$(A \equiv B) \Rightarrow E[p := A] \equiv (A \equiv B) \Rightarrow E[p := B]$$
-:::
-:::proof
-@PL.ThmLeibniz に @PL.ImpEqConj と @PL.Equanimity を適用すれば連言形を、@PL.ImpDist[第3式] と @PL.Equanimity を適用すれば含意形をそれぞれ1ステップで得る。
+:::theorem {#PL.Subst name="置換律"}
+* **連言形**: $(A \equiv B) \land E[p := A] \equiv (A \equiv B) \land E[p := B]$
+* **含意形**: $(A \equiv B) \Rightarrow E[p := A] \equiv (A \equiv B) \Rightarrow E[p := B]$
 :::
 
-> **1.5 節の伏線回収と第2章 Eindhoven 記法への接続**：1.5 節で $P \Rightarrow (Q \equiv R)$ に対して @PL.ImpEqConj（連言形）と @PL.ImpDist[第3式]（含意形）の2通りの展開を用意したのは、ここで @PL.Subst の2つの形を対称に取り出すためである。第2章で Eindhoven 記法を導入すると、存在量化は $\langle \exists x : R : T \rangle \triangleq (\exists x)(R \land T)$、全称量化は $\langle \forall x : R : T \rangle \triangleq (\forall x)(R \Rightarrow T)$ と定義される。@PL.Subst の連言形と含意形は、それぞれ $\exists$ と $\forall$ の範囲条件を使って本体を書き換える操作に1対1で対応する。
+:::proof {uses="PL.ThmLeibniz, PL.ImpEqConj, PL.ImpDist"}
+連言形は @PL.ThmLeibniz に @PL.ImpEqConj を、含意形は @PL.ThmLeibniz に @PL.ImpDist[第3式] をそれぞれ1回適用すれば得られる。
+:::
+
+> **1.5 節の伏線回収と第2章 Eindhoven 記法への接続**: 1.5 節で $P \Rightarrow (Q \equiv R)$ に対して @PL.ImpEqConj（連言形）と @PL.ImpDist[第3式]（含意形）の2通りの展開を用意したのは、ここで @PL.Subst の2つの形を対称に取り出すためである。第2章で Eindhoven 記法を導入すると、存在量化は $\langle \exists x : R : T \rangle \triangleq (\exists x)(R \land T)$、全称量化は $\langle \forall x : R : T \rangle \triangleq (\forall x)(R \Rightarrow T)$ と定義される。@PL.Subst の連言形と含意形は、それぞれ $\exists$ と $\forall$ の範囲条件を使って本体を書き換える操作に1対1で対応する。
 
 :::derived {#PL.RuleRAA name="背理法"}
 $$\frac{\Gamma, \neg A \vdash \bot}{\Gamma \vdash A}$$
 :::
-:::proof
+
+:::proof {uses="MT.Deduction, PL.Equanimity"}
 前提に @MT.Deduction を適用すると $\Gamma \vdash \neg A \Rightarrow \bot$ が得られる。これを始点として簡略化し、@PL.Equanimity で回収する。
+
 ```calc
 \neg A \Rightarrow \bot -- 前提と @MT.Deduction より
 <=> | @PL.ImpBoundary[$X \Rightarrow \bot \equiv \neg X$]
@@ -1092,30 +1751,55 @@ A
 :::
 
 :::derived {#PL.RuleCases name="場合分け"}
-$$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gamma \vdash A \lor B \Rightarrow C} \qquad \frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash \neg A \Rightarrow C}{\Gamma \vdash C}$$
+$$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C} \qquad \frac{\Gamma, A \vdash C \qquad \Gamma, \neg A \vdash C}{\Gamma \vdash C}$$
 :::
-:::proof
-第1規則は @PL.ImpDist[第2式] と両前提の @PL.RuleTopIff・@PL.ConjIdem より従う。第2規則は第1規則に $B := \neg A$ を代入し、@PL.LEM と @PL.RuleMP を適用して得る。
+
+:::proof {uses="MT.Deduction, PL.ImpDist, PL.LEM, PL.RuleMP"}
+@MT.Deduction より $\Gamma \vdash A \Rightarrow C$ かつ $\Gamma \vdash B \Rightarrow C$。ゆえに $\Gamma \vdash (A \Rightarrow C) \land (B \Rightarrow C)$ となり、@PL.ImpDist[第2式] より $\Gamma \vdash A \lor B \Rightarrow C$、再び @MT.Deduction（逆向き）で $\Gamma, A \lor B \vdash C$ を得る。特に $B := \neg A$ とおけば @PL.LEM と @PL.RuleMP により $\Gamma \vdash C$ が従う。
 :::
 
 :::meta {#MT.Indirect name="間接含意と間接同値"}
-1. **間接含意**：$\Gamma \vdash A \Rightarrow B \iff \text{任意の } X \text{ で } \Gamma \vdash (X \Rightarrow A) \Rightarrow (X \Rightarrow B)$（双対の $\Gamma \vdash (B \Rightarrow X) \Rightarrow (A \Rightarrow X)$ も同値）
-2. **間接同値**：$\Gamma \vdash A \equiv B \iff \text{任意の } X \text{ で } \Gamma \vdash (X \Rightarrow A) \equiv (X \Rightarrow B)$（双対の $\Gamma \vdash (A \Rightarrow X) \equiv (B \Rightarrow X)$ も同値）
-:::
-:::proof
-**間接含意**は $\Rightarrow$ 方向が @PL.RuleMono、逆向きが仮定への $X := A$ の代入と @PL.ImpRefl・@PL.RuleMP より直ちに従う。**間接同値**は $\Rightarrow$ 方向が @PL.Leibniz（$X$ に出現しない新しい命題変数 $p$ をとった文脈 $X \Rightarrow p$）、逆向きが @PL.RuleEqToImp を適用して間接含意を両方向に用い、@PL.RuleImpAntiSym で閉じることで従う。
+1. **間接含意**: 任意の論理式 $X$ に対して $\Gamma \vdash (X \Rightarrow A) \Rightarrow (X \Rightarrow B)$ が成り立つならば、$\Gamma \vdash A \Rightarrow B$ である。（双対形：任意の $X$ に対して $\Gamma \vdash (B \Rightarrow X) \Rightarrow (A \Rightarrow X)$ ならば $\Gamma \vdash A \Rightarrow B$。）
+2. **間接同値**: 任意の論理式 $X$ に対して $\Gamma \vdash (X \Rightarrow A) \equiv (X \Rightarrow B)$ が成り立つならば、$\Gamma \vdash A \equiv B$ である。（双対形：任意の $X$ に対して $\Gamma \vdash (A \Rightarrow X) \equiv (B \Rightarrow X)$ ならば $\Gamma \vdash A \equiv B$。）
 :::
 
-> **今後の展望**：論理式そのものを量化できない一階論理の範囲内では間接含意・間接同値はメタ定理に留まる。しかし第1〜2部で集合の包含や一般の半順序を扱う段階になると、集合や順序集合の元は一階の個体として量化できるため、これとまったく同じ「反射律＋反対称則」の2段構成が、オブジェクト言語の強力な定理 **間接不等号**（$x \sqsubseteq y \equiv \langle \forall z :: z \sqsubseteq x \Rightarrow z \sqsubseteq y \rangle$）と **間接等号**（$x = y \equiv \langle \forall z :: z \sqsubseteq x \equiv z \sqsubseteq y \rangle$）として再登場し、さらに第4部の圏論における Yoneda の補題へと繋がっていく。
+:::proof {uses="PL.ImpRefl, PL.RuleMP, PL.RuleEqToImp, PL.RuleImpAntiSym"}
+間接含意の前提で $X := A$ とおくと $\Gamma \vdash (A \Rightarrow A) \Rightarrow (A \Rightarrow B)$ を得る。@PL.ImpRefl と @PL.RuleMP より $\Gamma \vdash A \Rightarrow B$ である（双対形は $X := B$ を代入）。間接同値は、前提に両方向の @PL.RuleEqToImp を適用して間接含意で $\Gamma \vdash A \Rightarrow B$ と $\Gamma \vdash B \Rightarrow A$ を取り出し、@PL.RuleImpAntiSym で束ねれば得られる。
+:::
+
+> **2段構成の役割と将来の伏線**: 「@PL.ImpRefl だけで片方向を落とす（間接含意）」と「@PL.RuleImpAntiSym で両方向を束ねる（間接同値）」という役割分担になっている。なお、この証明は帰納法を要さずここで完結する。第2章で全称量化子 $\forall$ が導入されると順序集合上の定理 $x = y \equiv \langle \forall z :: z \le x \equiv z \le y \rangle$（間接等号）および $x \le y \equiv \langle \forall z :: z \le x \Rightarrow z \le y \rangle$（間接不等号）へ昇格し、第2部の Galois 接続で主力技法として活躍したのち、第4部の圏論では **米田の補題** へと姿を変える。
+
+---
+
+## 付録 A1 へ引き渡すメタ定理インベントリ（計8件）
+
+この章で仕様（インターフェース）のみを導入し、厳密な証明を **付録 A1（命題論理の構文とメタ定理）** へ委ねたメタ定理は以下の8件である。付録 A1 の冒頭では、これらに先立って原始記号 $\{\bot, \lor, \equiv\}$ の帰納的定義・一意可読性（Unique Readability）・単純代入・定義公理による保存拡大と定義の消去可能性を整備する。
+
+| 対象 | 導入節 | 付録 A1 での証明手法 |
+| :--- | :---: | :--- |
+| @MT.ChainEq | 1.1 | ステップ数 $n \ge 1$ に関する帰納法 |
+| @MT.GenAssocComm | 1.1 | AST サイズに関する構造帰納法（0ステップは先行の @PL.EqRefl） |
+| @MT.MixedEqNeq | 1.3 | 定義公理 @PL.DefNeq を用いた直接の構造帰納法 |
+| @MT.Duality | 1.4 | $A^d \equiv \neg(A[\vec{p} := \neg\vec{p}])$ の構造帰納法＋一様代入 |
+| @MT.ChainImp | 1.5 | ステップ数に関する帰納法 |
+| @MT.MonAmon | 1.5 | ホール付き文脈（I-Form / D-Form）の帰納的定義・排他性補題・構造帰納法 |
+| @MT.DualityImp | 1.5 | @MT.Duality と @PL.DefImp・@PL.ImpConj |
+| @MT.Deduction | 1.6 | 証明の長さに関する帰納法（定義公理は公理図式として吸収。@PL.Leibniz 部は派生結合子を定義公理で原始言語 $\{\bot, \lor, \equiv\}$ へ還元して構造帰納法のケース分けを最小化） |
 </script>
 
 <script>
 (() => {
   "use strict";
+
   const MML_NS = "http://www.w3.org/1998/Math/MathML";
   const KIND_LABELS = {
-    axiom: "公理", rule: "推論規則", def: "定義公理", sugar: "構文略記",
-    derived: "導出規則", theorem: "定理", meta: "メタ定理"
+    axiom: "公理",
+    rule: "推論規則",
+    def: "定義公理",
+    sugar: "構文略記",
+    derived: "導出規則",
+    theorem: "定理",
+    meta: "メタ定理"
   };
   const EMPTY_DEPS_LABEL = {
     axiom: "原始公理（前提なし）",
@@ -1123,164 +1807,322 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     def: "定義公理（原始記号から直接導入）",
     sugar: "構文略記・構文糖衣",
     meta: "証明は付録 A1（本文内に直接の依存参照なし）",
-    derived: "依存未記録（証明または uses を確認）",
-    theorem: "依存未記録（証明または uses を確認）"
+    derived: "依存未記録（:::proof または uses の記述を確認）",
+    theorem: "依存未記録（:::proof または uses の記述を確認）"
   };
 
-  function mml(tag, text, attrs) {
-    const el = document.createElementNS(MML_NS, tag);
-    if (text != null) el.textContent = text;
-    if (attrs) for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    return el;
-  }
-
-  const SPACE_MAP = {
-    "\uE001": "2em",
-    "\uE002": "1em",
-    "\uE003": "0.28em",
-    "\uE004": "0.17em"
-  };
-
-  function texToUni(s) {
-    return s
-      .replace(/\\not\\equiv/g, "≢")
-      .replace(/\\equiv/g, "≡")
-      .replace(/\\Leftrightarrow/g, "⇔")
-      .replace(/\\iff/g, "⇔")
-      .replace(/\\Rightarrow/g, "⇒")
-      .replace(/\\Leftarrow/g, "⇐")
-      .replace(/\\leftrightarrow/g, "↔")
-      .replace(/\\lor/g, "∨")
-      .replace(/\\land/g, "∧")
-      .replace(/\\neg/g, "¬")
-      .replace(/\\bot/g, "⊥")
-      .replace(/\\top/g, "⊤")
-      .replace(/\\triangleq/g, "≜")
-      .replace(/\\vdash/g, "⊢")
-      .replace(/\\dashv/g, "⊣")
-      .replace(/\\Gamma/g, "Γ")
-      .replace(/\\forall/g, "∀")
-      .replace(/\\exists/g, "∃")
-      .replace(/\\langle/g, "⟨")
-      .replace(/\\rangle/g, "⟩")
-      .replace(/\\sqsubseteq/g, "⊑")
-      .replace(/\\sqsupseteq/g, "⊒")
-      .replace(/\\cup/g, "∪")
-      .replace(/\\cap/g, "∩")
-      .replace(/\\oplus/g, "⊕")
-      .replace(/\\times/g, "×")
-      .replace(/\\triangle/g, "△")
-      .replace(/\\cdot/g, "·")
-      .replace(/\\ge/g, "≥")
-      .replace(/\\le/g, "≤")
-      .replace(/\\neq/g, "≠")
-      .replace(/\\dots/g, "…")
-      .replace(/\\qquad/g, "\uE001")
-      .replace(/\\quad/g, "\uE002")
-      .replace(/\\;/g, "\uE003")
-      .replace(/\\,/g, "\uE004")
-      .replace(/\\text\{([^}]*)\}/g, "$1");
-  }
-
-  const SINGLE_OPS = new Set([
-    "⊥","⊤","¬","∧","∨","⇒","⇐","≡","≢","⇔","≜","⊢","⊣","↔",
-    "∀","∃","⟨","⟩","⊑","⊒","∪","∩","⊕","×","△","·","(",")","[","]",",",";",":","=","≠","<",">","≤","≥","…","/"
-  ]);
-
-  function tokenizeMath(str) {
-    const tokens = []; let i = 0;
-    while (i < str.length) {
-      const ch = str[i];
-      if (SPACE_MAP[ch]) { tokens.push({ type: "space", width: SPACE_MAP[ch] }); i++; continue; }
-      if (/\s/.test(ch)) { i++; continue; }
-      if (ch === "^" || ch === "_") { tokens.push({ type: ch }); i++; continue; }
-      if (ch === "{") {
-        let d = 1, j = i + 1;
-        while (j < str.length && d > 0) { if (str[j] === "{") d++; else if (str[j] === "}") d--; j++; }
-        tokens.push({ type: "group", value: str.slice(i + 1, j - 1) }); i = j; continue;
-      }
-      if (str.startsWith(":=", i)) { tokens.push({ type: "op", value: ":=" }); i += 2; continue; }
-      if (str.startsWith("::", i)) { tokens.push({ type: "op", value: "::" }); i += 2; continue; }
-      if (SINGLE_OPS.has(ch)) { tokens.push({ type: "op", value: ch }); i++; continue; }
-      if (/[0-9]/.test(ch)) {
-        let j = i + 1; while (j < str.length && /[0-9]/.test(str[j])) j++;
-        tokens.push({ type: "num", value: str.slice(i, j) }); i = j; continue;
-      }
-      if (/[A-Za-zΓ]/.test(ch)) { tokens.push({ type: "id", value: ch }); i++; continue; }
-      let j = i + 1;
-      while (j < str.length && !/[\s^_{}A-Za-z0-9Γ\uE001-\uE004]/.test(str[j]) && !SINGLE_OPS.has(str[j])) j++;
-      tokens.push({ type: "text", value: str.slice(i, j) }); i = j;
-    }
-    return tokens;
-  }
-
-  function tokenToNode(tok) {
-    if (tok.type === "space") return mml("mspace", null, { width: tok.width });
-    if (tok.type === "group") return buildMrow(tok.value);
-    if (tok.type === "op") return mml("mo", tok.value);
-    if (tok.type === "num") return mml("mn", tok.value);
-    if (tok.type === "id") return mml("mi", tok.value);
-    return mml("mtext", tok.value);
-  }
-
-  function buildMrow(str) {
-    const tokens = tokenizeMath(str);
-    const nodes = [];
-    for (let i = 0; i < tokens.length; i++) {
-      const t = tokens[i];
-      if ((t.type === "^" || t.type === "_") && nodes.length > 0 && i + 1 < tokens.length) {
-        const base = nodes.pop(), sc = tokenToNode(tokens[++i]);
-        const w = mml(t.type === "^" ? "msup" : "msub");
-        w.append(base, sc); nodes.push(w);
-      } else nodes.push(tokenToNode(t));
-    }
-    if (nodes.length === 1) return nodes[0];
-    const row = mml("mrow"); nodes.forEach((n) => row.appendChild(n)); return row;
-  }
-
-  function renderMath(tex, display = false) {
-    const m = mml("math", null, display ? { display: "block" } : null);
-    m.appendChild(buildMrow(texToUni(tex)));
-    return m;
-  }
-
+  /* ==========================================================================
+     1. Balanced Bracket / Brace Scanner
+     ========================================================================== */
   function readBalanced(str, startIdx, openCh = "{", closeCh = "}", skipWs = true) {
     let i = startIdx;
     if (skipWs) while (i < str.length && /\s/.test(str[i])) i++;
     if (str[i] !== openCh) return null;
-    let depth = 0, j = i;
+    let depth = 0;
+    let j = i;
     while (j < str.length) {
+      if (str[j] === "\\" && j + 1 < str.length) {
+        j += 2;
+        continue;
+      }
       if (str[j] === openCh) depth++;
       else if (str[j] === closeCh) {
         depth--;
-        if (depth === 0) return { content: str.slice(i + 1, j), nextIdx: j + 1 };
+        if (depth === 0) {
+          return { content: str.slice(i + 1, j), nextIdx: j + 1 };
+        }
       }
       j++;
     }
     return null;
   }
 
-  function renderFracRules(tex) {
-    const row = document.createElement("div"); row.className = "rule-row";
-    let pos = 0;
-    while (pos < tex.length) {
-      const idx = tex.indexOf("\\frac", pos);
-      if (idx === -1) break;
-      const g1 = readBalanced(tex, idx + 5, "{", "}", true);
-      if (!g1) { pos = idx + 5; continue; }
-      const g2 = readBalanced(tex, g1.nextIdx, "{", "}", true);
-      if (!g2) { pos = g1.nextIdx; continue; }
-      const rule = document.createElement("div"); rule.className = "inf-rule";
-      const prem = document.createElement("div"); prem.className = "inf-prem";
-      g1.content.split(/\\qquad/).forEach((p) => prem.appendChild(renderMath(p.trim(), false)));
-      const conc = document.createElement("div"); conc.className = "inf-conc";
-      conc.appendChild(renderMath(g2.content.trim(), false));
-      rule.append(prem, conc); row.appendChild(rule);
-      pos = g2.nextIdx;
+  /* ==========================================================================
+     2. Recursive-Descent LaTeX to MathML Core Compiler (Zero CDN)
+     ========================================================================== */
+  function mml(tag, text, attrs) {
+    const el = document.createElementNS(MML_NS, tag);
+    if (text != null) el.textContent = text;
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
     }
-    return row;
+    return el;
   }
 
+  const SYMBOL_MAP = {
+    bot: { type: "op", val: "⊥" },
+    top: { type: "op", val: "⊤" },
+    lor: { type: "op", val: "∨" },
+    land: { type: "op", val: "∧" },
+    neg: { type: "op", val: "¬" },
+    equiv: { type: "op", val: "≡" },
+    Rightarrow: { type: "op", val: "⇒" },
+    Leftarrow: { type: "op", val: "⇐" },
+    Leftrightarrow: { type: "op", val: "⇔" },
+    implies: { type: "op", val: "⟹" },
+    iff: { type: "op", val: "⟺" },
+    leftrightarrow: { type: "op", val: "↔" },
+    to: { type: "op", val: "→" },
+    vdash: { type: "op", val: "⊢" },
+    dashv: { type: "op", val: "⊣" },
+    models: { type: "op", val: "⊨" },
+    triangleq: { type: "op", val: "≜" },
+    ge: { type: "op", val: "≥" },
+    geq: { type: "op", val: "≥" },
+    le: { type: "op", val: "≤" },
+    leq: { type: "op", val: "≤" },
+    neq: { type: "op", val: "≠" },
+    times: { type: "op", val: "×" },
+    oplus: { type: "op", val: "⊕" },
+    circ: { type: "op", val: "∘" },
+    cap: { type: "op", val: "∩" },
+    cup: { type: "op", val: "∪" },
+    sqsubseteq: { type: "op", val: "⊑" },
+    sqsupseteq: { type: "op", val: "⊒" },
+    subseteq: { type: "op", val: "⊆" },
+    in: { type: "op", val: "∈" },
+    notin: { type: "op", val: "∉" },
+    forall: { type: "op", val: "∀" },
+    exists: { type: "op", val: "∃" },
+    mid: { type: "op", val: "∣", attrs: { lspace: "0.28em", rspace: "0.28em" } },
+    langle: { type: "op", val: "⟨" },
+    rangle: { type: "op", val: "⟩" },
+    llbracket: { type: "op", val: "⟦" },
+    rrbracket: { type: "op", val: "⟧" },
+    dots: { type: "op", val: "…" },
+    ldots: { type: "op", val: "…" },
+    cdots: { type: "op", val: "⋯" },
+    cdot: { type: "op", val: "⋅" },
+    Gamma: { type: "id", val: "Γ" },
+    mu: { type: "id", val: "μ" },
+    alpha: { type: "id", val: "α" },
+    beta: { type: "id", val: "β" },
+    omega: { type: "id", val: "ω" }
+  };
+
+  const MATHCAL_MAP = {
+    M: "ℳ", C: "𝒞", P: "𝒫", S: "𝒮", U: "𝒰", F: "ℱ"
+  };
+
+  function tokenizeTex(tex) {
+    const tokens = [];
+    let i = 0;
+    const len = tex.length;
+
+    while (i < len) {
+      const ch = tex[i];
+      if (/\s/.test(ch)) { i++; continue; }
+
+      if (ch === "{") { tokens.push({ type: "lgroup" }); i++; continue; }
+      if (ch === "}") { tokens.push({ type: "rgroup" }); i++; continue; }
+      if (ch === "_") { tokens.push({ type: "sub" }); i++; continue; }
+      if (ch === "^") { tokens.push({ type: "sup" }); i++; continue; }
+
+      if (ch === "\\") {
+        if (tex[i + 1] === "{") { tokens.push({ type: "op", val: "{" }); i += 2; continue; }
+        if (tex[i + 1] === "}") { tokens.push({ type: "op", val: "}" }); i += 2; continue; }
+
+        if (tex[i + 1] === ";") { tokens.push({ type: "space", width: "0.28em" }); i += 2; continue; }
+        if (tex[i + 1] === ",") { tokens.push({ type: "space", width: "0.17em" }); i += 2; continue; }
+        if (tex[i + 1] === ":") { tokens.push({ type: "space", width: "0.22em" }); i += 2; continue; }
+        if (tex[i + 1] === "!") { tokens.push({ type: "space", width: "-0.17em" }); i += 2; continue; }
+
+        if (tex.startsWith("\\not\\equiv", i)) {
+          tokens.push({ type: "op", val: "≢" });
+          i += "\\not\\equiv".length;
+          continue;
+        }
+
+        const m = tex.slice(i + 1).match(/^([A-Za-z]+)/);
+        if (m) {
+          const cmd = m[1];
+          i += 1 + cmd.length;
+
+          if (cmd === "qquad") { tokens.push({ type: "space", width: "2em" }); continue; }
+          if (cmd === "quad") { tokens.push({ type: "space", width: "1em" }); continue; }
+          if (cmd === "text") {
+            const g = readBalanced(tex, i, "{", "}", true);
+            if (g) {
+              tokens.push({ type: "text", val: g.content });
+              i = g.nextIdx;
+            }
+            continue;
+          }
+          if (cmd === "vec" || cmd === "frac" || cmd === "dfrac" || cmd === "mathcal") {
+            tokens.push({ type: "cmd", name: cmd === "dfrac" ? "frac" : cmd });
+            continue;
+          }
+          if (SYMBOL_MAP[cmd]) {
+            const sym = SYMBOL_MAP[cmd];
+            tokens.push({ type: sym.type, val: sym.val, attrs: sym.attrs });
+            continue;
+          }
+          // Visible warning fallback so unknown commands never silently vanish
+          tokens.push({ type: "unknown", val: "\\" + cmd });
+          continue;
+        }
+
+        if (i + 1 < len) {
+          tokens.push({ type: "op", val: tex[i + 1] });
+          i += 2;
+          continue;
+        }
+        i++;
+        continue;
+      }
+
+      if (tex.startsWith(":=", i)) { tokens.push({ type: "op", val: ":=" }); i += 2; continue; }
+      if (tex.startsWith("::", i)) { tokens.push({ type: "op", val: "::" }); i += 2; continue; }
+
+      if (ch === ",") {
+        tokens.push({ type: "op", val: ",", attrs: { lspace: "0em", rspace: "0.22em" } });
+        i++; continue;
+      }
+      if (ch === ".") {
+        tokens.push({ type: "op", val: ".", attrs: { lspace: "0.06em", rspace: "0.06em" } });
+        i++; continue;
+      }
+      if ("=+-;:()[]<>/|".includes(ch)) {
+        tokens.push({ type: "op", val: ch });
+        i++; continue;
+      }
+
+      if (/[0-9]/.test(ch)) {
+        let j = i + 1;
+        while (j < len && /[0-9]/.test(tex[j])) j++;
+        tokens.push({ type: "num", val: tex.slice(i, j) });
+        i = j; continue;
+      }
+
+      if (/[A-Za-z]/.test(ch)) {
+        tokens.push({ type: "id", val: ch });
+        i++; continue;
+      }
+
+      let j = i + 1;
+      while (j < len && !/[\s\\{}^_=+\-;:()[\]<>/|.,A-Za-z0-9]/.test(tex[j])) j++;
+      tokens.push({ type: "text", val: tex.slice(i, j) });
+      i = j;
+    }
+
+    return tokens;
+  }
+
+  function texToMathML(tex, displayMode = false) {
+    const tokens = tokenizeTex(tex);
+    let pos = 0;
+
+    function peek() { return tokens[pos] || null; }
+    function next() { return tokens[pos++] || null; }
+
+    function parseSequence(stopAtRgroup) {
+      const items = [];
+      while (pos < tokens.length) {
+        const t = peek();
+        if (stopAtRgroup && t.type === "rgroup") {
+          next();
+          break;
+        }
+        items.push(parseScripted());
+      }
+      if (items.length === 0) return mml("mrow");
+      if (items.length === 1) return items[0];
+      const row = mml("mrow");
+      items.forEach((n) => row.appendChild(n));
+      return row;
+    }
+
+    function parseScripted() {
+      let base = parseAtom();
+      let subNode = null;
+      let supNode = null;
+
+      while (peek() && (peek().type === "sub" || peek().type === "sup")) {
+        const sc = next();
+        const arg = parseAtom();
+        if (sc.type === "sub") subNode = arg;
+        else supNode = arg;
+      }
+
+      if (subNode && supNode) {
+        const el = mml("msubsup");
+        el.append(base, subNode, supNode);
+        return el;
+      }
+      if (subNode) {
+        const el = mml("msub");
+        el.append(base, subNode);
+        return el;
+      }
+      if (supNode) {
+        const el = mml("msup");
+        el.append(base, supNode);
+        return el;
+      }
+      return base;
+    }
+
+    function parseAtom() {
+      const t = next();
+      if (!t) return mml("mrow");
+
+      if (t.type === "lgroup") {
+        return parseSequence(true);
+      }
+      if (t.type === "space") {
+        return mml("mspace", null, { width: t.width });
+      }
+      if (t.type === "op") {
+        return mml("mo", t.val, t.attrs || null);
+      }
+      if (t.type === "num") {
+        return mml("mn", t.val);
+      }
+      if (t.type === "id") {
+        return mml("mi", t.val);
+      }
+      if (t.type === "text") {
+        return mml("mtext", t.val);
+      }
+      if (t.type === "unknown") {
+        return mml("mtext", t.val, { class: "mml-unknown" });
+      }
+      if (t.type === "cmd") {
+        if (t.name === "vec") {
+          const arg = parseAtom();
+          const mover = mml("mover", null, { accent: "true" });
+          const wrap = arg.tagName === "mrow" ? arg : (() => { const r = mml("mrow"); r.appendChild(arg); return r; })();
+          mover.append(wrap, mml("mo", "→"));
+          return mover;
+        }
+        if (t.name === "frac") {
+          const num = parseAtom();
+          const den = parseAtom();
+          const mfrac = mml("mfrac");
+          const nWrap = num.tagName === "mrow" ? num : (() => { const r = mml("mrow"); r.appendChild(num); return r; })();
+          const dWrap = den.tagName === "mrow" ? den : (() => { const r = mml("mrow"); r.appendChild(den); return r; })();
+          mfrac.append(nWrap, dWrap);
+          return mfrac;
+        }
+        if (t.name === "mathcal") {
+          const arg = parseAtom();
+          const ch = arg.textContent.trim();
+          return mml("mi", MATHCAL_MAP[ch] || ch);
+        }
+      }
+      return mml("mrow");
+    }
+
+    const mathEl = mml("math", null, displayMode ? { display: "block" } : null);
+    mathEl.appendChild(parseSequence(false));
+    return mathEl;
+  }
+
+  /* ==========================================================================
+     3. Block Parser (DSL -> AST)
+     ========================================================================== */
   function parseDSL(src) {
     const lines = src.replace(/\r\n/g, "\n").split("\n");
     const nodes = [];
@@ -1292,28 +2134,49 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     let i = 0;
     while (i < lines.length) {
       const line = lines[i];
-      if (!line.trim() || line.trim() === "---") { i++; continue; }
+      const trimmed = line.trim();
+      if (!trimmed || trimmed === "---") { i++; continue; }
 
-      if (line.startsWith("# ")) { nodes.push({ type: "h1", sec: currentSec, text: line.slice(2).trim(), orderSeen: order }); i++; continue; }
+      if (line.startsWith("# ")) {
+        nodes.push({ type: "h1", sec: currentSec, text: line.slice(2).trim(), orderSeen: order });
+        i++; continue;
+      }
       if (line.startsWith("## ")) {
         const title = line.slice(3).trim();
         const secMatch = title.match(/^(\d+\.\d+)/);
         currentSec = secMatch ? secMatch[1] : "";
-        nodes.push({ type: "h2", sec: currentSec, id: `sec-${currentSec.replace(".", "-") || nodes.length}`, title, orderSeen: order });
+        nodes.push({
+          type: "h2",
+          sec: currentSec,
+          id: `sec-${currentSec ? currentSec.replace(".", "-") : nodes.length}`,
+          title,
+          orderSeen: order
+        });
         i++; continue;
       }
-      if (line.startsWith("### ")) { nodes.push({ type: "h3", sec: currentSec, text: line.slice(4).trim(), orderSeen: order }); i++; continue; }
-
-      if (line.startsWith("> ")) {
-        const q = [];
-        while (i < lines.length && lines[i].startsWith(">")) { q.push(lines[i].replace(/^>\s?/, "")); i++; }
-        nodes.push({ type: "quote", sec: currentSec, rawBody: q.join("\n"), orderSeen: order }); continue;
+      if (line.startsWith("### ")) {
+        nodes.push({ type: "h3", sec: currentSec, text: line.slice(4).trim(), orderSeen: order });
+        i++; continue;
       }
 
-      if (line.trim().startsWith("|") && i + 1 < lines.length && lines[i + 1].trim().startsWith("|")) {
+      if (line.startsWith(">")) {
+        const q = [];
+        while (i < lines.length && lines[i].startsWith(">")) {
+          q.push(lines[i].replace(/^>\s?/, ""));
+          i++;
+        }
+        nodes.push({ type: "quote", sec: currentSec, rawBody: q.join("\n"), orderSeen: order });
+        continue;
+      }
+
+      if (trimmed.startsWith("|") && i + 1 < lines.length && lines[i + 1].trim().startsWith("|")) {
         const tLines = [];
-        while (i < lines.length && lines[i].trim().startsWith("|")) { tLines.push(lines[i].trim()); i++; }
-        nodes.push({ type: "table", sec: currentSec, rawLines: tLines, orderSeen: order }); continue;
+        while (i < lines.length && lines[i].trim().startsWith("|")) {
+          tLines.push(lines[i].trim());
+          i++;
+        }
+        nodes.push({ type: "table", sec: currentSec, rawLines: tLines, orderSeen: order });
+        continue;
       }
 
       const divMatch = line.match(/^:::(\w+)(?:\s+\{([^}]*)\})?\s*$/);
@@ -1322,7 +2185,10 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
         const attrStr = divMatch[2] || "";
         const bodyLines = [];
         i++;
-        while (i < lines.length && lines[i].trim() !== ":::") { bodyLines.push(lines[i]); i++; }
+        while (i < lines.length && lines[i].trim() !== ":::") {
+          bodyLines.push(lines[i]);
+          i++;
+        }
         i++;
 
         const usesMatch = attrStr.match(/uses="([^"]*)"/);
@@ -1330,16 +2196,30 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
 
         if (kind === "proof") {
           if (lastDeclId && dict[lastDeclId]) dict[lastDeclId].hasProof = true;
-          nodes.push({ type: "proof", sec: currentSec, targetId: lastDeclId, explicitUses, rawBody: bodyLines.join("\n") });
+          nodes.push({
+            type: "proof",
+            sec: currentSec,
+            targetId: lastDeclId,
+            explicitUses,
+            rawBody: bodyLines.join("\n")
+          });
         } else {
           const idMatch = attrStr.match(/#([A-Za-z0-9_.]+)/);
           const nameMatch = attrStr.match(/name="([^"]*)"/);
           const id = idMatch ? idMatch[1] : `ANON_${order}`;
           const name = nameMatch ? nameMatch[1] : id;
           const decl = {
-            type: "decl", kind, id, name, sec: currentSec, order: order++,
-            explicitUses, hasProof: false,
-            rawBody: bodyLines.join("\n"), deps: new Set(), usedBy: new Set()
+            type: "decl",
+            kind,
+            id,
+            name,
+            sec: currentSec,
+            order: order++,
+            explicitUses,
+            hasProof: false,
+            rawBody: bodyLines.join("\n"),
+            deps: new Set(),
+            usedBy: new Set()
           };
           dict[id] = decl;
           lastDeclId = id;
@@ -1348,20 +2228,53 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
         continue;
       }
 
-      if (line.trim().startsWith("$$") && line.trim().endsWith("$$") && line.trim().length > 4) {
-        nodes.push({ type: "mathBlock", sec: currentSec, tex: line.trim().slice(2, -2).trim() }); i++; continue;
+      if (trimmed.startsWith("$$") && trimmed.endsWith("$$") && trimmed.length > 4) {
+        nodes.push({ type: "mathBlock", sec: currentSec, tex: trimmed.slice(2, -2).trim() });
+        i++; continue;
+      }
+
+      if (/^[-*]\s+/.test(trimmed)) {
+        const lLines = [];
+        while (i < lines.length && (/^\s*[-*]\s+/.test(lines[i]) || (lLines.length > 0 && /^\s{2,}/.test(lines[i]) && lines[i].trim()))) {
+          lLines.push(lines[i]);
+          i++;
+        }
+        nodes.push({ type: "list", sec: currentSec, rawBody: lLines.join("\n"), orderSeen: order });
+        continue;
+      }
+
+      if (/^\d+\.\s+/.test(trimmed)) {
+        const lLines = [];
+        while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+          lLines.push(lines[i]);
+          i++;
+        }
+        nodes.push({ type: "olist", sec: currentSec, rawBody: lLines.join("\n"), orderSeen: order });
+        continue;
       }
 
       const pLines = [];
-      while (i < lines.length && lines[i].trim() && !/^(#|:::|>|---|\||\$\$|```|[-*]\s|\d+\.\s)/.test(lines[i].trim())) {
-        pLines.push(lines[i]); i++;
+      while (
+        i < lines.length &&
+        lines[i].trim() &&
+        !/^(#|:::|>|---|\||\$\$|```|[-*]\s|\d+\.\s)/.test(lines[i].trim())
+      ) {
+        pLines.push(lines[i]);
+        i++;
       }
-      if (pLines.length) nodes.push({ type: "p", sec: currentSec, text: pLines.join(" "), orderSeen: order });
-      else i++;
+      if (pLines.length) {
+        nodes.push({ type: "p", sec: currentSec, text: pLines.join(" "), orderSeen: order });
+      } else {
+        i++;
+      }
     }
+
     return { nodes, dict };
   }
 
+  /* ==========================================================================
+     4. DAG Analyzer (Full-Document Scan, @ref:ID Exclusion, Self-Loop Check)
+     ========================================================================== */
   const REF_HEAD_RE = /@(ref:)?([A-Za-z0-9_.]+)/g;
 
   function collectRefs(text) {
@@ -1386,13 +2299,13 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
         if (!dict[refId]) {
           errors.push(`未定義参照 (@ref:, ${sourceLabel}): ${target.id} が未定義の @ref:${refId} を参照しています`);
         } else if (dict[refId].order >= target.order && refId !== target.id) {
-          forwardMentions.push(`予告参照 (${target.id}): @ref:${refId} (${dict[refId].sec})`);
+          forwardMentions.push(`予告参照 (${target.id}): @ref:${refId} (${dict[refId].sec}節)`);
         }
         return;
       }
       if (refId === target.id) {
         if (sourceLabel === "証明" || sourceLabel === "proof uses") {
-          errors.push(`自己参照 (${sourceLabel}): ${target.id} が自身の証明内で @${refId} を参照しています`);
+          errors.push(`循環依存（証明内の自己参照）: ${target.id} → ${refId}`);
         }
         return;
       }
@@ -1402,7 +2315,7 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
         target.deps.add(refId);
         dict[refId].usedBy.add(target.id);
         if (dict[refId].order >= target.order) {
-          errors.push(`前方/循環参照 (${sourceLabel}): ${target.id} (${target.sec}) が後出の @${refId} (${dict[refId].sec}) を参照しています`);
+          errors.push(`前方/循環参照 (${sourceLabel}): ${target.id} (${target.sec}節) が後出の @${refId} (${dict[refId].sec}節) を参照しています`);
         }
       }
     }
@@ -1423,7 +2336,7 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
           if (!dict[refId]) {
             errors.push(`未定義参照 (本文 ${n.sec || "冒頭"}): @${refObj.nonDep ? "ref:" : ""}${refId} は未定義です`);
           } else if (n.orderSeen !== undefined && dict[refId].order >= n.orderSeen) {
-            forwardMentions.push(`予告参照 (${n.sec || "冒頭"}): @${refObj.nonDep ? "ref:" : ""}${refId} (${dict[refId].sec})`);
+            forwardMentions.push(`予告参照 (${n.sec || "冒頭"}): @${refObj.nonDep ? "ref:" : ""}${refId} (${dict[refId].sec}節)`);
           }
         });
       }
@@ -1432,20 +2345,33 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     return { errors, forwardMentions, totalDecls: Object.keys(dict).length, totalRefs };
   }
 
+  /* ==========================================================================
+     5. Rich Inline Renderer (Math-Protected, Balanced Bracket Scanner)
+     ========================================================================== */
   function renderRich(text, dict) {
     const frag = document.createDocumentFragment();
     let i = 0;
     let buf = "";
-    const flush = () => { if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ""; } };
+    const flush = () => {
+      if (buf) {
+        frag.appendChild(document.createTextNode(buf));
+        buf = "";
+      }
+    };
 
     while (i < text.length) {
       const ch = text[i];
 
       if (ch === "$") {
-        const end = text.indexOf("$", i + 1);
-        if (end !== -1) {
+        let end = i + 1;
+        while (end < text.length) {
+          if (text[end] === "\\" && end + 1 < text.length) { end += 2; continue; }
+          if (text[end] === "$") break;
+          end++;
+        }
+        if (end < text.length && text[end] === "$") {
           flush();
-          frag.appendChild(renderMath(text.slice(i + 1, end), false));
+          frag.appendChild(texToMathML(text.slice(i + 1, end), false));
           i = end + 1;
           continue;
         }
@@ -1459,6 +2385,18 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
           st.appendChild(renderRich(text.slice(i + 2, end), dict));
           frag.appendChild(st);
           i = end + 2;
+          continue;
+        }
+      }
+
+      if (ch === "*" && text[i + 1] !== "*" && text[i + 1] !== " ") {
+        const end = text.indexOf("*", i + 1);
+        if (end !== -1 && text[end - 1] !== " ") {
+          flush();
+          const em = document.createElement("em");
+          em.appendChild(renderRich(text.slice(i + 1, end), dict));
+          frag.appendChild(em);
+          i = end + 1;
           continue;
         }
       }
@@ -1496,7 +2434,6 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
           btn.type = "button";
           btn.className = info ? "ref-link" : "ref-link broken";
           btn.dataset.ref = id;
-          btn.setAttribute("aria-expanded", "false");
           btn.appendChild(renderRich(override || (info ? info.name : `@${id}`), dict));
           frag.appendChild(btn);
           if (note !== null) {
@@ -1516,11 +2453,20 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     return frag;
   }
 
+  /* ==========================================================================
+     6. Table, List, Calc Grid & Body Block Renderers
+     ========================================================================== */
   function renderTable(rawLines, dict) {
-    const tbl = document.createElement("table"); tbl.className = "clean-table";
+    const wrap = document.createElement("div");
+    wrap.className = "table-wrap";
+    const tbl = document.createElement("table");
+    tbl.className = "clean-table";
     const parseRow = (l) => l.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
     const headers = parseRow(rawLines[0]);
-    const aligns = rawLines[1] ? parseRow(rawLines[1]).map((a) => a.startsWith(":") && a.endsWith(":") ? "center" : a.endsWith(":") ? "right" : "left") : [];
+    const aligns = rawLines[1]
+      ? parseRow(rawLines[1]).map((a) => (a.startsWith(":") && a.endsWith(":") ? "center" : a.endsWith(":") ? "right" : "left"))
+      : [];
+
     const thead = document.createElement("thead");
     const trH = document.createElement("tr");
     headers.forEach((h, idx) => {
@@ -1529,7 +2475,9 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
       th.appendChild(renderRich(h, dict));
       trH.appendChild(th);
     });
-    thead.appendChild(trH); tbl.appendChild(thead);
+    thead.appendChild(trH);
+    tbl.appendChild(thead);
+
     const tbody = document.createElement("tbody");
     for (let r = 2; r < rawLines.length; r++) {
       const tr = document.createElement("tr");
@@ -1542,113 +2490,61 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
       tbody.appendChild(tr);
     }
     tbl.appendChild(tbody);
-    return tbl;
-  }
-
-  function renderBodyBlocks(rawBody, dict, stepState = null) {
-    const frag = document.createDocumentFragment();
-    const lines = rawBody.split("\n");
-    let i = 0;
-
-    const attachInterBlockStep = (el) => {
-      if (stepState && stepState.seenCalc) {
-        if (!stepState.interStepAllocated) {
-          stepState.idx++;
-          stepState.interStepAllocated = true;
-        }
-        el.dataset.step = String(stepState.idx);
-      }
-      return el;
-    };
-
-    while (i < lines.length) {
-      const line = lines[i].trim();
-      if (!line) { i++; continue; }
-
-      if (line.startsWith("$$") && line.endsWith("$$") && line.length > 4) {
-        const tex = line.slice(2, -2).trim();
-        const node = tex.includes("\\frac") ? renderFracRules(tex) : renderMath(tex, true);
-        frag.appendChild(attachInterBlockStep(node));
-        i++; continue;
-      }
-
-      if (line === "```calc") {
-        const calcLines = []; i++;
-        while (i < lines.length && lines[i].trim() !== "```") { calcLines.push(lines[i]); i++; }
-        i++;
-        if (stepState) {
-          if (stepState.seenCalc && !stepState.interStepAllocated) {
-            stepState.idx++;
-          }
-          stepState.interStepAllocated = false;
-        }
-        frag.appendChild(renderCalcGrid(calcLines, dict, stepState || { idx: 0 }));
-        if (stepState) stepState.seenCalc = true;
-        continue;
-      }
-
-      if (line.startsWith("|") && i + 1 < lines.length && lines[i + 1].trim().startsWith("|")) {
-        const tLines = [];
-        while (i < lines.length && lines[i].trim().startsWith("|")) { tLines.push(lines[i].trim()); i++; }
-        frag.appendChild(attachInterBlockStep(renderTable(tLines, dict)));
-        continue;
-      }
-
-      if (/^-\s+/.test(line)) {
-        const ul = document.createElement("ul");
-        while (i < lines.length && /^-\s+/.test(lines[i].trim())) {
-          const li = document.createElement("li");
-          li.appendChild(renderRich(lines[i].trim().replace(/^-\s+/, ""), dict));
-          ul.appendChild(li); i++;
-        }
-        frag.appendChild(attachInterBlockStep(ul)); continue;
-      }
-
-      if (/^\d+\.\s+/.test(line)) {
-        const ol = document.createElement("ol");
-        while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
-          const li = document.createElement("li");
-          li.appendChild(renderRich(lines[i].trim().replace(/^\d+\.\s+/, ""), dict));
-          ol.appendChild(li); i++;
-        }
-        frag.appendChild(attachInterBlockStep(ol)); continue;
-      }
-
-      const p = document.createElement("p");
-      p.appendChild(renderRich(line, dict));
-      frag.appendChild(attachInterBlockStep(p));
-      i++;
-    }
-    return frag;
+    wrap.appendChild(tbl);
+    return wrap;
   }
 
   function renderCalcGrid(calcLines, dict, stepState) {
-    const grid = document.createElement("div"); grid.className = "calc-grid";
-    const STEP_MAP = { "<=>": "⇔", "=>": "⇒", "<=": "⇐", "=": "=" };
+    const grid = document.createElement("div");
+    grid.className = "calc-grid";
+    const STEP_MAP = { "<=>": "\\Leftrightarrow", "=>": "\\Rightarrow", "<=": "\\Leftarrow", "=": "=" };
     let i = 0;
+
     while (i < calcLines.length) {
       const raw = calcLines[i].trim();
       if (!raw) { i++; continue; }
+
       const stepMatch = raw.match(/^(<=>|=>|<=|=)\s*\|\s*(.*)$/);
       if (stepMatch) {
-        stepState.idx++;
-        const rel = document.createElement("div"); rel.className = "calc-rel"; rel.dataset.step = String(stepState.idx);
-        rel.appendChild(renderMath(STEP_MAP[stepMatch[1]], false));
+        stepState.count++;
+        const hintStep = stepState.count;
+        const rel = document.createElement("div");
+        rel.className = "calc-rel";
+        rel.dataset.step = String(hintStep);
+        rel.dataset.stepKind = "hint";
+        rel.appendChild(texToMathML(STEP_MAP[stepMatch[1]], false));
+
         const hintParts = [stepMatch[2]];
         while (i + 1 < calcLines.length && /^\s*\|/.test(calcLines[i + 1])) {
-          i++; hintParts.push(calcLines[i].replace(/^\s*\|\s*/, ""));
+          i++;
+          hintParts.push(calcLines[i].replace(/^\s*\|\s*/, ""));
         }
-        const hint = document.createElement("div"); hint.className = "calc-hint"; hint.dataset.step = String(stepState.idx);
-        const inner = document.createElement("div"); inner.className = "calc-hint-inner";
+        const hint = document.createElement("div");
+        hint.className = "calc-hint";
+        hint.dataset.step = String(hintStep);
+        hint.dataset.stepKind = "hint";
+
+        const inner = document.createElement("div");
+        inner.className = "calc-hint-inner";
         inner.appendChild(renderRich(hintParts.join(" "), dict));
         hint.appendChild(inner);
         grid.append(rel, hint);
       } else {
+        const isFirstRowOfFirstCalc = !stepState.seenCalc && grid.children.length === 0;
+        if (!isFirstRowOfFirstCalc) {
+          stepState.count++;
+        }
+        const exprStep = stepState.count;
         const [exprPart, annotPart] = raw.split(/\s+--\s+/);
-        const expr = document.createElement("div"); expr.className = "calc-expr"; expr.dataset.step = String(stepState.idx);
-        expr.appendChild(renderMath(exprPart.trim(), false));
+        const expr = document.createElement("div");
+        expr.className = "calc-expr";
+        expr.dataset.step = String(exprStep);
+        expr.dataset.stepKind = "expr";
+        expr.appendChild(texToMathML(exprPart.trim(), false));
+
         if (annotPart) {
-          const an = document.createElement("span"); an.className = "end-annot";
+          const an = document.createElement("span");
+          an.className = "end-annot";
           an.append(document.createTextNode("—— "), renderRich(annotPart.trim(), dict));
           expr.appendChild(an);
         }
@@ -1659,6 +2555,102 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     return grid;
   }
 
+  function renderBodyBlocks(rawBody, dict, stepState = null) {
+    const frag = document.createDocumentFragment();
+    const lines = rawBody.split("\n");
+    let i = 0;
+
+    const attachInterStep = (el) => {
+      if (stepState && stepState.seenCalc) {
+        stepState.count++;
+        el.dataset.step = String(stepState.count);
+        el.dataset.stepKind = "prose";
+      }
+      return el;
+    };
+
+    while (i < lines.length) {
+      const line = lines[i];
+      const trimmed = line.trim();
+      if (!trimmed) { i++; continue; }
+
+      if (trimmed.startsWith("$$") && trimmed.endsWith("$$") && trimmed.length > 4) {
+        const tex = trimmed.slice(2, -2).trim();
+        frag.appendChild(attachInterStep(texToMathML(tex, true)));
+        i++; continue;
+      }
+
+      if (trimmed === "```calc") {
+        const calcLines = [];
+        i++;
+        while (i < lines.length && lines[i].trim() !== "```") {
+          calcLines.push(lines[i]);
+          i++;
+        }
+        i++;
+        frag.appendChild(renderCalcGrid(calcLines, dict, stepState || { count: 0, seenCalc: false }));
+        if (stepState) stepState.seenCalc = true;
+        continue;
+      }
+
+      if (trimmed.startsWith("|") && i + 1 < lines.length && lines[i + 1].trim().startsWith("|")) {
+        const tLines = [];
+        while (i < lines.length && lines[i].trim().startsWith("|")) {
+          tLines.push(lines[i].trim());
+          i++;
+        }
+        frag.appendChild(attachInterStep(renderTable(tLines, dict)));
+        continue;
+      }
+
+      if (/^[-*]\s+/.test(trimmed)) {
+        const ul = document.createElement("ul");
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+          const indent = lines[i].match(/^(\s*)/)[1].length;
+          const content = lines[i].trim().replace(/^[-*]\s+/, "");
+          if (indent >= 2 && ul.lastElementChild) {
+            let subUl = ul.lastElementChild.querySelector(":scope > ul");
+            if (!subUl) {
+              subUl = document.createElement("ul");
+              ul.lastElementChild.appendChild(subUl);
+            }
+            const subLi = document.createElement("li");
+            subLi.appendChild(renderRich(content, dict));
+            subUl.appendChild(subLi);
+          } else {
+            const li = document.createElement("li");
+            li.appendChild(renderRich(content, dict));
+            ul.appendChild(li);
+          }
+          i++;
+        }
+        frag.appendChild(attachInterStep(ul));
+        continue;
+      }
+
+      if (/^\d+\.\s+/.test(trimmed)) {
+        const ol = document.createElement("ol");
+        while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+          const li = document.createElement("li");
+          li.appendChild(renderRich(lines[i].trim().replace(/^\d+\.\s+/, ""), dict));
+          ol.appendChild(li);
+          i++;
+        }
+        frag.appendChild(attachInterStep(ol));
+        continue;
+      }
+
+      const p = document.createElement("p");
+      p.appendChild(renderRich(trimmed, dict));
+      frag.appendChild(attachInterStep(p));
+      i++;
+    }
+    return frag;
+  }
+
+  /* ==========================================================================
+     7. Compile & Render Full Chapter
+     ========================================================================== */
   const src = document.getElementById("dsl-source").textContent;
   const { nodes, dict } = parseDSL(src);
   const report = analyzeDAG(nodes, dict);
@@ -1668,70 +2660,130 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
 
   nodes.forEach((n) => {
     if (n.type === "h1") {
-      const h1 = document.createElement("h1"); h1.appendChild(renderRich(n.text, dict)); root.appendChild(h1);
+      const h1 = document.createElement("h1");
+      h1.appendChild(renderRich(n.text, dict));
+      root.appendChild(h1);
     } else if (n.type === "h2") {
-      const h2 = document.createElement("h2"); h2.id = n.id; h2.appendChild(renderRich(n.title, dict)); root.appendChild(h2);
-      const li = document.createElement("li"); const a = document.createElement("a"); a.href = `#${n.id}`;
-      a.appendChild(renderRich(n.title, dict)); li.appendChild(a); tocList.appendChild(li);
+      const h2 = document.createElement("h2");
+      h2.id = n.id;
+      h2.appendChild(renderRich(n.title, dict));
+      root.appendChild(h2);
+
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = `#${n.id}`;
+      a.appendChild(renderRich(n.title, dict));
+      a.addEventListener("click", () => tocPanel.classList.remove("open"));
+      li.appendChild(a);
+      tocList.appendChild(li);
     } else if (n.type === "h3") {
-      const h3 = document.createElement("h3"); h3.appendChild(renderRich(n.text, dict)); root.appendChild(h3);
+      const h3 = document.createElement("h3");
+      h3.appendChild(renderRich(n.text, dict));
+      root.appendChild(h3);
     } else if (n.type === "p") {
-      const p = document.createElement("p"); p.appendChild(renderRich(n.text, dict)); root.appendChild(p);
-      const d = document.createElement("div"); d.className = "ref-drawer"; root.appendChild(d);
+      const p = document.createElement("p");
+      p.appendChild(renderRich(n.text, dict));
+      root.appendChild(p);
     } else if (n.type === "mathBlock") {
-      root.appendChild(renderMath(n.tex, true));
+      root.appendChild(texToMathML(n.tex, true));
     } else if (n.type === "table") {
       root.appendChild(renderTable(n.rawLines, dict));
+    } else if (n.type === "list" || n.type === "olist") {
+      root.appendChild(renderBodyBlocks(n.rawBody, dict));
     } else if (n.type === "quote") {
-      const bq = document.createElement("blockquote"); bq.appendChild(renderBodyBlocks(n.rawBody, dict));
-      const d = document.createElement("div"); d.className = "ref-drawer"; bq.appendChild(d);
+      const bq = document.createElement("blockquote");
+      bq.appendChild(renderBodyBlocks(n.rawBody, dict));
       root.appendChild(bq);
     } else if (n.type === "decl") {
-      const div = document.createElement("div"); div.className = "statement"; div.id = `decl-${n.id}`;
-      const head = document.createElement("div"); head.className = "statement-head";
-      const k = document.createElement("span"); k.className = "statement-kind"; k.textContent = KIND_LABELS[n.kind] || n.kind;
-      const nm = document.createElement("span"); nm.className = "statement-name"; nm.appendChild(renderRich(n.name, dict));
-      const sid = document.createElement("span"); sid.className = "stable-id"; sid.textContent = `[${n.id}]`;
+      const div = document.createElement("div");
+      div.className = "statement";
+      div.dataset.kind = n.kind;
+      div.id = `decl-${n.id}`;
+
+      const head = document.createElement("div");
+      head.className = "statement-head";
+      const k = document.createElement("span");
+      k.className = "statement-kind";
+      k.textContent = KIND_LABELS[n.kind] || n.kind;
+      const nm = document.createElement("span");
+      nm.className = "statement-name";
+      nm.appendChild(renderRich(n.name, dict));
+      const sid = document.createElement("span");
+      sid.className = "stable-id";
+      sid.textContent = `[${n.id}]`;
       head.append(k, nm, sid);
-      const body = document.createElement("div"); body.className = "statement-body";
+
+      if (n.kind === "meta" && !n.hasProof) {
+        const tag = document.createElement("span");
+        tag.className = "meta-appendix-tag";
+        tag.textContent = "証明は付録 A1";
+        head.appendChild(tag);
+      }
+
+      const body = document.createElement("div");
+      body.className = "statement-body";
       body.appendChild(renderBodyBlocks(n.rawBody, dict));
-      const drawer = document.createElement("div"); drawer.className = "ref-drawer";
-      div.append(head, body, drawer);
+
+      div.append(head, body);
       root.appendChild(div);
     } else if (n.type === "proof") {
-      const wrap = document.createElement("div"); wrap.className = "proof-block";
+      const wrap = document.createElement("div");
+      wrap.className = "proof-block";
       const hasCalc = n.rawBody.includes("```calc");
-      const bar = document.createElement("div"); bar.className = "proof-bar";
-      const lbl = document.createElement("span"); lbl.className = "proof-label"; lbl.textContent = "証明";
+
+      const bar = document.createElement("div");
+      bar.className = "proof-bar";
+      const lbl = document.createElement("span");
+      lbl.className = "proof-label";
+      lbl.textContent = "証明";
       bar.appendChild(lbl);
+
       if (hasCalc) {
-        const ctrls = document.createElement("div"); ctrls.className = "proof-controls";
-        ctrls.innerHTML = `<button type="button" class="text-btn" data-local-hints>ヒント隠す</button><button type="button" class="text-btn" data-local-steps>ステップ演習</button>`;
+        const ctrls = document.createElement("div");
+        ctrls.className = "proof-controls";
+        ctrls.innerHTML = `<button type="button" class="text-btn" data-local-steps>演習開始 / 全表示</button>`;
         bar.appendChild(ctrls);
       }
+
       wrap.appendChild(bar);
-      wrap.appendChild(renderBodyBlocks(n.rawBody, dict, hasCalc ? { idx: 0, seenCalc: false, interStepAllocated: false } : null));
+      const stepState = hasCalc ? { count: 0, seenCalc: false } : null;
+      wrap.appendChild(renderBodyBlocks(n.rawBody, dict, stepState));
+
       if (hasCalc) {
-        const sb = document.createElement("div"); sb.className = "step-bar";
-        sb.innerHTML = `<span class="step-status"></span><div><button type="button" class="step-btn" data-step-next>次のステップ</button> <button type="button" class="text-btn" data-step-all>すべて表示</button></div>`;
+        const sb = document.createElement("div");
+        sb.className = "step-bar";
+        sb.innerHTML = `
+          <span class="step-status"></span>
+          <div class="step-actions">
+            <button type="button" class="step-btn" data-step-hint>次のヒント</button>
+            <button type="button" class="step-btn" data-step-next>次の式（1ステップ）</button>
+            <button type="button" class="text-btn" data-step-reset>リセット</button>
+          </div>`;
         wrap.appendChild(sb);
       }
-      const end = document.createElement("div"); end.className = "proof-end";
+
+      const end = document.createElement("div");
+      end.className = "proof-end";
       end.innerHTML = `<span class="qed">□</span>`;
-      const drawer = document.createElement("div"); drawer.className = "ref-drawer";
-      wrap.append(end, drawer);
+      wrap.appendChild(end);
       root.appendChild(wrap);
     }
   });
 
+  /* ==========================================================================
+     8. DAG Report Badge & Popover
+     ========================================================================== */
   const dagBtn = document.getElementById("dagReportBtn");
   const dagPanel = document.getElementById("dagPanel");
   const dagBody = document.getElementById("dagReportBody");
+
   if (report.errors.length === 0) {
     dagBtn.textContent = `DAG OK (${report.totalDecls}件)`;
-    let html = `<p style="color:var(--ok);margin:0;">全文書の未定義参照・前方依存・循環依存は 0 件です。</p><p style="margin:0.4rem 0 0;font-size:0.82rem;">宣言ブロック: ${report.totalDecls} 件 ／ 全文参照: ${report.totalRefs} 件</p>`;
+    let html = `<p style="color:var(--ok);margin:0;font-weight:600;">全文書の未定義参照・前方依存・循環依存は 0 件です。</p>
+      <p style="margin:0.45rem 0 0;font-size:0.82rem;">宣言ブロック: ${report.totalDecls} 件 ／ 全文参照: ${report.totalRefs} 件</p>`;
     if (report.forwardMentions.length > 0) {
-      html += `<p style="margin:0.5rem 0 0.2rem;font-size:0.78rem;color:var(--muted);">本文・解説内の予告参照 (${report.forwardMentions.length}件):</p><ul style="margin:0;padding-left:1.2rem;font-size:0.78rem;color:var(--muted);">${report.forwardMentions.map((f) => `<li>${f}</li>`).join("")}</ul>`;
+      html += `<p style="margin:0.65rem 0 0.25rem;font-size:0.78rem;color:var(--muted);">本文・非依存参照内の予告参照 (${report.forwardMentions.length}件):</p>
+        <ul style="margin:0;padding-left:1.2rem;font-size:0.78rem;color:var(--muted);">${report.forwardMentions.map((f) => `<li>${f}</li>`).join("")}</ul>`;
     }
     dagBody.innerHTML = html;
   } else {
@@ -1740,118 +2792,258 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     dagBody.innerHTML = `<ul style="margin:0;padding-left:1.2rem;color:var(--warn);font-size:0.82rem;">${report.errors.map((e) => `<li>${e}</li>`).join("")}</ul>`;
   }
 
-  function findDrawer(link) {
-    const inDrawer = link.closest(".ref-drawer");
-    if (inDrawer) return inDrawer;
-    const block = link.closest(".proof-block, .statement, blockquote");
-    if (block) return block.querySelector(":scope > .ref-drawer");
-    const p = link.closest("p");
-    if (p && p.nextElementSibling?.classList.contains("ref-drawer")) return p.nextElementSibling;
-    return null;
+  /* ==========================================================================
+     9. Interactive Reference Drawer (with Chained Navigation & Back History)
+     ========================================================================== */
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const refDrawer = document.getElementById("refDrawer");
+  const drawerBody = document.getElementById("drawerBody");
+  const drawerBackBtn = document.getElementById("drawerBackBtn");
+  const drawerJumpBtn = document.getElementById("drawerJumpBtn");
+  const drawerCloseBtn = document.getElementById("drawerCloseBtn");
+
+  const drawerHistory = [];
+  let currentDrawerId = null;
+
+  function renderDrawerContent(id) {
+    const info = dict[id];
+    if (!info) return;
+    currentDrawerId = id;
+    drawerBackBtn.disabled = drawerHistory.length === 0;
+    drawerBody.innerHTML = "";
+
+    const head = document.createElement("div");
+    head.className = "statement-head";
+    const kindBadge = document.createElement("span");
+    kindBadge.className = "statement-kind";
+    kindBadge.textContent = KIND_LABELS[info.kind] || info.kind;
+    const titleEl = document.createElement("span");
+    titleEl.className = "statement-name";
+    titleEl.appendChild(renderRich(info.name, dict));
+    const secEl = document.createElement("span");
+    secEl.style.cssText = "font-size:0.78rem;color:var(--muted);";
+    secEl.textContent = `(${info.sec}節 / ${info.id})`;
+    head.append(kindBadge, titleEl, secEl);
+
+    if (info.kind === "meta" && !info.hasProof) {
+      const tag = document.createElement("span");
+      tag.className = "meta-appendix-tag";
+      tag.textContent = "証明は付録 A1";
+      head.appendChild(tag);
+    }
+
+    const bodyWrap = document.createElement("div");
+    bodyWrap.style.marginTop = "0.65rem";
+    bodyWrap.appendChild(renderBodyBlocks(info.rawBody, dict));
+
+    const depsSec = document.createElement("div");
+    depsSec.className = "drawer-section";
+    const depsTitle = document.createElement("p");
+    depsTitle.className = "drawer-section-title";
+    depsTitle.textContent = "前提とする法則";
+    depsSec.appendChild(depsTitle);
+
+    if (info.deps.size === 0) {
+      const p = document.createElement("p");
+      p.style.cssText = "margin:0;font-size:0.86rem;color:var(--muted);";
+      p.textContent = EMPTY_DEPS_LABEL[info.kind] || "前提なし";
+      depsSec.appendChild(p);
+    } else {
+      const list = document.createElement("div");
+      list.className = "chip-list";
+      Array.from(info.deps).forEach((d) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "dep-chip";
+        chip.appendChild(renderRich(dict[d].name, dict));
+        chip.addEventListener("click", () => openDrawer(d, true));
+        list.appendChild(chip);
+      });
+      depsSec.appendChild(list);
+    }
+
+    const usedSec = document.createElement("div");
+    usedSec.className = "drawer-section";
+    const usedTitle = document.createElement("p");
+    usedTitle.className = "drawer-section-title";
+    usedTitle.textContent = "この法則を参照している項目";
+    usedSec.appendChild(usedTitle);
+
+    if (info.usedBy.size === 0) {
+      const p = document.createElement("p");
+      p.style.cssText = "margin:0;font-size:0.86rem;color:var(--muted);";
+      p.textContent = "第1章内での直接の参照なし";
+      usedSec.appendChild(p);
+    } else {
+      const list = document.createElement("div");
+      list.className = "chip-list";
+      Array.from(info.usedBy).forEach((u) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "dep-chip";
+        chip.appendChild(renderRich(dict[u].name, dict));
+        chip.addEventListener("click", () => openDrawer(u, true));
+        list.appendChild(chip);
+      });
+      usedSec.appendChild(list);
+    }
+
+    drawerBody.append(head, bodyWrap, depsSec, usedSec);
   }
+
+  function openDrawer(id, pushHistory = false) {
+    if (!dict[id]) return;
+    if (pushHistory && currentDrawerId && currentDrawerId !== id) {
+      drawerHistory.push(currentDrawerId);
+    } else if (!pushHistory) {
+      drawerHistory.length = 0;
+    }
+    renderDrawerContent(id);
+    drawerBackdrop.classList.add("open");
+    refDrawer.classList.add("open");
+  }
+
+  function closeDrawer() {
+    drawerBackdrop.classList.remove("open");
+    refDrawer.classList.remove("open");
+    currentDrawerId = null;
+    drawerHistory.length = 0;
+  }
+
+  drawerBackBtn.addEventListener("click", () => {
+    if (drawerHistory.length > 0) {
+      renderDrawerContent(drawerHistory.pop());
+    }
+  });
+  drawerJumpBtn.addEventListener("click", () => {
+    if (!currentDrawerId) return;
+    const targetEl = document.getElementById(`decl-${currentDrawerId}`);
+    closeDrawer();
+    if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  drawerCloseBtn.addEventListener("click", closeDrawer);
+  drawerBackdrop.addEventListener("click", closeDrawer);
 
   document.addEventListener("click", (e) => {
     const link = e.target.closest(".ref-link");
     if (!link) return;
     e.stopPropagation();
     const id = link.dataset.ref;
-    const info = dict[id];
-    const container = findDrawer(link);
-    if (!info || !container) return;
-
-    const existing = container.querySelector(`.ref-entry[data-id="${id}"]`);
-    if (existing) { existing.remove(); link.setAttribute("aria-expanded", "false"); return; }
-
-    const entry = document.createElement("div"); entry.className = "ref-entry"; entry.dataset.id = id;
-    const head = document.createElement("div"); head.className = "ref-entry-head";
-    const title = document.createElement("span"); title.className = "ref-entry-title";
-    title.append(document.createTextNode(`${KIND_LABELS[info.kind] || info.kind}：`), renderRich(info.name, dict));
-    const sid = document.createElement("span"); sid.className = "stable-id"; sid.textContent = `[${id}]`;
-    const sec = document.createElement("span"); sec.style.cssText = "font-size:0.75rem;color:var(--muted);margin-left:0.5em;"; sec.textContent = `(${info.sec}節)`;
-    title.append(sid, sec);
-    const close = document.createElement("button"); close.type = "button"; close.className = "ref-close"; close.textContent = "×";
-    close.addEventListener("click", () => { entry.remove(); link.setAttribute("aria-expanded", "false"); });
-    head.append(title, close);
-    entry.appendChild(head);
-    entry.appendChild(renderBodyBlocks(info.rawBody, dict));
-
-    const depsP = document.createElement("p"); depsP.className = "ref-entry-deps";
-    if (info.deps.size === 0) {
-      depsP.textContent = `前提とする法則：${EMPTY_DEPS_LABEL[info.kind] || "前提なし"}`;
-    } else {
-      depsP.appendChild(document.createTextNode("前提とする法則："));
-      Array.from(info.deps).forEach((d, idx) => {
-        if (idx > 0) depsP.appendChild(document.createTextNode("、"));
-        const b = document.createElement("button"); b.type = "button"; b.className = "ref-link"; b.dataset.ref = d;
-        b.appendChild(renderRich(dict[d].name, dict)); depsP.appendChild(b);
-      });
-      if (info.kind === "meta" && !info.hasProof) {
-        depsP.appendChild(document.createTextNode("（証明は付録 A1）"));
-      }
-    }
-    entry.appendChild(depsP);
-    container.appendChild(entry);
-    link.setAttribute("aria-expanded", "true");
+    if (dict[id]) openDrawer(id, refDrawer.classList.contains("open"));
   });
 
+  /* ==========================================================================
+     10. Multi-calc Step Exercise Mode
+     ========================================================================== */
   function syncSteps(block) {
     const isSteps = block.classList.contains("mode-steps");
-    const cur = Number(block.dataset.curStep || 0), max = Number(block.dataset.maxStep || 0);
-    block.querySelectorAll("[data-step]").forEach((el) => el.classList.toggle("step-masked", isSteps && Number(el.dataset.step) > cur));
-    const st = block.querySelector(".step-status"), nb = block.querySelector("[data-step-next]");
+    const cur = Number(block.dataset.curStep || 0);
+    const max = Number(block.dataset.maxStep || 0);
+    block.querySelectorAll("[data-step]").forEach((el) => {
+      el.classList.toggle("step-masked", isSteps && Number(el.dataset.step) > cur);
+    });
+    const st = block.querySelector(".step-status");
+    const hb = block.querySelector("[data-step-hint]");
+    const nb = block.querySelector("[data-step-next]");
     if (st) st.textContent = `ステップ ${cur} / ${max}`;
+    if (hb) hb.disabled = cur >= max;
     if (nb) nb.disabled = cur >= max;
   }
-  function setHints(block, hide) {
-    block.classList.toggle("mode-hints", hide);
-    block.querySelector("[data-local-hints]")?.classList.toggle("active", hide);
-    block.querySelectorAll(".calc-hint").forEach((h) => h.classList.remove("revealed"));
-  }
+
   function setSteps(block, enable) {
     block.classList.toggle("mode-steps", enable);
     block.querySelector("[data-local-steps]")?.classList.toggle("active", enable);
     const max = Math.max(0, ...Array.from(block.querySelectorAll("[data-step]")).map((el) => Number(el.dataset.step)));
-    block.dataset.maxStep = String(max); block.dataset.curStep = enable ? "0" : String(max);
+    block.dataset.maxStep = String(max);
+    block.dataset.curStep = enable ? "0" : String(max);
     syncSteps(block);
   }
 
   document.querySelectorAll(".proof-block").forEach((block) => {
     if (!block.querySelector(".calc-grid")) return;
     setSteps(block, false);
-    block.querySelector("[data-local-hints]").addEventListener("click", () => setHints(block, !block.classList.contains("mode-hints")));
-    block.querySelector("[data-local-steps]").addEventListener("click", () => setSteps(block, !block.classList.contains("mode-steps")));
-    block.querySelector("[data-step-next]").addEventListener("click", () => {
-      const c = Number(block.dataset.curStep || 0), m = Number(block.dataset.maxStep || 0);
-      if (c < m) { block.dataset.curStep = String(c + 1); syncSteps(block); }
+
+    block.querySelector("[data-local-steps]").addEventListener("click", () => {
+      setSteps(block, !block.classList.contains("mode-steps"));
     });
-    block.querySelector("[data-step-all]").addEventListener("click", () => { block.dataset.curStep = block.dataset.maxStep; syncSteps(block); });
-    block.querySelectorAll(".calc-hint").forEach((h) => h.addEventListener("click", () => { if (block.classList.contains("mode-hints")) h.classList.add("revealed"); }));
+
+    block.querySelector("[data-step-hint]").addEventListener("click", () => {
+      const c = Number(block.dataset.curStep || 0);
+      const m = Number(block.dataset.maxStep || 0);
+      if (c < m) {
+        block.dataset.curStep = String(c + 1);
+        syncSteps(block);
+      }
+    });
+
+    block.querySelector("[data-step-next]").addEventListener("click", () => {
+      let c = Number(block.dataset.curStep || 0);
+      const m = Number(block.dataset.maxStep || 0);
+      if (c >= m) return;
+      c++;
+      const nextEl = block.querySelector(`[data-step="${c}"]`);
+      if (nextEl && nextEl.dataset.stepKind === "hint" && c < m) {
+        c++;
+      }
+      block.dataset.curStep = String(c);
+      syncSteps(block);
+    });
+
+    block.querySelector("[data-step-reset]").addEventListener("click", () => {
+      block.dataset.curStep = "0";
+      syncSteps(block);
+    });
   });
 
-  const tocBtn = document.getElementById("tocToggleBtn"), tocPanel = document.getElementById("tocPanel");
-  tocBtn.addEventListener("click", (e) => { e.stopPropagation(); dagPanel.classList.remove("open"); tocPanel.classList.toggle("open"); });
-  dagBtn.addEventListener("click", (e) => { e.stopPropagation(); tocPanel.classList.remove("open"); dagPanel.classList.toggle("open"); });
+  /* ==========================================================================
+     11. Toolbar Controls (TOC, Themes, Global Steps, IDs, Print)
+     ========================================================================== */
+  const tocBtn = document.getElementById("tocToggleBtn");
+  const tocPanel = document.getElementById("tocPanel");
+
+  tocBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    dagPanel.classList.remove("open");
+    tocPanel.classList.toggle("open");
+  });
+  dagBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    tocPanel.classList.remove("open");
+    dagPanel.classList.toggle("open");
+  });
   document.addEventListener("click", (e) => {
     if (!tocPanel.contains(e.target)) tocPanel.classList.remove("open");
     if (!dagPanel.contains(e.target)) dagPanel.classList.remove("open");
   });
-  document.querySelectorAll("[data-theme-set]").forEach((btn) => btn.addEventListener("click", () => {
-    document.documentElement.dataset.theme = btn.dataset.themeSet;
-    document.querySelectorAll("[data-theme-set]").forEach((b) => b.classList.toggle("active", b === btn));
-  }));
-  document.getElementById("globalHintsToggle").addEventListener("click", (e) => {
-    const next = e.target.classList.toggle("active");
-    document.querySelectorAll(".proof-block").forEach((b) => b.querySelector(".calc-grid") && setHints(b, next));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      tocPanel.classList.remove("open");
+      dagPanel.classList.remove("open");
+      closeDrawer();
+    }
   });
+
+  document.querySelectorAll("[data-theme-set]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.documentElement.dataset.theme = btn.dataset.themeSet;
+      document.querySelectorAll("[data-theme-set]").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+
   document.getElementById("globalStepsToggle").addEventListener("click", (e) => {
     const next = e.target.classList.toggle("active");
-    document.querySelectorAll(".proof-block").forEach((b) => b.querySelector(".calc-grid") && setSteps(b, next));
+    document.querySelectorAll(".proof-block").forEach((b) => {
+      if (b.querySelector(".calc-grid")) setSteps(b, next);
+    });
   });
+
   document.getElementById("toggleIdsBtn").addEventListener("click", (e) => {
     const next = document.documentElement.dataset.showIds !== "true";
     document.documentElement.dataset.showIds = String(next);
     e.target.classList.toggle("active", next);
   });
+
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
 })();
 </script>
 </body>
