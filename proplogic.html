@@ -401,7 +401,7 @@
     "PL.ConjOverEq": { kind: "定理", sec: "1.4", name: "∧の≡への分配律", math: ["A ∧ (B ≡ C) ≡ A ∧ B ≡ A ∧ C ≡ A"], deps: ["PL.DefConj", "PL.DisjOverEq"] },
     "PL.Equan": { kind: "定理", sec: "1.4", name: "放下律（同値形）", math: ["A ∧ (A ≡ B) ≡ A ∧ B"], deps: ["PL.ConjOverEq", "PL.ConjIdem", "PL.EqCancel"] },
     "PL.XorForm": { kind: "定理", sec: "1.4", name: "非同値の標準形", math: ["A ≢ B ⇔ (A ∨ B) ∧ ¬(A ∧ B) ⇔ (A ∧ ¬B) ∨ (¬A ∧ B)"], deps: ["PL.DefConj", "PL.NegOverEq", "PL.Equan", "PL.ConjOverNeq", "PL.Absorb", "PL.DeMorgan"] },
-    "PL.EqForm": { kind: "定理", sec: "1.4", name: "同値の標準形", math: ["A ≡ B ⇔ (A ∧ B) ∨ (¬A ∧ ¬B) ⇔ A ∧ B ≢ ¬A ∧ ¬B"], deps: ["PL.XorForm", "PL.DeMorgan", "PL.NegNeq", "PL.DefConj"] },
+    "PL.EqForm": { kind: "定理", sec: "1.4", name: "同値の標準形", math: ["A ≡ B ⇔ (A ∧ B) ∨ (¬A ∧ ¬B) ⇔ A ∧ B ≢ ¬A ∧ ¬B"], deps: ["PL.XorForm", "PL.NegNeq", "PL.DoubleNeg", "PL.DeMorgan", "PL.DefConj"] },
 
     "PL.DefImp": { kind: "定義公理", sec: "1.5", name: "含意の定義", math: ["A ⇒ B ≜ A ∨ B ≡ B"], deps: [] },
     "PL.DefConseq": { kind: "定義公理", sec: "1.5", name: "帰結の定義", math: ["A ⇐ B ≜ B ⇒ A"], deps: ["PL.DefImp"] },
@@ -433,7 +433,7 @@
     "PL.RuleAssume": { kind: "技法", sec: "1.6", name: "仮定つき計算", math: ["A ⇒ B を示すには A（≡ ⊤）を局所仮定して B を示す"], deps: ["MT.Deduction", "PL.RuleTopIff"] },
     "PL.ThmLeibniz": { kind: "定理", sec: "1.6", name: "Leibniz 律", math: ["(A ≡ B) ⇒ (E[p := A] ≡ E[p := B])"], deps: ["PL.Leibniz", "MT.Deduction"] },
     "PL.Subst": { kind: "定理", sec: "1.6", name: "置換律（連言形・含意形）", math: ["(A ≡ B) ∧ E[p := A] ≡ (A ≡ B) ∧ E[p := B]", "(A ≡ B) ⇒ E[p := A] ≡ (A ≡ B) ⇒ E[p := B]"], deps: ["PL.ThmLeibniz", "PL.ImpEqConj", "PL.ImpDist", "PL.Equanimity"] },
-    "PL.RuleRAA": { kind: "導出規則", sec: "1.6", name: "背理法", math: ["Γ, ¬A ⊢ ⊥  ならば  Γ ⊢ A"], deps: ["MT.Deduction", "PL.ImpBoundary", "PL.DoubleNeg"] },
+    "PL.RuleRAA": { kind: "導出規則", sec: "1.6", name: "背理法", math: ["Γ, ¬A ⊢ ⊥  ならば  Γ ⊢ A"], deps: ["MT.Deduction", "PL.ImpBoundary", "PL.DoubleNeg", "PL.Equanimity"] },
     "PL.RuleCases": { kind: "導出規則", sec: "1.6", name: "場合分け", math: ["A ⇒ C, B ⇒ C ⊢ A ∨ B ⇒ C", "A ⇒ C, ¬A ⇒ C ⊢ C"], deps: ["PL.ImpDist", "PL.LEM", "PL.RuleMP"] },
     "MT.Indirect": { kind: "メタ定理", sec: "1.6", name: "間接含意と間接同値", math: ["Γ ⊢ A ⇒ B  ⇔  任意の X で Γ ⊢ (X ⇒ A) ⇒ (X ⇒ B)", "Γ ⊢ A ≡ B  ⇔  任意の X で Γ ⊢ (X ⇒ A) ≡ (X ⇒ B)"], deps: ["PL.RuleMono", "PL.Leibniz", "PL.ImpRefl", "PL.RuleMP", "PL.RuleImpAntiSym"] }
   };
@@ -870,7 +870,7 @@
         },
         {
           type: "calcProof", label: "証明（同値の標準形：右辺 ⇔ 左辺）",
-          pre: "第1の同値は @{PL.XorForm} に $B := ¬B$ を代入し @{PL.NegOverEq}・@{PL.DoubleNeg} を適用して得る。第2の同値は次の通り2ステップで落ちる。",
+          pre: "第1の同値は @{PL.XorForm} に $B := ¬B$ を代入し、左辺に @{PL.NegNeq}（$A ≢ ¬B ≡ A ≡ B$）、右辺に @{PL.DoubleNeg} を適用して得る。第2の同値は次の通り2ステップで落ちる。",
           start: "A ∧ B ≢ ¬A ∧ ¬B",
           steps: [
             { rel: "⇔", hint: "@{PL.DeMorgan}、@{PL.NegNeq}（$P ≢ ¬Q ≡ P ≡ Q$）", expr: "A ∧ B ≡ A ∨ B" },
@@ -1124,11 +1124,13 @@
         {
           type: "calcProof", label: "証明",
           pre: "前提 $Γ, ¬A ⊢ ⊥$ に @{MT.Deduction} を適用すると $Γ ⊢ ¬A ⇒ ⊥$ を得る。",
-          start: "A",
+          start: "¬A ⇒ ⊥",
+          startAnnot: "仮定より導出",
           steps: [
-            { rel: "⇔", hint: "@{PL.DoubleNeg}", expr: "¬¬A" },
-            { rel: "⇔", hint: "@{PL.ImpBoundary}", expr: "¬A ⇒ ⊥", annot: "仮定より導出" }
-          ]
+            { rel: "⇔", hint: "@{PL.ImpBoundary}", expr: "¬¬A" },
+            { rel: "⇔", hint: "@{PL.DoubleNeg}", expr: "A" }
+          ],
+          end: "始点行が定理なので、@{PL.Equanimity} により $Γ ⊢ A$ を得る。"
         },
         {
           type: "statement", kind: "導出規則", name: "場合分け", ids: ["PL.RuleCases"],
