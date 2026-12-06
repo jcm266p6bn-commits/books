@@ -1,76 +1,50 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="paper" data-show-ids="false">
+<html lang="ja" data-show-ids="false">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>第1章 命題計算 — 完全オフライン HTML+MathML Core プロトタイプ</title>
 <style>
   /* ==========================================================================
-     Design Tokens & Themes (Paper / Sepia / Ink)
+     Design Tokens — Scholarly Light-Mode Textbook Aesthetic
      ========================================================================== */
-  :root,
-  [data-theme="paper"] {
-    --bg: #fbfaf7;
-    --surface: #f3f1eb;
+  :root {
+    --bg: #fcfbf8;
+    --surface: #f4f1ea;
     --surface-elev: #ffffff;
-    --ink: #1c1b19;
-    --ink-soft: #46443f;
-    --muted: #76736c;
-    --hairline: #e4e1d8;
-    --hairline-strong: #cbc6b9;
-    --bar-bg: rgba(251, 250, 247, 0.96);
-    --accent: #2c4a6e;
-    --accent-soft: rgba(44, 74, 110, 0.08);
-    --ok: #2d6a4f;
-    --warn: #9d0208;
-    --warn-bg: rgba(157, 2, 8, 0.08);
-    --shadow: 0 10px 30px rgba(28, 27, 25, 0.09);
-  }
-  [data-theme="sepia"] {
-    --bg: #f4efe6;
-    --surface: #ebe4d6;
-    --surface-elev: #f8f4ec;
-    --ink: #2c241b;
-    --ink-soft: #54483b;
-    --muted: #7c6f60;
-    --hairline: #ddd4c4;
-    --hairline-strong: #c5b9a5;
-    --bar-bg: rgba(244, 239, 230, 0.96);
-    --accent: #6b4423;
-    --accent-soft: rgba(107, 68, 35, 0.09);
-    --ok: #2d6a4f;
-    --warn: #9d0208;
-    --warn-bg: rgba(157, 2, 8, 0.08);
-    --shadow: 0 10px 30px rgba(44, 36, 27, 0.11);
-  }
-  [data-theme="ink"] {
-    --bg: #151514;
-    --surface: #1f1f1d;
-    --surface-elev: #262624;
-    --ink: #e4e1da;
-    --ink-soft: #b8b4aa;
-    --muted: #8c887e;
-    --hairline: #2d2d2a;
-    --hairline-strong: #45443f;
-    --bar-bg: rgba(21, 21, 20, 0.96);
-    --accent: #8ab4f8;
-    --accent-soft: rgba(138, 180, 248, 0.12);
-    --ok: #74c69d;
-    --warn: #ff758f;
-    --warn-bg: rgba(255, 117, 143, 0.14);
-    --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+    --ink: #1e242b;
+    --ink-soft: #3c4652;
+    --muted: #5b6572;
+    --hairline: #e4dfd5;
+    --hairline-strong: #c8c1b4;
+    --bar-bg: rgba(252, 251, 248, 0.96);
+    --accent: #25548c;
+    --accent-soft: rgba(37, 84, 140, 0.08);
+    --ok: #266549;
+    --ok-bg: rgba(38, 101, 73, 0.08);
+    --warn: #a61e22;
+    --warn-bg: rgba(166, 30, 34, 0.09);
+    --caution: #8a5a00;
+    --caution-bg: rgba(138, 90, 0, 0.09);
+    --shadow: 0 12px 32px rgba(30, 36, 43, 0.11);
+    --radius: 8px;
+    --sidebar-w: 260px;
+    --topbar-h: 52px;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
-  html { font-size: 16px; scroll-behavior: smooth; scroll-padding-top: 4.2rem; }
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--topbar-h) + 1.2rem);
+  }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: "YuMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", Georgia, serif;
+    font-family: "YuMincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", Georgia, "Times New Roman", serif;
     line-height: 1.88;
     -webkit-font-smoothing: antialiased;
-    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   /* Native MathML Core Typography */
@@ -82,14 +56,17 @@
   math[display="block"] {
     display: block;
     text-align: center;
-    margin: 0.85em 0;
+    margin: 0.9em 0;
     overflow-x: auto;
-    padding: 0.15em 0;
+    padding: 0.2em 0;
   }
   .mml-unknown {
     color: var(--warn);
+    background: var(--warn-bg);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.85em;
+    padding: 0 0.25em;
+    border-radius: 3px;
   }
 
   .stable-id {
@@ -109,22 +86,26 @@
     position: sticky;
     top: 0;
     z-index: 60;
+    min-height: var(--topbar-h);
     background: var(--bar-bg);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--hairline);
-    padding: 0.5rem 1rem;
+    padding: 0.5rem 1.2rem;
+    display: flex;
+    align-items: center;
   }
   .topbar-inner {
-    max-width: 780px;
+    width: 100%;
+    max-width: 1120px;
     margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.4rem 0.9rem;
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
-    font-size: 0.78rem;
+    gap: 0.45rem 1rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif;
+    font-size: 0.8rem;
     color: var(--muted);
     position: relative;
   }
@@ -132,19 +113,19 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.5rem;
   }
   .topbar-title {
-    font-family: "YuMincho", "Hiragino Mincho ProN", serif;
-    font-size: 0.86rem;
+    font-family: "YuMincho", "Hiragino Mincho ProN", Georgia, serif;
+    font-size: 0.92rem;
     font-weight: 600;
-    color: var(--ink-soft);
+    color: var(--ink);
   }
   .text-btn {
     appearance: none;
     background: transparent;
     border: none;
-    padding: 0.3rem 0.25rem;
+    padding: 0.3rem 0.35rem;
     margin: 0;
     font-family: inherit;
     font-size: inherit;
@@ -155,127 +136,211 @@
   }
   .text-btn:hover { color: var(--ink); }
   .text-btn.active {
-    color: var(--ink);
-    border-bottom-color: var(--ink);
+    color: var(--accent);
+    border-bottom-color: var(--accent);
     font-weight: 600;
   }
   .topbar-sep { color: var(--hairline-strong); user-select: none; }
+  .mobile-toc-btn { display: none; }
+
   .dag-badge {
     font-family: inherit;
-    font-size: 0.73rem;
+    font-size: 0.74rem;
     font-weight: 600;
-    padding: 0.2rem 0.55rem;
+    padding: 0.24rem 0.65rem;
     border: 1px solid var(--ok);
     border-radius: 999px;
     cursor: pointer;
-    background: transparent;
+    background: var(--ok-bg);
     color: var(--ok);
-    transition: background-color 0.15s ease;
+    transition: opacity 0.15s ease;
   }
-  .dag-badge:hover { background: var(--surface); }
+  .dag-badge:hover { opacity: 0.85; }
+  .dag-badge.has-warn {
+    color: var(--caution);
+    border-color: var(--caution);
+    background: var(--caution-bg);
+  }
   .dag-badge.has-error {
     color: var(--warn);
     border-color: var(--warn);
     background: var(--warn-bg);
   }
 
-  /* Dropdown Popovers (TOC & DAG Report) */
+  /* Dropdown Popover for DAG Report */
   .panel-pop {
     display: none;
     position: absolute;
     top: calc(100% + 0.55rem);
-    left: 0;
-    width: min(28rem, calc(100vw - 2rem));
-    max-height: 72vh;
+    right: 0;
+    width: min(30rem, calc(100vw - 2rem));
+    max-height: 74vh;
     overflow-y: auto;
     background: var(--surface-elev);
     border: 1px solid var(--hairline-strong);
-    border-radius: 8px;
-    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius);
+    padding: 0.95rem 1.15rem;
     z-index: 70;
     box-shadow: var(--shadow);
+    color: var(--ink);
   }
   .panel-pop.open { display: block; }
-  .panel-pop.right { left: auto; right: 0; }
   .panel-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin: 0 0 0.6rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .dag-section-head {
     font-size: 0.76rem;
-    font-weight: 600;
+    font-weight: 700;
+    margin: 0.7rem 0 0.25rem;
+    color: var(--ink-soft);
+  }
+  .dag-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 0.78rem;
+    line-height: 1.55;
+  }
+  .dag-list.err { color: var(--warn); }
+  .dag-list.muted { color: var(--muted); }
+
+  /* ==========================================================================
+     Two-Column Layout: Responsive Sidebar TOC + Main Reading Column
+     ========================================================================== */
+  .page-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    gap: 2.2rem;
+    padding: 2rem 1.2rem 6.5rem;
+    align-items: start;
+  }
+
+  .toc-sidebar {
+    position: sticky;
+    top: calc(var(--topbar-h) + 1.4rem);
+    max-height: calc(100vh - var(--topbar-h) - 2.6rem);
+    overflow-y: auto;
+    padding: 0.9rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+  }
+  .toc-heading {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     color: var(--muted);
     margin: 0 0 0.55rem;
     padding-bottom: 0.35rem;
     border-bottom: 1px solid var(--hairline);
   }
-  .toc-list { list-style: none; margin: 0; padding: 0; }
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
   .toc-list a {
     display: block;
-    padding: 0.35rem 0.25rem;
+    padding: 0.36rem 0.45rem;
     color: var(--ink-soft);
     text-decoration: none;
-    font-family: "YuMincho", "Hiragino Mincho ProN", serif;
-    font-size: 0.89rem;
-    border-radius: 4px;
+    font-size: 0.87rem;
+    line-height: 1.45;
+    border-radius: 5px;
+    transition: background-color 0.14s ease, color 0.14s ease;
   }
-  .toc-list a:hover { color: var(--ink); background: var(--surface); }
+  .toc-list a:hover {
+    background: var(--surface-elev);
+    color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .page-shell {
+      grid-template-columns: 1fr;
+      padding: 1.5rem 1.1rem 5.5rem;
+    }
+    .mobile-toc-btn { display: inline-block; }
+    .toc-sidebar {
+      display: none;
+      position: fixed;
+      top: var(--topbar-h);
+      left: 0;
+      bottom: 0;
+      width: min(300px, 84vw);
+      max-height: none;
+      border-radius: 0;
+      z-index: 80;
+      box-shadow: var(--shadow);
+    }
+    .toc-sidebar.open { display: block; }
+  }
 
   /* ==========================================================================
-     Main Academic Layout
+     Main Academic Reading Column
      ========================================================================== */
   main {
-    max-width: 780px;
-    margin: 0 auto;
-    padding: 2.8rem 1.4rem 7rem;
+    max-width: 760px;
+    width: 100%;
+    min-width: 0;
   }
   h1 {
-    font-size: 1.88rem;
+    font-size: 1.9rem;
     font-weight: 600;
     letter-spacing: 0.02em;
-    margin: 0 0 1.2rem;
-    padding-bottom: 0.8rem;
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.75rem;
     border-bottom: 1.5px solid var(--hairline-strong);
   }
   h2 {
     font-size: 1.32rem;
     font-weight: 600;
-    margin: 3.6rem 0 1.15rem;
+    margin: 3.4rem 0 1.1rem;
     padding-bottom: 0.35rem;
     border-bottom: 1px solid var(--hairline);
   }
   h3 {
     font-size: 1.06rem;
     font-weight: 600;
-    margin: 2.1rem 0 0.75rem;
+    margin: 2rem 0 0.7rem;
     color: var(--ink-soft);
   }
   p { margin: 0.85rem 0; text-align: justify; }
-  ul, ol { margin: 0.6rem 0; padding-left: 1.5rem; }
+  ul, ol { margin: 0.65rem 0; padding-left: 1.55rem; }
   li { margin: 0.32rem 0; }
   code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.87em;
+    font-size: 0.86em;
     background: var(--surface);
     padding: 0.08em 0.35em;
     border-radius: 4px;
   }
   blockquote {
-    margin: 1.6rem 0;
+    margin: 1.55rem 0;
     padding: 0.85rem 1.2rem;
     background: var(--surface);
-    border-left: 3px solid var(--hairline-strong);
-    border-radius: 0 6px 6px 0;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
     font-size: 0.93rem;
     color: var(--ink-soft);
   }
-  blockquote p { margin: 0.4rem 0; }
+  blockquote p { margin: 0.42rem 0; }
 
   /* Tables */
-  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  .table-wrap { overflow-x: auto; margin: 1.1rem 0; }
   table.clean-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.91rem;
   }
   table.clean-table th, table.clean-table td {
-    padding: 0.5rem 0.65rem;
+    padding: 0.52rem 0.68rem;
     border-top: 1px solid var(--hairline);
     border-bottom: 1px solid var(--hairline);
     vertical-align: middle;
@@ -292,13 +357,15 @@
      ========================================================================== */
   .statement {
     margin: 1.65rem 0 1.05rem;
-    padding: 0.2rem 0 0.2rem 1.15rem;
+    padding: 0.25rem 0 0.25rem 1.15rem;
     border-left: 2.5px solid var(--hairline-strong);
-    scroll-margin-top: 4.5rem;
+    scroll-margin-top: calc(var(--topbar-h) + 1.2rem);
   }
   .statement[data-kind="axiom"],
-  .statement[data-kind="rule"] { border-left-color: var(--ink-soft); }
-  .statement[data-kind="meta"] { border-left-style: dashed; }
+  .statement[data-kind="rule"] { border-left-color: var(--ink); }
+  .statement[data-kind="theorem"],
+  .statement[data-kind="derived"] { border-left-color: var(--accent); }
+  .statement[data-kind="meta"] { border-left-style: dashed; border-left-color: var(--accent); }
   .statement-head {
     display: flex;
     flex-wrap: wrap;
@@ -309,30 +376,29 @@
   .statement-kind {
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
     font-weight: 700;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     letter-spacing: 0.03em;
-    padding: 0.08rem 0.45rem;
+    padding: 0.08rem 0.48rem;
     border-radius: 4px;
     background: var(--surface);
     color: var(--ink-soft);
   }
-  .statement-name { font-weight: 600; font-size: 0.98rem; }
+  .statement-name { font-weight: 600; font-size: 0.99rem; }
   .meta-appendix-tag {
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     color: var(--muted);
     border: 1px solid var(--hairline-strong);
     border-radius: 999px;
-    padding: 0.04rem 0.48rem;
-    margin-left: 0.25rem;
+    padding: 0.05rem 0.5rem;
   }
-  .statement-body p { margin: 0.4rem 0; }
+  .statement-body p { margin: 0.42rem 0; }
 
   /* ==========================================================================
      Proof Blocks & Calculational Grids (CSS Corner Brackets)
      ========================================================================== */
   .proof-block {
-    margin: 0.8rem 0 2rem;
+    margin: 0.75rem 0 2rem;
     padding: 0.2rem 0;
   }
   .proof-bar {
@@ -351,11 +417,11 @@
   .proof-controls {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 0.55rem;
+    gap: 0.5rem;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
-    font-size: 0.74rem;
-    opacity: 0.72;
-    transition: opacity 0.18s ease;
+    font-size: 0.75rem;
+    opacity: 0.75;
+    transition: opacity 0.16s ease;
   }
   .proof-block:hover .proof-controls,
   .proof-block.mode-steps .proof-controls { opacity: 1; }
@@ -388,7 +454,7 @@
     white-space: nowrap;
   }
 
-  /* Language-independent CSS Corner Brackets */
+  /* Language-Independent Ultra-Thin Corner Brackets */
   .calc-hint {
     grid-column: 2;
     justify-self: start;
@@ -415,13 +481,13 @@
     pointer-events: none;
   }
   .calc-hint-inner::before {
-    top: 0.05em;
+    top: 0;
     left: 0;
     border-top: 1px solid var(--hairline-strong);
     border-left: 1px solid var(--hairline-strong);
   }
   .calc-hint-inner::after {
-    bottom: 0.05em;
+    bottom: 0;
     right: 0;
     border-bottom: 1px solid var(--hairline-strong);
     border-right: 1px solid var(--hairline-strong);
@@ -440,8 +506,9 @@
   .step-bar {
     display: none;
     margin-top: 0.6rem;
-    padding: 0.5rem 0.65rem;
+    padding: 0.55rem 0.75rem;
     background: var(--surface);
+    border: 1px solid var(--hairline);
     border-radius: 6px;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
     font-size: 0.78rem;
@@ -460,15 +527,15 @@
     border-radius: 5px;
     color: var(--ink);
     font: inherit;
-    padding: 0.28rem 0.65rem;
+    padding: 0.3rem 0.68rem;
     cursor: pointer;
-    transition: background-color 0.15s ease;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
   }
   .step-btn:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
   .step-btn:disabled { opacity: 0.38; cursor: default; }
 
   /* ==========================================================================
-     Interactive Reference Chips & Side/Bottom Drawer
+     Interactive Reference Links & Slide-In Drawer
      ========================================================================== */
   .ref-link {
     appearance: none;
@@ -480,7 +547,7 @@
     font: inherit;
     color: inherit;
     cursor: pointer;
-    transition: color 0.15s ease, border-color 0.15s ease;
+    transition: color 0.14s ease, border-color 0.14s ease;
   }
   .ref-link:hover {
     color: var(--accent);
@@ -491,7 +558,7 @@
     color: var(--warn);
     border-bottom-color: var(--warn);
     background: var(--warn-bg);
-    padding: 0 0.2em;
+    padding: 0 0.22em;
     border-radius: 3px;
   }
 
@@ -499,7 +566,7 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.24);
+    background: rgba(30, 36, 43, 0.25);
     z-index: 85;
   }
   .drawer-backdrop.open { display: block; }
@@ -527,7 +594,7 @@
       right: 0;
       bottom: 0;
       width: 100vw;
-      max-height: 76vh;
+      max-height: 78vh;
       border-left: none;
       border-top: 1px solid var(--hairline-strong);
       border-radius: 14px 14px 0 0;
@@ -545,9 +612,9 @@
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
     font-size: 0.82rem;
   }
-  .drawer-nav { display: flex; align-items: center; gap: 0.5rem; }
+  .drawer-nav { display: flex; align-items: center; gap: 0.55rem; }
   .drawer-body {
-    padding: 1.05rem 1.2rem 1.6rem;
+    padding: 1.05rem 1.25rem 1.7rem;
     overflow-y: auto;
     flex: 1;
     font-size: 0.93rem;
@@ -560,38 +627,43 @@
   .drawer-section-title {
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
     font-size: 0.76rem;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--muted);
-    margin: 0 0 0.45rem;
+    margin: 0 0 0.48rem;
   }
   .chip-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.42rem;
   }
   .dep-chip {
     appearance: none;
     background: var(--surface);
     border: 1px solid var(--hairline-strong);
     border-radius: 999px;
-    padding: 0.22rem 0.65rem;
+    padding: 0.24rem 0.68rem;
     font-family: inherit;
     font-size: 0.83rem;
     color: var(--ink-soft);
     cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease;
+    transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
   }
-  .dep-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .dep-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
 
   /* ==========================================================================
      Print Stylesheet
      ========================================================================== */
   @media print {
-    .topbar, .panel-pop, .proof-controls, .step-bar, .drawer-backdrop, .ref-drawer-panel {
+    .topbar, .toc-sidebar, .panel-pop, .proof-controls, .step-bar, .drawer-backdrop, .ref-drawer-panel {
       display: none !important;
     }
     body { background: #fff !important; color: #000 !important; }
-    main { max-width: none; padding: 0; }
+    .page-shell { display: block; padding: 0; max-width: none; }
+    main { max-width: none; }
     .proof-block.mode-steps .step-masked { display: block !important; }
     .statement, .proof-block, blockquote { break-inside: avoid; }
   }
@@ -602,50 +674,45 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="topbar-group">
-      <span class="topbar-title">第1章 命題計算</span>
-      <span class="topbar-sep">·</span>
-      <button type="button" class="text-btn" id="tocToggleBtn">目次</button>
-      <span class="topbar-sep">·</span>
-      <button type="button" class="text-btn active" data-theme-set="paper">紙</button>
-      <span class="topbar-sep">/</span>
-      <button type="button" class="text-btn" data-theme-set="sepia">セピア</button>
-      <span class="topbar-sep">/</span>
-      <button type="button" class="text-btn" data-theme-set="ink">墨</button>
+      <button type="button" class="text-btn mobile-toc-btn" id="mobileTocBtn"></button>
+      <span class="topbar-title" id="topbarTitle">第1章 命題計算</span>
     </div>
     <div class="topbar-group">
-      <button type="button" class="text-btn" id="globalStepsToggle">ステップ演習モード</button>
+      <button type="button" class="text-btn" id="globalStepsToggle"></button>
       <span class="topbar-sep">·</span>
-      <button type="button" class="text-btn" id="toggleIdsBtn">ID表示</button>
+      <button type="button" class="text-btn" id="toggleIdsBtn"></button>
       <span class="topbar-sep">·</span>
-      <button type="button" class="text-btn" id="printBtn">印刷</button>
-      <button type="button" class="dag-badge" id="dagReportBtn">DAG検証中...</button>
+      <button type="button" class="text-btn" id="printBtn"></button>
+      <button type="button" class="dag-badge" id="dagReportBtn"></button>
     </div>
-    <nav class="panel-pop" id="tocPanel" aria-label="目次">
-      <p class="panel-title">目次</p>
-      <ul class="toc-list" id="tocList"></ul>
-    </nav>
-    <div class="panel-pop right" id="dagPanel" role="dialog" aria-label="DAG検証レポート">
-      <p class="panel-title">原稿 DSL 依存グラフ自動検査レポート</p>
+    <div class="panel-pop" id="dagPanel" role="dialog">
+      <p class="panel-title" id="dagPanelTitle"></p>
       <div id="dagReportBody"></div>
     </div>
   </div>
 </header>
 
-<main id="appRoot"></main>
+<div class="page-shell">
+  <aside class="toc-sidebar" id="tocSidebar" aria-label="TOC">
+    <p class="toc-heading" id="tocHeading"></p>
+    <ul class="toc-list" id="tocList"></ul>
+  </aside>
+  <main id="appRoot"></main>
+</div>
 
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
-<aside class="ref-drawer-panel" id="refDrawer" aria-label="参照詳細ドロワー">
+<aside class="ref-drawer-panel" id="refDrawer" aria-label="Reference Drawer">
   <div class="drawer-header">
     <div class="drawer-nav">
-      <button type="button" class="step-btn" id="drawerBackBtn" disabled>← 戻る</button>
-      <button type="button" class="text-btn" id="drawerJumpBtn">本文へ移動</button>
+      <button type="button" class="step-btn" id="drawerBackBtn" disabled></button>
+      <button type="button" class="text-btn" id="drawerJumpBtn"></button>
     </div>
-    <button type="button" class="step-btn" id="drawerCloseBtn" aria-label="閉じる">✕ 閉じる</button>
+    <button type="button" class="step-btn" id="drawerCloseBtn"></button>
   </div>
   <div class="drawer-body" id="drawerBody"></div>
 </aside>
 
-<script type="text/markdown" id="dsl-source">
+<script type="text/plain" id="manuscript-dsl">
 # 第1章 命題計算
 
 数学の議論を「直感や言葉の説明」から切り離し、純粋な記号操作の連鎖として組み上げるのが本書の出発点になる。この章では、わずか3つの原始記号 $\{\bot, \lor, \equiv\}$、7つの公理、2つの推論規則だけから古典命題論理の計算体系を構築する。
@@ -661,6 +728,7 @@
 ### 表記と用語の約束
 
 * **定理とメタ定理の呼び分け**: 公理図式からメタ変数 $A, B, C$ のまま導かれる主張は厳密には **定理図式（theorem schema）** だが、本書では単一の論理式テンプレートとして書き下せる主張を単に **定理** と呼ぶ。これに対し、証明そのものの変換や帰納法、任意の論理式に対する量化を述べる主張を **メタ定理** と呼んで厳格に区別する。また、オブジェクト言語の公理・定理には **〜律**、推論規則には **〜則** を用いる（論理学で広く定着している `Modus Ponens`・`背理法`・`場合分け` は慣用名を維持する）。これにより、名前を一目見るだけで「オブジェクト言語の式（定理）」か「推論の規則」かを判別できる。
+* **推論規則の表記**: 原始推論規則および導出規則の宣言では、横棒の上に前提、下に結論を置く分数バー形式を用いる（本文や表のインライン表記では $\vdash$ を用いてよい）。これにより「推論規則の横棒」「メタレベルの導出可能性 $\vdash$」「オブジェクト言語の含意 $\Rightarrow$」の3層を視覚的に分離する。
 * **図式変数の読み替えと同時代入**: 公理・定理は任意の論理式に当てはめられる図式であるため、適用先の式の変数（$A, B, C$ 等）と衝突して紛らわしいときは、公理・定理側のメタ変数を $P, Q, R$ や $X, Y, Z$ へ読み替えてから代入を記述する（例：$P, Q := A, A \lor B$）。また、複数変数の代入は左から順ではなく一斉に置き換える **同時代入** として扱う。
 * **定義公理と構文略記の区別**: 新しい定数や結合子を導入する定義 $X \triangleq Y$ は、言語にその記号を追加したうえで **定義公理（図式）$X \equiv Y$** を体系に加えることを意味する。これにより、定義を他の公理や定理と同じく推論規則へ特例なしでそのまま適用できる。一方、$\Leftrightarrow$ や多項連鎖などの表記上の省略は **構文略記（構文糖衣）** として定義公理と区別する。なお、メタ記号の役割を純化するため、定義には $\triangleq$、テキスト代入には $:=$（例：$E[p := A]$）を用いる。
 
@@ -674,7 +742,7 @@ $$((A \equiv B) \equiv C) \equiv (A \equiv (B \equiv C))$$
 $$(A \equiv B) \equiv (B \equiv A)$$
 :::
 
-推論を進めるための原始推論規則は次の2つに限る。規則の宣言では横棒の上に前提、下に結論を置く。
+推論を進めるための原始推論規則は次の2つに限る。
 
 :::rule {#PL.Leibniz name="Leibniz 則"}
 $$\frac{A \equiv B}{E[p := A] \equiv E[p := B]}$$
@@ -849,7 +917,7 @@ $$\top \equiv A \equiv A$$
 * **$\equiv$ の単位元律**: $(\top \equiv A) \equiv A$（$\equiv$ の鎖の中の $\top$ は自由に消したり補ったりできる）
 
 :::derived {#PL.RuleTopIff name="$\top$-同値則"}
-$$\frac{A}{A \equiv \top} \qquad \frac{A \equiv \top}{A}$$
+$$\frac{A}{A \equiv \top} \qquad\qquad \frac{A \equiv \top}{A}$$
 :::
 
 :::proof {uses="PL.ConstTrue, PL.Equanimity, PL.RuleRevEquan"}
@@ -1751,7 +1819,7 @@ A
 :::
 
 :::derived {#PL.RuleCases name="場合分け"}
-$$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C} \qquad \frac{\Gamma, A \vdash C \qquad \Gamma, \neg A \vdash C}{\Gamma \vdash C}$$
+$$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C} \qquad\qquad \frac{\Gamma, A \vdash C \qquad \Gamma, \neg A \vdash C}{\Gamma \vdash C}$$
 :::
 
 :::proof {uses="MT.Deduction, PL.ImpDist, PL.LEM, PL.RuleMP"}
@@ -1791,25 +1859,148 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
 (() => {
   "use strict";
 
+  /* ==========================================================================
+     0. Single I18N Object (JA / EN Shared Engine)
+     ========================================================================== */
+  const I18N = {
+    ja: {
+      kinds: {
+        axiom: "公理",
+        rule: "推論規則",
+        def: "定義公理",
+        sugar: "構文略記",
+        derived: "導出規則",
+        theorem: "定理",
+        meta: "メタ定理"
+      },
+      emptyDeps: {
+        axiom: "基本公理（前提なし）",
+        rule: "原始推論規則（前提なし）",
+        def: "定義公理（原始記号から直接導入）",
+        sugar: "構文略記・構文糖衣",
+        derived: "依存未記録（:::proof または uses を確認）",
+        theorem: "依存未記録（:::proof または uses を確認）",
+        meta: "証明は付録 A1（本文内に直接の依存参照なし）"
+      },
+      sourceKinds: {
+        decl: "宣言",
+        proof: "証明",
+        body: "本文"
+      },
+      noteParen: (s) => `（${s}）`,
+      endDash: "—— ",
+      drawerMeta: (sec, id) => `(${sec}節 / ${id})`,
+      stepStatus: (cur, max) => `ステップ ${cur} / ${max}`,
+      cycleSelf: (id) => `${id} → ${id}（証明内の自己参照）`,
+      depsTitle: "前提とする法則",
+      usedByTitle: "この法則を参照している項目",
+      noUsedBy: "この章内での参照なし",
+      back: "← 戻る",
+      close: "閉じる",
+      jumpTo: "本文へ移動",
+      proofLabel: "証明",
+      metaAppendixTag: "証明は付録 A1",
+      toggleIds: "ID表示",
+      togglePractice: "ステップ演習モード",
+      localPractice: "演習開始 / 全表示",
+      print: "印刷",
+      tocTitle: "目次",
+      dagPanelTitle: "原稿 DSL 依存グラフ自動検査レポート",
+      dagOk: (n) => `DAG OK (${n}件)`,
+      dagWarn: (n) => `DAG 注意 (${n}件)`,
+      dagErr: (n) => `DAG エラー (${n}件)`,
+      dagSummary: (decls, refs) => `宣言ブロック: ${decls} 件 ／ 全文参照: ${refs} 件`,
+      dagAllClean: "全文書の未定義参照・前方依存・循環依存は 0 件です。",
+      nextHint: "次のヒント",
+      nextStep: "次の式（1ステップ）",
+      revealAll: "すべて表示",
+      resetSteps: "リセット",
+      undefinedRefs: "未定義参照",
+      forwardRefs: "前方参照（依存エラー）",
+      cycles: "循環依存",
+      previewRefs: "本文・非依存参照内の予告参照",
+      none: "なし",
+      fmtUndefined: (srcKindLabel, owner, refToken) => `[${srcKindLabel}] ${owner} → ${refToken}`,
+      fmtForward: (srcKindLabel, owner, ownerSec, refId, refSec) => `[${srcKindLabel}] ${owner} (${ownerSec}節) → @${refId} (${refSec}節)`,
+      fmtPreview: (loc, refToken, refSec) => `${loc}: ${refToken} (${refSec}節)`
+    },
+    en: {
+      kinds: {
+        axiom: "Axiom",
+        rule: "Rule",
+        def: "Definition",
+        sugar: "Notation",
+        derived: "Derived Rule",
+        theorem: "Theorem",
+        meta: "Meta-Theorem"
+      },
+      emptyDeps: {
+        axiom: "Primitive axiom (no prerequisites)",
+        rule: "Primitive inference rule (no prerequisites)",
+        def: "Definitional axiom (introduced directly from primitives)",
+        sugar: "Syntactic abbreviation / sugar",
+        derived: "No dependencies recorded (check :::proof or uses)",
+        theorem: "No dependencies recorded (check :::proof or uses)",
+        meta: "Proved in Appendix A1 (no direct body dependencies)"
+      },
+      sourceKinds: {
+        decl: "Declaration",
+        proof: "Proof",
+        body: "Text"
+      },
+      noteParen: (s) => ` (${s})`,
+      endDash: "— ",
+      drawerMeta: (sec, id) => `(§${sec} / ${id})`,
+      stepStatus: (cur, max) => `Step ${cur} / ${max}`,
+      cycleSelf: (id) => `${id} → ${id} (self-reference in proof)`,
+      depsTitle: "Prerequisites",
+      usedByTitle: "Referenced by",
+      noUsedBy: "No references in this chapter",
+      back: "← Back",
+      close: "Close",
+      jumpTo: "Jump to section",
+      proofLabel: "Proof",
+      metaAppendixTag: "Proved in Appendix A1",
+      toggleIds: "Show IDs",
+      togglePractice: "Step Exercise Mode",
+      localPractice: "Practice / Show All",
+      print: "Print",
+      tocTitle: "Contents",
+      dagPanelTitle: "DSL Dependency Graph Verification Report",
+      dagOk: (n) => `DAG OK (${n})`,
+      dagWarn: (n) => `DAG Notice (${n})`,
+      dagErr: (n) => `DAG Errors (${n})`,
+      dagSummary: (decls, refs) => `Declarations: ${decls} / Total references: ${refs}`,
+      dagAllClean: "0 undefined references, 0 forward dependencies, 0 cycles.",
+      nextHint: "Next Hint",
+      nextStep: "Next Line (1 Step)",
+      revealAll: "Reveal All",
+      resetSteps: "Reset",
+      undefinedRefs: "Undefined References",
+      forwardRefs: "Forward Dependencies (Error)",
+      cycles: "Cyclic Dependencies",
+      previewRefs: "Forward Mentions in Text / @ref:",
+      none: "None",
+      fmtUndefined: (srcKindLabel, owner, refToken) => `[${srcKindLabel}] ${owner} → ${refToken}`,
+      fmtForward: (srcKindLabel, owner, ownerSec, refId, refSec) => `[${srcKindLabel}] ${owner} (§${ownerSec}) → @${refId} (§${refSec})`,
+      fmtPreview: (loc, refToken, refSec) => `${loc}: ${refToken} (§${refSec})`
+    }
+  };
+
+  const LANG = (document.documentElement.lang || "ja").toLowerCase().startsWith("en") ? "en" : "ja";
+  const T = I18N[LANG];
   const MML_NS = "http://www.w3.org/1998/Math/MathML";
-  const KIND_LABELS = {
-    axiom: "公理",
-    rule: "推論規則",
-    def: "定義公理",
-    sugar: "構文略記",
-    derived: "導出規則",
-    theorem: "定理",
-    meta: "メタ定理"
-  };
-  const EMPTY_DEPS_LABEL = {
-    axiom: "原始公理（前提なし）",
-    rule: "原始推論規則（前提なし）",
-    def: "定義公理（原始記号から直接導入）",
-    sugar: "構文略記・構文糖衣",
-    meta: "証明は付録 A1（本文内に直接の依存参照なし）",
-    derived: "依存未記録（:::proof または uses の記述を確認）",
-    theorem: "依存未記録（:::proof または uses の記述を確認）"
-  };
+
+  // Synchronize static UI chrome from T on boot
+  document.getElementById("mobileTocBtn").textContent = T.tocTitle;
+  document.getElementById("tocHeading").textContent = T.tocTitle;
+  document.getElementById("globalStepsToggle").textContent = T.togglePractice;
+  document.getElementById("toggleIdsBtn").textContent = T.toggleIds;
+  document.getElementById("printBtn").textContent = T.print;
+  document.getElementById("dagPanelTitle").textContent = T.dagPanelTitle;
+  document.getElementById("drawerBackBtn").textContent = T.back;
+  document.getElementById("drawerJumpBtn").textContent = T.jumpTo;
+  document.getElementById("drawerCloseBtn").textContent = T.close;
 
   /* ==========================================================================
      1. Balanced Bracket / Brace Scanner
@@ -1838,7 +2029,7 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
   }
 
   /* ==========================================================================
-     2. Recursive-Descent LaTeX to MathML Core Compiler (Zero CDN)
+     2. Recursive-Descent LaTeX to Native MathML Core Compiler (Zero CDN)
      ========================================================================== */
   function mml(tag, text, attrs) {
     const el = document.createElementNS(MML_NS, tag);
@@ -1889,8 +2080,6 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
     mid: { type: "op", val: "∣", attrs: { lspace: "0.28em", rspace: "0.28em" } },
     langle: { type: "op", val: "⟨" },
     rangle: { type: "op", val: "⟩" },
-    llbracket: { type: "op", val: "⟦" },
-    rrbracket: { type: "op", val: "⟧" },
     dots: { type: "op", val: "…" },
     ldots: { type: "op", val: "…" },
     cdots: { type: "op", val: "⋯" },
@@ -1900,10 +2089,6 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
     alpha: { type: "id", val: "α" },
     beta: { type: "id", val: "β" },
     omega: { type: "id", val: "ω" }
-  };
-
-  const MATHCAL_MAP = {
-    M: "ℳ", C: "𝒞", P: "𝒫", S: "𝒮", U: "𝒰", F: "ℱ"
   };
 
   function tokenizeTex(tex) {
@@ -1921,9 +2106,11 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
       if (ch === "^") { tokens.push({ type: "sup" }); i++; continue; }
 
       if (ch === "\\") {
+        // Literal curly braces \{ and \} separated cleanly from grouping braces
         if (tex[i + 1] === "{") { tokens.push({ type: "op", val: "{" }); i += 2; continue; }
         if (tex[i + 1] === "}") { tokens.push({ type: "op", val: "}" }); i += 2; continue; }
 
+        // Explicit spacing commands
         if (tex[i + 1] === ";") { tokens.push({ type: "space", width: "0.28em" }); i += 2; continue; }
         if (tex[i + 1] === ",") { tokens.push({ type: "space", width: "0.17em" }); i += 2; continue; }
         if (tex[i + 1] === ":") { tokens.push({ type: "space", width: "0.22em" }); i += 2; continue; }
@@ -1950,7 +2137,7 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
             }
             continue;
           }
-          if (cmd === "vec" || cmd === "frac" || cmd === "dfrac" || cmd === "mathcal") {
+          if (cmd === "vec" || cmd === "frac" || cmd === "dfrac") {
             tokens.push({ type: "cmd", name: cmd === "dfrac" ? "frac" : cmd });
             continue;
           }
@@ -1959,7 +2146,7 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
             tokens.push({ type: sym.type, val: sym.val, attrs: sym.attrs });
             continue;
           }
-          // Visible warning fallback so unknown commands never silently vanish
+          // Visible warning fallback so unrecognized commands never silently vanish
           tokens.push({ type: "unknown", val: "\\" + cmd });
           continue;
         }
@@ -2068,23 +2255,17 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
       const t = next();
       if (!t) return mml("mrow");
 
-      if (t.type === "lgroup") {
-        return parseSequence(true);
-      }
-      if (t.type === "space") {
-        return mml("mspace", null, { width: t.width });
-      }
-      if (t.type === "op") {
-        return mml("mo", t.val, t.attrs || null);
-      }
-      if (t.type === "num") {
-        return mml("mn", t.val);
-      }
-      if (t.type === "id") {
-        return mml("mi", t.val);
-      }
+      if (t.type === "lgroup") return parseSequence(true);
+      if (t.type === "space") return mml("mspace", null, { width: t.width });
+      if (t.type === "op") return mml("mo", t.val, t.attrs || null);
+      if (t.type === "num") return mml("mn", t.val);
+      if (t.type === "id") return mml("mi", t.val);
       if (t.type === "text") {
-        return mml("mtext", t.val);
+        // Preserve leading/trailing ASCII spaces in MathML Core <mtext> via NBSP
+        const textVal = t.val
+          .replace(/^ +/, (m) => "\u00A0".repeat(m.length))
+          .replace(/ +$/, (m) => "\u00A0".repeat(m.length));
+        return mml("mtext", textVal);
       }
       if (t.type === "unknown") {
         return mml("mtext", t.val, { class: "mml-unknown" });
@@ -2106,11 +2287,6 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
           mfrac.append(nWrap, dWrap);
           return mfrac;
         }
-        if (t.name === "mathcal") {
-          const arg = parseAtom();
-          const ch = arg.textContent.trim();
-          return mml("mi", MATHCAL_MAP[ch] || ch);
-        }
       }
       return mml("mrow");
     }
@@ -2121,7 +2297,7 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
   }
 
   /* ==========================================================================
-     3. Block Parser (DSL -> AST)
+     3. Block Parser (Lightweight Manuscript DSL -> AST)
      ========================================================================== */
   function parseDSL(src) {
     const lines = src.replace(/\r\n/g, "\n").split("\n");
@@ -2273,7 +2449,7 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
   }
 
   /* ==========================================================================
-     4. DAG Analyzer (Full-Document Scan, @ref:ID Exclusion, Self-Loop Check)
+     4. DAG Analyzer (Language-Independent sourceKind, @ref:ID Exclusion)
      ========================================================================== */
   const REF_HEAD_RE = /@(ref:)?([A-Za-z0-9_.]+)/g;
 
@@ -2289,64 +2465,79 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
   }
 
   function analyzeDAG(nodes, dict) {
-    const errors = [];
-    const forwardMentions = [];
+    const undefinedRefs = [];
+    const forwardRefs = [];
+    const cycles = [];
+    const previewRefs = [];
     let totalRefs = 0;
 
-    function recordDep(target, refObj, sourceLabel) {
+    function recordDep(target, refObj, sourceKind) {
       const refId = refObj.id;
+      const srcLabel = T.sourceKinds[sourceKind] || sourceKind;
+
       if (refObj.nonDep) {
         if (!dict[refId]) {
-          errors.push(`未定義参照 (@ref:, ${sourceLabel}): ${target.id} が未定義の @ref:${refId} を参照しています`);
+          undefinedRefs.push(T.fmtUndefined(srcLabel, target.id, `@ref:${refId}`));
         } else if (dict[refId].order >= target.order && refId !== target.id) {
-          forwardMentions.push(`予告参照 (${target.id}): @ref:${refId} (${dict[refId].sec}節)`);
+          previewRefs.push(T.fmtPreview(target.id, `@ref:${refId}`, dict[refId].sec));
         }
         return;
       }
+
       if (refId === target.id) {
-        if (sourceLabel === "証明" || sourceLabel === "proof uses") {
-          errors.push(`循環依存（証明内の自己参照）: ${target.id} → ${refId}`);
+        if (sourceKind === "proof") {
+          cycles.push(T.cycleSelf(target.id));
         }
         return;
       }
+
       if (!dict[refId]) {
-        errors.push(`未定義参照 (${sourceLabel}): ${target.id} が未定義の @${refId} を参照しています`);
+        undefinedRefs.push(T.fmtUndefined(srcLabel, target.id, `@${refId}`));
       } else {
         target.deps.add(refId);
         dict[refId].usedBy.add(target.id);
         if (dict[refId].order >= target.order) {
-          errors.push(`前方/循環参照 (${sourceLabel}): ${target.id} (${target.sec}節) が後出の @${refId} (${dict[refId].sec}節) を参照しています`);
+          forwardRefs.push(T.fmtForward(srcLabel, target.id, target.sec, refId, dict[refId].sec));
         }
       }
     }
 
     nodes.forEach((n) => {
       if (n.type === "decl") {
-        n.explicitUses.forEach((refId) => { totalRefs++; recordDep(n, { id: refId, nonDep: false }, "uses"); });
-        collectRefs(n.rawBody).forEach((refObj) => { totalRefs++; recordDep(n, refObj, "宣言本文"); });
+        n.explicitUses.forEach((refId) => { totalRefs++; recordDep(n, { id: refId, nonDep: false }, "decl"); });
+        collectRefs(n.rawBody).forEach((refObj) => { totalRefs++; recordDep(n, refObj, "decl"); });
       } else if (n.type === "proof" && n.targetId && dict[n.targetId]) {
         const target = dict[n.targetId];
-        n.explicitUses.forEach((refId) => { totalRefs++; recordDep(target, { id: refId, nonDep: false }, "proof uses"); });
-        collectRefs(n.rawBody).forEach((refObj) => { totalRefs++; recordDep(target, refObj, "証明"); });
+        n.explicitUses.forEach((refId) => { totalRefs++; recordDep(target, { id: refId, nonDep: false }, "proof"); });
+        collectRefs(n.rawBody).forEach((refObj) => { totalRefs++; recordDep(target, refObj, "proof"); });
       } else {
         const text = n.text || n.title || n.rawBody || (n.rawLines ? n.rawLines.join("\n") : "");
+        const loc = n.sec ? `§${n.sec}` : T.sourceKinds.body;
         collectRefs(text).forEach((refObj) => {
           totalRefs++;
           const refId = refObj.id;
+          const token = `@${refObj.nonDep ? "ref:" : ""}${refId}`;
           if (!dict[refId]) {
-            errors.push(`未定義参照 (本文 ${n.sec || "冒頭"}): @${refObj.nonDep ? "ref:" : ""}${refId} は未定義です`);
+            undefinedRefs.push(T.fmtUndefined(T.sourceKinds.body, loc, token));
           } else if (n.orderSeen !== undefined && dict[refId].order >= n.orderSeen) {
-            forwardMentions.push(`予告参照 (${n.sec || "冒頭"}): @${refObj.nonDep ? "ref:" : ""}${refId} (${dict[refId].sec}節)`);
+            previewRefs.push(T.fmtPreview(loc, token, dict[refId].sec));
           }
         });
       }
     });
 
-    return { errors, forwardMentions, totalDecls: Object.keys(dict).length, totalRefs };
+    return {
+      undefinedRefs,
+      forwardRefs,
+      cycles,
+      previewRefs,
+      totalDecls: Object.keys(dict).length,
+      totalRefs
+    };
   }
 
   /* ==========================================================================
-     5. Rich Inline Renderer (Math-Protected, Balanced Bracket Scanner)
+     5. Rich Inline Renderer (Math-Protected, Balanced Bracket Scanner, I18N)
      ========================================================================== */
   function renderRich(text, dict) {
     const frag = document.createDocumentFragment();
@@ -2436,10 +2627,14 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
           btn.dataset.ref = id;
           btn.appendChild(renderRich(override || (info ? info.name : `@${id}`), dict));
           frag.appendChild(btn);
+
           if (note !== null) {
-            frag.appendChild(document.createTextNode("（"));
+            // Apply localized parenthetical formatting while preserving rich inline content
+            const wrapper = T.noteParen("\uE000");
+            const [prefix, suffix] = wrapper.split("\uE000");
+            if (prefix) frag.appendChild(document.createTextNode(prefix));
             frag.appendChild(renderRich(note, dict));
-            frag.appendChild(document.createTextNode("）"));
+            if (suffix) frag.appendChild(document.createTextNode(suffix));
           }
           i = pos;
           continue;
@@ -2454,7 +2649,7 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
   }
 
   /* ==========================================================================
-     6. Table, List, Calc Grid & Body Block Renderers
+     6. Table, Calc Grid & Body Block Renderers
      ========================================================================== */
   function renderTable(rawLines, dict) {
     const wrap = document.createElement("div");
@@ -2545,7 +2740,7 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
         if (annotPart) {
           const an = document.createElement("span");
           an.className = "end-annot";
-          an.append(document.createTextNode("—— "), renderRich(annotPart.trim(), dict));
+          an.append(document.createTextNode(T.endDash), renderRich(annotPart.trim(), dict));
           expr.appendChild(an);
         }
         grid.appendChild(expr);
@@ -2651,18 +2846,20 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
   /* ==========================================================================
      7. Compile & Render Full Chapter
      ========================================================================== */
-  const src = document.getElementById("dsl-source").textContent;
+  const src = document.getElementById("manuscript-dsl").textContent;
   const { nodes, dict } = parseDSL(src);
   const report = analyzeDAG(nodes, dict);
 
   const root = document.getElementById("appRoot");
   const tocList = document.getElementById("tocList");
+  const tocSidebar = document.getElementById("tocSidebar");
 
   nodes.forEach((n) => {
     if (n.type === "h1") {
       const h1 = document.createElement("h1");
       h1.appendChild(renderRich(n.text, dict));
       root.appendChild(h1);
+      document.getElementById("topbarTitle").textContent = n.text;
     } else if (n.type === "h2") {
       const h2 = document.createElement("h2");
       h2.id = n.id;
@@ -2673,7 +2870,7 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
       const a = document.createElement("a");
       a.href = `#${n.id}`;
       a.appendChild(renderRich(n.title, dict));
-      a.addEventListener("click", () => tocPanel.classList.remove("open"));
+      a.addEventListener("click", () => tocSidebar.classList.remove("open"));
       li.appendChild(a);
       tocList.appendChild(li);
     } else if (n.type === "h3") {
@@ -2704,7 +2901,7 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
       head.className = "statement-head";
       const k = document.createElement("span");
       k.className = "statement-kind";
-      k.textContent = KIND_LABELS[n.kind] || n.kind;
+      k.textContent = T.kinds[n.kind] || n.kind;
       const nm = document.createElement("span");
       nm.className = "statement-name";
       nm.appendChild(renderRich(n.name, dict));
@@ -2716,7 +2913,7 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
       if (n.kind === "meta" && !n.hasProof) {
         const tag = document.createElement("span");
         tag.className = "meta-appendix-tag";
-        tag.textContent = "証明は付録 A1";
+        tag.textContent = T.metaAppendixTag;
         head.appendChild(tag);
       }
 
@@ -2735,13 +2932,18 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
       bar.className = "proof-bar";
       const lbl = document.createElement("span");
       lbl.className = "proof-label";
-      lbl.textContent = "証明";
+      lbl.textContent = T.proofLabel;
       bar.appendChild(lbl);
 
       if (hasCalc) {
         const ctrls = document.createElement("div");
         ctrls.className = "proof-controls";
-        ctrls.innerHTML = `<button type="button" class="text-btn" data-local-steps>演習開始 / 全表示</button>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "text-btn";
+        btn.dataset.localSteps = "";
+        btn.textContent = T.localPractice;
+        ctrls.appendChild(btn);
         bar.appendChild(ctrls);
       }
 
@@ -2752,48 +2954,109 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
       if (hasCalc) {
         const sb = document.createElement("div");
         sb.className = "step-bar";
-        sb.innerHTML = `
-          <span class="step-status"></span>
-          <div class="step-actions">
-            <button type="button" class="step-btn" data-step-hint>次のヒント</button>
-            <button type="button" class="step-btn" data-step-next>次の式（1ステップ）</button>
-            <button type="button" class="text-btn" data-step-reset>リセット</button>
-          </div>`;
+
+        const status = document.createElement("span");
+        status.className = "step-status";
+
+        const actions = document.createElement("div");
+        actions.className = "step-actions";
+
+        const bHint = document.createElement("button");
+        bHint.type = "button";
+        bHint.className = "step-btn";
+        bHint.dataset.stepHint = "";
+        bHint.textContent = T.nextHint;
+
+        const bNext = document.createElement("button");
+        bNext.type = "button";
+        bNext.className = "step-btn";
+        bNext.dataset.stepNext = "";
+        bNext.textContent = T.nextStep;
+
+        const bAll = document.createElement("button");
+        bAll.type = "button";
+        bAll.className = "text-btn";
+        bAll.dataset.stepReveal = "";
+        bAll.textContent = T.revealAll;
+
+        const bReset = document.createElement("button");
+        bReset.type = "button";
+        bReset.className = "text-btn";
+        bReset.dataset.stepReset = "";
+        bReset.textContent = T.resetSteps;
+
+        actions.append(bHint, bNext, bAll, bReset);
+        sb.append(status, actions);
         wrap.appendChild(sb);
       }
 
       const end = document.createElement("div");
       end.className = "proof-end";
-      end.innerHTML = `<span class="qed">□</span>`;
+      const qed = document.createElement("span");
+      qed.className = "qed";
+      qed.textContent = "□";
+      end.appendChild(qed);
       wrap.appendChild(end);
       root.appendChild(wrap);
     }
   });
 
   /* ==========================================================================
-     8. DAG Report Badge & Popover
+     8. DAG Report Badge & Popover (I18N Unified)
      ========================================================================== */
   const dagBtn = document.getElementById("dagReportBtn");
   const dagPanel = document.getElementById("dagPanel");
   const dagBody = document.getElementById("dagReportBody");
 
-  if (report.errors.length === 0) {
-    dagBtn.textContent = `DAG OK (${report.totalDecls}件)`;
-    let html = `<p style="color:var(--ok);margin:0;font-weight:600;">全文書の未定義参照・前方依存・循環依存は 0 件です。</p>
-      <p style="margin:0.45rem 0 0;font-size:0.82rem;">宣言ブロック: ${report.totalDecls} 件 ／ 全文参照: ${report.totalRefs} 件</p>`;
-    if (report.forwardMentions.length > 0) {
-      html += `<p style="margin:0.65rem 0 0.25rem;font-size:0.78rem;color:var(--muted);">本文・非依存参照内の予告参照 (${report.forwardMentions.length}件):</p>
-        <ul style="margin:0;padding-left:1.2rem;font-size:0.78rem;color:var(--muted);">${report.forwardMentions.map((f) => `<li>${f}</li>`).join("")}</ul>`;
-    }
-    dagBody.innerHTML = html;
+  const errCount = report.undefinedRefs.length + report.forwardRefs.length + report.cycles.length;
+  dagBody.innerHTML = "";
+
+  const summaryP = document.createElement("p");
+  summaryP.style.cssText = "margin:0;font-size:0.82rem;color:var(--ink-soft);";
+  summaryP.textContent = T.dagSummary(report.totalDecls, report.totalRefs);
+  dagBody.appendChild(summaryP);
+
+  if (errCount === 0) {
+    dagBtn.textContent = T.dagOk(report.totalDecls);
+    const okP = document.createElement("p");
+    okP.style.cssText = "margin:0.4rem 0 0;font-size:0.82rem;font-weight:600;color:var(--ok);";
+    okP.textContent = T.dagAllClean;
+    dagBody.appendChild(okP);
   } else {
     dagBtn.classList.add("has-error");
-    dagBtn.textContent = `DAG エラー (${report.errors.length}件)`;
-    dagBody.innerHTML = `<ul style="margin:0;padding-left:1.2rem;color:var(--warn);font-size:0.82rem;">${report.errors.map((e) => `<li>${e}</li>`).join("")}</ul>`;
+    dagBtn.textContent = T.dagErr(errCount);
   }
 
+  function appendDagSection(title, items, isErr) {
+    if (!items.length && isErr) return;
+    const h = document.createElement("p");
+    h.className = "dag-section-head";
+    h.textContent = `${title} (${items.length})`;
+    dagBody.appendChild(h);
+    if (!items.length) {
+      const p = document.createElement("p");
+      p.style.cssText = "margin:0;font-size:0.78rem;color:var(--muted);";
+      p.textContent = T.none;
+      dagBody.appendChild(p);
+      return;
+    }
+    const ul = document.createElement("ul");
+    ul.className = `dag-list ${isErr ? "err" : "muted"}`;
+    items.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      ul.appendChild(li);
+    });
+    dagBody.appendChild(ul);
+  }
+
+  appendDagSection(T.undefinedRefs, report.undefinedRefs, true);
+  appendDagSection(T.forwardRefs, report.forwardRefs, true);
+  appendDagSection(T.cycles, report.cycles, true);
+  appendDagSection(T.previewRefs, report.previewRefs, false);
+
   /* ==========================================================================
-     9. Interactive Reference Drawer (with Chained Navigation & Back History)
+     9. Interactive Reference Drawer (Scroll Reset + Chained History)
      ========================================================================== */
   const drawerBackdrop = document.getElementById("drawerBackdrop");
   const refDrawer = document.getElementById("refDrawer");
@@ -2806,6 +3069,7 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
   let currentDrawerId = null;
 
   function renderDrawerContent(id) {
+    drawerBody.scrollTop = 0;
     const info = dict[id];
     if (!info) return;
     currentDrawerId = id;
@@ -2814,21 +3078,25 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
 
     const head = document.createElement("div");
     head.className = "statement-head";
+
     const kindBadge = document.createElement("span");
     kindBadge.className = "statement-kind";
-    kindBadge.textContent = KIND_LABELS[info.kind] || info.kind;
+    kindBadge.textContent = T.kinds[info.kind] || info.kind;
+
     const titleEl = document.createElement("span");
     titleEl.className = "statement-name";
     titleEl.appendChild(renderRich(info.name, dict));
-    const secEl = document.createElement("span");
-    secEl.style.cssText = "font-size:0.78rem;color:var(--muted);";
-    secEl.textContent = `(${info.sec}節 / ${info.id})`;
-    head.append(kindBadge, titleEl, secEl);
+
+    const metaEl = document.createElement("span");
+    metaEl.style.cssText = "font-size:0.78rem;color:var(--muted);";
+    metaEl.textContent = T.drawerMeta(info.sec, info.id);
+
+    head.append(kindBadge, titleEl, metaEl);
 
     if (info.kind === "meta" && !info.hasProof) {
       const tag = document.createElement("span");
       tag.className = "meta-appendix-tag";
-      tag.textContent = "証明は付録 A1";
+      tag.textContent = T.metaAppendixTag;
       head.appendChild(tag);
     }
 
@@ -2840,13 +3108,13 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
     depsSec.className = "drawer-section";
     const depsTitle = document.createElement("p");
     depsTitle.className = "drawer-section-title";
-    depsTitle.textContent = "前提とする法則";
+    depsTitle.textContent = T.depsTitle;
     depsSec.appendChild(depsTitle);
 
     if (info.deps.size === 0) {
       const p = document.createElement("p");
       p.style.cssText = "margin:0;font-size:0.86rem;color:var(--muted);";
-      p.textContent = EMPTY_DEPS_LABEL[info.kind] || "前提なし";
+      p.textContent = T.emptyDeps[info.kind] || T.none;
       depsSec.appendChild(p);
     } else {
       const list = document.createElement("div");
@@ -2866,13 +3134,13 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
     usedSec.className = "drawer-section";
     const usedTitle = document.createElement("p");
     usedTitle.className = "drawer-section-title";
-    usedTitle.textContent = "この法則を参照している項目";
+    usedTitle.textContent = T.usedByTitle;
     usedSec.appendChild(usedTitle);
 
     if (info.usedBy.size === 0) {
       const p = document.createElement("p");
       p.style.cssText = "margin:0;font-size:0.86rem;color:var(--muted);";
-      p.textContent = "第1章内での直接の参照なし";
+      p.textContent = T.noUsedBy;
       usedSec.appendChild(p);
     } else {
       const list = document.createElement("div");
@@ -2945,7 +3213,7 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
     const st = block.querySelector(".step-status");
     const hb = block.querySelector("[data-step-hint]");
     const nb = block.querySelector("[data-step-next]");
-    if (st) st.textContent = `ステップ ${cur} / ${max}`;
+    if (st) st.textContent = T.stepStatus(cur, max);
     if (hb) hb.disabled = cur >= max;
     if (nb) nb.disabled = cur >= max;
   }
@@ -2989,6 +3257,11 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
       syncSteps(block);
     });
 
+    block.querySelector("[data-step-reveal]").addEventListener("click", () => {
+      block.dataset.curStep = block.dataset.maxStep || "0";
+      syncSteps(block);
+    });
+
     block.querySelector("[data-step-reset]").addEventListener("click", () => {
       block.dataset.curStep = "0";
       syncSteps(block);
@@ -2996,38 +3269,33 @@ $$\frac{\Gamma, A \vdash C \qquad \Gamma, B \vdash C}{\Gamma, A \lor B \vdash C}
   });
 
   /* ==========================================================================
-     11. Toolbar Controls (TOC, Themes, Global Steps, IDs, Print)
+     11. Toolbar Controls (Mobile TOC, DAG Popover, Global Steps, IDs, Print)
      ========================================================================== */
-  const tocBtn = document.getElementById("tocToggleBtn");
-  const tocPanel = document.getElementById("tocPanel");
-
-  tocBtn.addEventListener("click", (e) => {
+  document.getElementById("mobileTocBtn").addEventListener("click", (e) => {
     e.stopPropagation();
     dagPanel.classList.remove("open");
-    tocPanel.classList.toggle("open");
+    tocSidebar.classList.toggle("open");
   });
+
   dagBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    tocPanel.classList.remove("open");
+    tocSidebar.classList.remove("open");
     dagPanel.classList.toggle("open");
   });
+
   document.addEventListener("click", (e) => {
-    if (!tocPanel.contains(e.target)) tocPanel.classList.remove("open");
     if (!dagPanel.contains(e.target)) dagPanel.classList.remove("open");
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      tocPanel.classList.remove("open");
-      dagPanel.classList.remove("open");
-      closeDrawer();
+    if (window.innerWidth <= 900 && !tocSidebar.contains(e.target) && e.target.id !== "mobileTocBtn") {
+      tocSidebar.classList.remove("open");
     }
   });
 
-  document.querySelectorAll("[data-theme-set]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.documentElement.dataset.theme = btn.dataset.themeSet;
-      document.querySelectorAll("[data-theme-set]").forEach((b) => b.classList.toggle("active", b === btn));
-    });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      dagPanel.classList.remove("open");
+      tocSidebar.classList.remove("open");
+      closeDrawer();
+    }
   });
 
   document.getElementById("globalStepsToggle").addEventListener("click", (e) => {
