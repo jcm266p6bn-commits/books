@@ -106,8 +106,30 @@
   .calc-rel { grid-column: 1; user-select: none; }
   .calc-expr { grid-column: 2; padding: 0.1rem 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem; }
   .end-annot { color: var(--muted); font-size: 0.88em; white-space: nowrap; }
-  .calc-hint { grid-column: 2; color: var(--muted); font-size: 0.9em; line-height: 1.75; padding: 0.05rem 0 0.16rem; }
-  .calc-hint-inner { padding-left: 1.15em; text-indent: -1.15em; }
+
+  /* コーナー括弧（corner brackets）による計算ヒント */
+  .calc-hint {
+    grid-column: 2; justify-self: start; width: fit-content; max-width: 100%;
+    color: var(--muted); font-size: 0.9em; line-height: 1.75; margin: 0.08rem 0 0.2rem;
+  }
+  .calc-hint-inner {
+    position: relative; display: inline-block; padding: 0.12em 0.68em;
+  }
+  .calc-hint-inner::before,
+  .calc-hint-inner::after {
+    content: ""; position: absolute; width: 0.46em; height: 0.54em; pointer-events: none;
+  }
+  .calc-hint-inner::before {
+    top: 0.06em; left: 0;
+    border-top: 1px solid var(--hairline-strong);
+    border-left: 1px solid var(--hairline-strong);
+  }
+  .calc-hint-inner::after {
+    bottom: 0.06em; right: 0;
+    border-bottom: 1px solid var(--hairline-strong);
+    border-right: 1px solid var(--hairline-strong);
+  }
+
   .proof-end { margin-top: 0.25rem; font-size: 0.92rem; color: var(--ink-soft); }
   .qed { float: right; color: var(--muted); }
   .proof-block::after { content: ""; display: block; clear: both; }
@@ -130,8 +152,9 @@
   .proof-block.mode-hints .calc-hint:not(.revealed) { position: relative; cursor: pointer; }
   .proof-block.mode-hints .calc-hint:not(.revealed) .calc-hint-inner { opacity: 0; pointer-events: none; }
   .proof-block.mode-hints .calc-hint:not(.revealed)::after {
-    content: "「 …（タップでヒント表示） 」"; position: absolute; left: 0; top: 0.05rem;
-    color: var(--muted); font-size: 0.92em; border-bottom: 1px dotted var(--hairline-strong);
+    content: "…（タップでヒント表示）"; position: absolute; left: 0; top: 0.12em;
+    padding: 0 0.55em; color: var(--muted); font-size: 0.92em; white-space: nowrap;
+    border-left: 1px solid var(--hairline-strong); border-right: 1px solid var(--hairline-strong);
   }
   .proof-block.mode-steps .step-masked { display: none; }
   .step-bar {
@@ -251,9 +274,9 @@ $$\frac{A \equiv B \qquad B \equiv C}{A \equiv C}$$
 ### 計算証明ブロックと反射律の導出
 
 :::meta {#MT.ChainEq name="同値の連鎖計算" uses="PL.RuleEqTrans, PL.Equanimity, PL.RuleRevEquan"}
-任意の $n \ge 1$ に対し、各ステップで $E_{k-1} \equiv E_k$（$1 \le k \le n$）が導出できるとき、$E_0 \equiv E_n$ が導出できる（証明は付録 A1）。本書ではこれを縦の計算証明ブロックで記述し、変形理由は日本語の鉤括弧「 ... 」で括る。
+任意の $n \ge 1$ に対し、各ステップで $E_{k-1} \equiv E_k$（$1 \le k \le n$）が導出できるとき、$E_0 \equiv E_n$ が導出できる（証明は付録 A1）。本書ではこれを縦の計算証明ブロックで記述し、変形理由は左上と右下の **コーナー括弧（corner brackets）** で括る（従来の波括弧 $\{ \dots \}$ は集合・クラス内包 $\{x \mid P\}$ や Hoare triple $\{P\}\,S\,\{Q\}$ と衝突しやすく、山括弧 $\langle \dots \rangle$ は後の量化記法で用いるため、記号衝突を避けつつ複数行ヒントの始点と終点を視覚的に区切るための選択である）。
 
-- **行間ヒントと行末注釈の役割分離**：行間の「 ... 」は「上下の式を結ぶ変形理由」を述べ、先頭行 $E_0$ または最終行 $E_n$ の行末に添える `—— 定理名`（例：`—— 反射律`、`—— 仮定`）は「その行自体が既知の定理または仮定である宣言」を表す。先頭行が既知の定理なら @PL.Equanimity により最終行 $E_n$ が、最終行が既知の定理なら @PL.RuleRevEquan により先頭行 $E_0$ が定理として回収される。
+- **行間ヒントと行末注釈の役割分離**：コーナー括弧内の行間ヒントは「上下の式を結ぶ変形理由」を述べ、先頭行 $E_0$ または最終行 $E_n$ の行末に添える `—— 定理名`（例：`—— 反射律`、`—— 仮定`）は「その行自体が既知の定理または仮定である宣言」を表す。先頭行が既知の定理なら @PL.Equanimity により最終行 $E_n$ が、最終行が既知の定理なら @PL.RuleRevEquan により先頭行 $E_0$ が定理として回収される。
 - **1行略記の規約**：すべてのヒントを省略できるほど短いときに限り、$E_0 \Leftrightarrow E_1 \Leftrightarrow \dots \Leftrightarrow E_n$ のように1行で略記してよい（計算ステップの接続子は横書きでも必ず $\Leftrightarrow$ とし、計算ブロックの一部だけを横書きに潰す混在表記は行わない）。
 :::
 
@@ -1221,7 +1244,6 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     return m;
   }
 
-  // 汎用バランス括弧スキャナ（\frac、@ID{...}[...] 両対応）
   function readBalanced(str, startIdx, openCh = "{", closeCh = "}", skipWs = true) {
     let i = startIdx;
     if (skipWs) while (i < str.length && /\s/.test(str[i])) i++;
@@ -1259,7 +1281,6 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     return row;
   }
 
-  // --- 1. 原稿 DSL パーサ ---
   function parseDSL(src) {
     const lines = src.replace(/\r\n/g, "\n").split("\n");
     const nodes = [];
@@ -1411,7 +1432,6 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     return { errors, forwardMentions, totalDecls: Object.keys(dict).length, totalRefs };
   }
 
-  // バランス括弧スキャナ付きインラインパーサ
   function renderRich(text, dict) {
     const frag = document.createDocumentFragment();
     let i = 0;
@@ -1620,7 +1640,7 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
         }
         const hint = document.createElement("div"); hint.className = "calc-hint"; hint.dataset.step = String(stepState.idx);
         const inner = document.createElement("div"); inner.className = "calc-hint-inner";
-        inner.append(document.createTextNode("「 "), renderRich(hintParts.join(" "), dict), document.createTextNode(" 」"));
+        inner.appendChild(renderRich(hintParts.join(" "), dict));
         hint.appendChild(inner);
         grid.append(rel, hint);
       } else {
@@ -1639,7 +1659,6 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     return grid;
   }
 
-  // --- 2. ドキュメント全体の描画 ---
   const src = document.getElementById("dsl-source").textContent;
   const { nodes, dict } = parseDSL(src);
   const report = analyzeDAG(nodes, dict);
@@ -1705,7 +1724,6 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     }
   });
 
-  // --- 3. DAG 検査レポート表示 ---
   const dagBtn = document.getElementById("dagReportBtn");
   const dagPanel = document.getElementById("dagPanel");
   const dagBody = document.getElementById("dagReportBody");
@@ -1722,7 +1740,6 @@ $$\frac{\Gamma \vdash A \Rightarrow C \qquad \Gamma \vdash B \Rightarrow C}{\Gam
     dagBody.innerHTML = `<ul style="margin:0;padding-left:1.2rem;color:var(--warn);font-size:0.82rem;">${report.errors.map((e) => `<li>${e}</li>`).join("")}</ul>`;
   }
 
-  // --- 4. インタラクション ---
   function findDrawer(link) {
     const inDrawer = link.closest(".ref-drawer");
     if (inDrawer) return inDrawer;
