@@ -11,7 +11,9 @@
      - Balanced bracket scanner for @ID[note], @ID{label}, @ref:ID
      - Full-document DAG check + proof self-ref + 3-color DFS indirect cycles
      - Multi-calc continuous step practice mode per proof-block
-     - Paper / Sepia / Ink theme persistence & body-click closeable drawer
+     - Table-of-contents drawer (h2/h3 with live active section highlight)
+     - Global Hide-Hints toggle (corner brackets + endnotes) with tap-to-peek
+     - navigator.language auto-detection + Paper / Sepia / Ink theme persistence
    ========================================================================== */
 (function (global) {
   "use strict";
@@ -25,6 +27,11 @@
       langLabel: "日本語",
       langShort: "JA",
       themes: { paper: "紙", sepia: "セピア", ink: "墨" },
+      tocBtn: "目次",
+      drawerTitleToc: "目次",
+      hideHints: "ヒント隠し",
+      hintPeekTitle: "クリックでヒントを表示／隠す",
+      hintMaskedCue: "···",
       showIds: "ID表示",
       dagOk: (n) => `DAG 正常 (${n})`,
       dagOkWithPreview: (n, p) => `DAG 正常 (${n} · 予告 ${p})`,
@@ -97,6 +104,11 @@
       langLabel: "English",
       langShort: "EN",
       themes: { paper: "Paper", sepia: "Sepia", ink: "Ink" },
+      tocBtn: "Contents",
+      drawerTitleToc: "Contents",
+      hideHints: "Hide Hints",
+      hintPeekTitle: "Click to reveal / hide hint",
+      hintMaskedCue: "···",
       showIds: "Show IDs",
       dagOk: (n) => `DAG OK (${n})`,
       dagOkWithPreview: (n, p) => `DAG OK (${n} · ${p} ${p === 1 ? "preview" : "previews"})`,
@@ -1358,7 +1370,7 @@
           }
           isFirstExprInThisCalc = false;
           const endHtml = item.endnote
-            ? `<span class="calc-endnote">${escHtml(langPack.endnoteDash)}${renderRich(item.endnote)}</span>`
+            ? `<span class="calc-endnote"><span class="calc-endnote-dash">${escHtml(langPack.endnoteDash)}</span><span class="calc-endnote-box"><span class="calc-endnote-body">${renderRich(item.endnote)}</span><span class="calc-endnote-mask" aria-hidden="true">${escHtml(langPack.hintMaskedCue)}</span></span></span>`
             : "";
           cells.push(`<div class="calc-expr"${stepAttr}>${renderMath(item.expr, false)}${endHtml}</div>`);
         } else if (item.type === "step") {
@@ -1374,7 +1386,7 @@
             .map((l) => `<span class="calc-hint-line">${renderRich(l)}</span>`)
             .join("");
           cells.push(`<div class="calc-op"${opStepAttr}>${renderMath(opTex, false)}</div>`);
-          cells.push(`<div class="calc-hint"${hintStepAttr}><span class="calc-hint-inner">${hintLinesHtml}</span></div>`);
+          cells.push(`<div class="calc-hint"${hintStepAttr}><span class="calc-hint-inner"><span class="calc-hint-body">${hintLinesHtml}</span><span class="calc-hint-mask" aria-hidden="true">${escHtml(langPack.hintMaskedCue)}</span></span></div>`);
         }
       }
       return `<div class="calc-block"><div class="calc-grid">${cells.join("")}</div></div>`;
@@ -1390,6 +1402,7 @@
     }
 
     let headingCounter = 0;
+    const tocEntries = [];
 
     function renderNodes(nodeList, stepState) {
       return nodeList.map((n) => renderNode(n, stepState)).join("\n");
@@ -1399,6 +1412,9 @@
       if (n.type === "hr") return "<hr>";
       if (n.type === "heading") {
         const hid = `sec-h-${headingCounter++}`;
+        if (n.level === 2 || n.level === 3) {
+          tocEntries.push({ id: hid, level: n.level, text: n.text });
+        }
         return `<h${n.level} id="${hid}" data-anchor-key="${hid}">${renderRich(n.text)}</h${n.level}>`;
       }
       if (n.type === "para") {
@@ -1479,7 +1495,7 @@
       return "";
     }
 
-    return { renderNodes, renderRich };
+    return { renderNodes, renderRich, tocEntries };
   }
 
   /* ------------------------------------------------------------------------
@@ -1505,6 +1521,7 @@
 
       function applyState() {
         const stepEls = proofEl.querySelectorAll("[data-step]");
+        proofEl.classList.toggle("practice-active", active);
         if (!active) {
           stepEls.forEach((el) => {
             el.classList.remove("step-hidden");
@@ -1655,6 +1672,13 @@
         const saved = localStorage.getItem(LANG_KEY);
         if (saved && sources[normalizeLang(saved)]) return normalizeLang(saved);
       } catch (_) {}
+      try {
+        const navLang = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+        if (navLang) {
+          const detected = navLang.toLowerCase().startsWith("ja") ? "ja" : "en";
+          if (sources[detected]) return detected;
+        }
+      } catch (_) {}
       const htmlLang = normalizeLang(document.documentElement.lang || "ja");
       if (sources[htmlLang]) return htmlLang;
       return availableLangs[0];
@@ -1665,6 +1689,7 @@
     let historyStack = [];
     let drawerIsOpen = false;
     let showIdsOn = false;
+    let hideHintsOn = false;
 
     function captureScrollAnchor() {
       const anchors = appEl.querySelectorAll("[data-anchor-key]");
@@ -1727,9 +1752,18 @@
           }).join("")}</div>`
         : "";
 
+      const mainHtml = renderer.renderNodes(ast, null);
+      const tocEntries = renderer.tocEntries;
+      const tocBtnHtml = tocEntries.length > 0
+        ? `<button type="button" class="tool-btn" id="btn-open-toc">${escHtml(langPack.tocBtn)}</button>`
+        : "";
+
       appEl.innerHTML = `
 <header class="topbar">
-  <div class="topbar-title">${escHtml(pageTitle)}</div>
+  <div class="topbar-left">
+    ${tocBtnHtml}
+    <div class="topbar-title">${escHtml(pageTitle)}</div>
+  </div>
   <div class="topbar-controls">
     ${langSwitchHtml}
     <div class="theme-group" role="group" aria-label="Theme">
@@ -1737,12 +1771,13 @@
       <button type="button" class="theme-btn" data-theme-set="sepia">${escHtml(langPack.themes.sepia)}</button>
       <button type="button" class="theme-btn" data-theme-set="ink">${escHtml(langPack.themes.ink)}</button>
     </div>
+    <button type="button" class="tool-btn" id="btn-toggle-hints" aria-pressed="${String(hideHintsOn)}">${escHtml(langPack.hideHints)}</button>
     <button type="button" class="tool-btn" id="btn-toggle-ids" aria-pressed="${String(showIdsOn)}">${escHtml(langPack.showIds)}</button>
     <button type="button" class="${dagBtnClass}" id="btn-open-dag">${escHtml(dagBtnLabel)}</button>
   </div>
 </header>
 <main class="book-main" id="book-main">
-  ${renderer.renderNodes(ast, null)}
+  ${mainHtml}
 </main>
 <div class="drawer-backdrop" id="drawer-backdrop"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
@@ -1789,6 +1824,30 @@
         });
       });
 
+      // Global Hide Hints Toggle
+      function syncHintA11y() {
+        appEl.querySelectorAll(".calc-hint-inner, .calc-endnote").forEach((el) => {
+          if (hideHintsOn) {
+            el.setAttribute("tabindex", "0");
+            el.setAttribute("role", "button");
+            el.setAttribute("title", langPack.hintPeekTitle);
+          } else {
+            el.removeAttribute("tabindex");
+            el.removeAttribute("role");
+            el.removeAttribute("title");
+          }
+        });
+      }
+      document.body.classList.toggle("hide-hints", hideHintsOn);
+      syncHintA11y();
+      const btnHints = document.getElementById("btn-toggle-hints");
+      btnHints.addEventListener("click", () => {
+        hideHintsOn = document.body.classList.toggle("hide-hints");
+        btnHints.setAttribute("aria-pressed", String(hideHintsOn));
+        appEl.querySelectorAll(".is-peeked").forEach((el) => el.classList.remove("is-peeked"));
+        syncHintA11y();
+      });
+
       // Show IDs Toggle
       document.body.classList.toggle("show-ids", showIdsOn);
       const btnIds = document.getElementById("btn-toggle-ids");
@@ -1825,6 +1884,23 @@
       function renderDrawerContent(view) {
         drawerBody.scrollTop = 0;
         drawerBack.classList.toggle("step-hidden", historyStack.length <= 1);
+
+        if (view.type === "toc") {
+          drawerTitle.textContent = langPack.drawerTitleToc;
+          let activeHid = tocEntries.length > 0 ? tocEntries[0].id : null;
+          for (const item of tocEntries) {
+            const el = document.getElementById(item.id);
+            if (el && el.getBoundingClientRect().top <= 110) {
+              activeHid = item.id;
+            }
+          }
+          const itemsHtml = tocEntries.map((item) => {
+            const act = item.id === activeHid ? " active" : "";
+            return `<li class="toc-item toc-h${item.level}"><button type="button" class="toc-link${act}" data-toc-id="${escHtml(item.id)}">${renderer.renderRich(item.text)}</button></li>`;
+          }).join("");
+          drawerBody.innerHTML = `<nav aria-label="${escHtml(langPack.drawerTitleToc)}"><ul class="toc-list">${itemsHtml}</ul></nav>`;
+          return;
+        }
 
         if (view.type === "dag") {
           drawerTitle.textContent = langPack.drawerTitleDag;
@@ -1920,6 +1996,14 @@ ${usedByHtml}`;
       drawerClose.addEventListener("click", closeDrawer);
       backdrop.addEventListener("click", closeDrawer);
 
+      const btnToc = document.getElementById("btn-open-toc");
+      if (btnToc) {
+        btnToc.addEventListener("click", () => {
+          historyStack = [];
+          pushView({ type: "toc" });
+        });
+      }
+
       document.getElementById("btn-open-dag").addEventListener("click", () => {
         historyStack = [];
         pushView({ type: "dag" });
@@ -1946,6 +2030,40 @@ ${usedByHtml}`;
     // Delegated click handler on appEl (bound once across language switches)
     appEl.addEventListener("click", (e) => {
       if (!currentState) return;
+
+      // Global Hide-Hints individual tap-to-peek (before [data-ref] so masked links never misfire)
+      if (hideHintsOn) {
+        const peekEl = e.target.closest(".calc-hint-inner, .calc-endnote");
+        if (peekEl) {
+          const proofBlock = peekEl.closest(".proof-block");
+          if (!proofBlock || !proofBlock.classList.contains("practice-active")) {
+            if (!peekEl.classList.contains("is-peeked")) {
+              peekEl.classList.add("is-peeked");
+              return;
+            }
+            // Already peeked: allow clicking inner [data-ref], otherwise toggle back to hidden
+            if (!e.target.closest("[data-ref]")) {
+              const sel = window.getSelection ? window.getSelection().toString() : "";
+              if (sel.length === 0) {
+                peekEl.classList.remove("is-peeked");
+                return;
+              }
+            }
+          }
+        }
+      }
+
+      const tocBtn = e.target.closest("[data-toc-id]");
+      if (tocBtn) {
+        const target = document.getElementById(tocBtn.dataset.tocId);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          appEl.querySelectorAll(".toc-link.active").forEach((el) => el.classList.remove("active"));
+          tocBtn.classList.add("active");
+          if (window.innerWidth < 1200) currentState.closeDrawer();
+        }
+        return;
+      }
 
       const refBtn = e.target.closest("[data-ref]");
       if (refBtn) {
@@ -1976,6 +2094,17 @@ ${usedByHtml}`;
         if (sel.length > 0) return;
         currentState.closeDrawer();
       }
+    });
+
+    // Keyboard support (Enter / Space) for tap-to-peek elements
+    appEl.addEventListener("keydown", (e) => {
+      if (!hideHintsOn || (e.key !== "Enter" && e.key !== " ")) return;
+      const peekEl = e.target.closest(".calc-hint-inner, .calc-endnote");
+      if (!peekEl || e.target !== peekEl) return;
+      const proofBlock = peekEl.closest(".proof-block");
+      if (proofBlock && proofBlock.classList.contains("practice-active")) return;
+      e.preventDefault();
+      peekEl.classList.toggle("is-peeked");
     });
 
     document.addEventListener("keydown", (e) => {

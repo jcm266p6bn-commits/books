@@ -121,6 +121,13 @@ html[lang="en"] body {
   font-size: 0.82rem;
 }
 
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
 .topbar-title {
   font-weight: 600;
   color: var(--ink-soft);
@@ -873,6 +880,171 @@ math {
   color: var(--muted);
 }
 
+
+/* ---------- Global Hide Hints + Individual Tap-to-Peek ---------- */
+.calc-hint-body {
+  display: block;
+  transition: opacity 0.14s ease;
+}
+
+.calc-hint-mask {
+  display: none;
+}
+
+.calc-endnote-box {
+  position: relative;
+  display: inline-block;
+}
+
+.calc-endnote-body {
+  transition: opacity 0.14s ease;
+}
+
+.calc-endnote-mask {
+  display: none;
+}
+
+body.hide-hints .proof-block:not(.practice-active) .calc-hint-inner {
+  min-width: 2.4em;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background-color 0.14s ease;
+}
+
+body.hide-hints .proof-block:not(.practice-active) .calc-hint-inner:not(.is-peeked):hover,
+body.hide-hints .proof-block:not(.practice-active) .calc-hint-inner:not(.is-peeked):focus-visible {
+  background: var(--surface);
+  outline: none;
+}
+
+body.hide-hints .proof-block:not(.practice-active) .calc-hint-inner:not(.is-peeked) .calc-hint-body {
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+body.hide-hints .proof-block:not(.practice-active) .calc-hint-inner:not(.is-peeked) .calc-hint-mask {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  color: var(--muted);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  pointer-events: none;
+  user-select: none;
+}
+
+body.hide-hints .proof-block:not(.practice-active) .calc-endnote {
+  cursor: pointer;
+}
+
+body.hide-hints .proof-block:not(.practice-active) .calc-endnote:not(.is-peeked) .calc-endnote-box {
+  min-width: 2.2em;
+  border-bottom: 1px dashed var(--bracket);
+  border-radius: 3px;
+  padding: 0 0.25em;
+  transition: background-color 0.14s ease;
+}
+
+body.hide-hints .proof-block:not(.practice-active) .calc-endnote:not(.is-peeked):hover .calc-endnote-box,
+body.hide-hints .proof-block:not(.practice-active) .calc-endnote:not(.is-peeked):focus-visible .calc-endnote-box {
+  background: var(--surface);
+}
+
+body.hide-hints .proof-block:not(.practice-active) .calc-endnote:not(.is-peeked):focus-visible {
+  outline: none;
+}
+
+body.hide-hints .proof-block:not(.practice-active) .calc-endnote:not(.is-peeked) .calc-endnote-body {
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+body.hide-hints .proof-block:not(.practice-active) .calc-endnote:not(.is-peeked) .calc-endnote-mask {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  color: var(--muted);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- Table of Contents Drawer ---------- */
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-item {
+  margin: 0.12rem 0;
+}
+
+.toc-link {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 0.36rem 0.65rem;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  cursor: pointer;
+  display: block;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.toc-link:hover,
+.toc-link:focus-visible {
+  background: var(--surface);
+  color: var(--ink);
+  outline: none;
+}
+
+.toc-h2 > .toc-link {
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 0.35rem;
+}
+
+.toc-item:first-child.toc-h2 > .toc-link {
+  margin-top: 0;
+}
+
+.toc-h3 > .toc-link {
+  padding-left: 1.45rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.toc-h3 > .toc-link:hover {
+  color: var(--ink);
+}
+
+.toc-link.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 700;
+}
+
 /* ---------- Print Support ---------- */
 @media print {
   :root,
@@ -913,6 +1085,21 @@ math {
 
   .hint-masked {
     visibility: visible !important;
+  }
+
+  .calc-hint-body,
+  .calc-endnote-body {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  .calc-hint-mask,
+  .calc-endnote-mask {
+    display: none !important;
+  }
+
+  .calc-endnote-box {
+    border-bottom: none !important;
   }
 
   .statement,
