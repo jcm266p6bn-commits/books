@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="paper">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第1章 命題計算</title>
+  <link rel="stylesheet" href="./assets/book-style.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <script src="./assets/book-engine.js"></script>
+  <!-- 将来的に章横断参照が必要な場合は言語別レジストリを読み込む -->
+  <!-- <script src="./content/ja/_registry.js"></script> -->
+  <!-- <script src="./content/en/_registry.js"></script> -->
+
+  <!-- 章データ（2言語以上読み込まれるとツールバーに JA | EN 切替が自動表示される） -->
+  <script src="./content/ja/part0_ch01.js"></script>
+  <!-- 英語版を作成したら下の1行のコメントを外す -->
+  <!-- <script src="./content/en/part0_ch01.js"></script> -->
+
+  <script>
+    BookEngine.mount({ targetId: "app" });
+  </script>
+</body>
+</html>
