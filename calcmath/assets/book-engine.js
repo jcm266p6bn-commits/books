@@ -2,7 +2,7 @@
    Calculational Mathematics Textbook — Shared Viewer Engine (book-engine.js)
    Classic <script> (IIFE) exposing window.BookEngine for file:// & GitHub Pages
    Features:
-     - Multi-language external chapter loader (content/ja/*.js, content/en/*.js)
+     - Multi-language external chapter loader (content/ja/*.ja.js, content/en/*.en.js)
        with in-page JA | EN toggle preserving scroll anchor & open drawer
      - Single I18N dictionary (ja / en) with language-independent logic keys
      - Recursive-descent Native MathML Core parser (\{ \} separation, NBSP mtext,
@@ -188,7 +188,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     1.5 External Chapter & Registry Store (content/ja/*.js, content/en/*.js)
+     1.5 External Chapter & Registry Store (content/ja/*.ja.js, content/en/*.en.js)
      ------------------------------------------------------------------------ */
   const registeredChapters = Object.create(null);
   const registeredRegistries = Object.create(null);
@@ -1257,6 +1257,51 @@
       return dag.registry.get(id) || dag.extMap.get(id) || null;
     }
 
+    function findClosingEmphasis(str, startIdx, isDouble) {
+      let j = startIdx;
+      while (j < str.length) {
+        // Skip inline math $...$ so asterisks inside math (e.g., $R^*$, $a^{**}$) never interfere
+        if (str[j] === "$" && str[j + 1] !== "$") {
+          let k = j + 1;
+          while (k < str.length && str[k] !== "$") {
+            if (str[k] === "\\") k++;
+            k++;
+          }
+          if (k < str.length) {
+            j = k + 1;
+            continue;
+          }
+        }
+        // Skip inline code `...`
+        if (str[j] === "`") {
+          const codeEnd = str.indexOf("`", j + 1);
+          if (codeEnd !== -1) {
+            j = codeEnd + 1;
+            continue;
+          }
+        }
+        if (isDouble) {
+          if (str[j] === "*" && str[j + 1] === "*") {
+            if (str[j + 2] === "*") {
+              j++;
+              continue;
+            }
+            if (j > startIdx) return j;
+          }
+        } else {
+          if (str[j] === "*" && str[j + 1] === "*") {
+            j += 2;
+            continue;
+          }
+          if (str[j] === "*" && j > startIdx && str[j - 1] !== " ") {
+            return j;
+          }
+        }
+        j++;
+      }
+      return -1;
+    }
+
     function renderInlineMathAndStyle(str) {
       let out = "";
       let i = 0;
@@ -1282,7 +1327,7 @@
           }
         }
         if (str[i] === "*" && str[i + 1] === "*") {
-          const end = str.indexOf("**", i + 2);
+          const end = findClosingEmphasis(str, i + 2, true);
           if (end !== -1) {
             out += `<strong>${renderRich(str.slice(i + 2, end))}</strong>`;
             i = end + 2;
@@ -1290,8 +1335,8 @@
           }
         }
         if (str[i] === "*" && str[i + 1] !== "*" && str[i + 1] !== " ") {
-          const end = str.indexOf("*", i + 1);
-          if (end !== -1 && str[end - 1] !== " ") {
+          const end = findClosingEmphasis(str, i + 1, false);
+          if (end !== -1) {
             out += `<em>${renderRich(str.slice(i + 1, end))}</em>`;
             i = end + 1;
             continue;
